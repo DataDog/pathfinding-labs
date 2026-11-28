@@ -226,7 +226,7 @@ Write a narrative CTF writeup with this structure:
 5. `## Capture the Flag`
 6. `## What Happened`
 
-**Canonical example:** Read `modules/scenarios/single-account/privesc-one-hop/to-admin/ssm-001-ssm-startsession/solution.md` as a reference for the expected quality, tone, and structure.
+**Canonical example:** Read `modules/scenarios/aws/single-account/privesc-one-hop/to-admin/ssm-001-ssm-startsession/solution.md` as a reference for the expected quality, tone, and structure.
 
 ## Variations by Scenario Classification
 

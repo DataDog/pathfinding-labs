@@ -69,7 +69,7 @@ resource "google_service_account_iam_member" "starting_sa_deployer_impersonation
 resource "google_project_iam_custom_role" "editable_role" {
   provider    = google.prod
   project     = var.project_id
-  role_id     = "${replace(local.path_id, "-", "_")}_editable"
+  role_id     = "${replace(local.path_id, "-", "_")}_editable_${var.resource_suffix}"
   title       = "Pathfinding Labs - Editable Custom Role (vulnerable)"
   description = "Project custom role bound to starting_sa. Grants iam.roles.update on the project, so the SA can edit this very role. Recon/gcloud-mechanic permissions included per scenario.yaml permissions.helpful."
   permissions = [

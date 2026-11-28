@@ -39,7 +39,7 @@ Before anything else, ask which cloud this scenario targets:
 ```
 Which cloud provider is this scenario for?
 
-1. **AWS** - modules/scenarios/single-account, cross-account, tool-testing, ctf, attack-simulation
+1. **AWS** - modules/scenarios/aws/single-account, aws/cross-account, aws/tool-testing, aws/ctf, aws/attack-simulation
 2. **GCP** - modules/scenarios/gcp/...
 ```
 
@@ -183,7 +183,7 @@ Read `REPORT.md` and `scenario.yaml` stub. Then assign a canonical labs ID:
 - Scan pathfinding-labs for existing scenario directories and `pathfinding-cloud-id` values for that service
 - **Also scan existing same-service directories in the target `path_type/target/` directory to understand the local naming convention:**
   ```bash
-  ls modules/scenarios/single-account/privesc-{path_type}/{target}/ | grep "^{service}-"
+  ls modules/scenarios/aws/single-account/privesc-{path_type}/{target}/ | grep "^{service}-"
   ```
   Follow the local naming pattern for the technique slug. If existing same-service scenarios in that path use a shorter form (e.g., `ssm-001-ssm-startsession` without `iam-passrole+`), follow that local convention even if other services use the longer form.
 - Pick the next free integer; tell the user what was assigned and why.
@@ -424,6 +424,8 @@ environments:
 
 These values align with [pathfinding.cloud](https://pathfinding.cloud) categories:
 
+**AWS:**
+
 | Value | Description | Example Techniques |
 |-------|-------------|-------------------|
 | `"self-escalation"` | Principal modifies its own permissions | `iam:PutUserPolicy`, `iam:AttachUserPolicy` on self |
@@ -431,6 +433,13 @@ These values align with [pathfinding.cloud](https://pathfinding.cloud) categorie
 | `"new-passrole"` | Pass privileged role to AWS service (create new resource) | `iam:PassRole` + `lambda:CreateFunction` |
 | `"existing-passrole"` | Access/modify existing resources with privileged roles | `ssm:StartSession` to existing EC2 with admin role, `lambda:UpdateFunctionCode` to existing Lambda |
 | `"credential-access"` | Access to hardcoded credentials within a resource | `lambda:GetFunction` with creds in environment variables, `ssm:StartSession` to EC2 with hardcoded credentials |
+
+**GCP:** Use `actas` variants for GCP `one-hop` scenarios that pivot via service account delegation (`iam.serviceAccounts.actAs`):
+
+| Value | Description | Example Techniques |
+|-------|-------------|-------------------|
+| `"new-actas"` | actAs a privileged SA to deploy a new resource that exfiltrates the token | `iam.serviceAccounts.actAs` + `cloudfunctions.functions.create`, `run.services.create` |
+| `"existing-actas"` | Update an existing resource already running as a privileged SA | `cloudfunctions.functions.update`, `run.services.update` on an existing resource |
 
 **Not used for:**
 - `multi-hop` path_type - chains multiple techniques
@@ -513,27 +522,27 @@ Before delegating, determine and document:
 Based on classification:
 
 **For self-escalation and one-hop scenarios (use pathfinding.cloud IDs):**
-- Self-escalation to admin: `modules/scenarios/single-account/privesc-self-escalation/to-admin/{path-id}-{scenario-name}/`
-- Self-escalation to bucket: `modules/scenarios/single-account/privesc-self-escalation/to-bucket/{path-id}-{scenario-name}/`
-- One-hop to admin: `modules/scenarios/single-account/privesc-one-hop/to-admin/{path-id}-{scenario-name}/`
-- One-hop to bucket: `modules/scenarios/single-account/privesc-one-hop/to-bucket/{path-id}-{scenario-name}/`
+- Self-escalation to admin: `modules/scenarios/aws/single-account/privesc-self-escalation/to-admin/{path-id}-{scenario-name}/`
+- Self-escalation to bucket: `modules/scenarios/aws/single-account/privesc-self-escalation/to-bucket/{path-id}-{scenario-name}/`
+- One-hop to admin: `modules/scenarios/aws/single-account/privesc-one-hop/to-admin/{path-id}-{scenario-name}/`
+- One-hop to bucket: `modules/scenarios/aws/single-account/privesc-one-hop/to-bucket/{path-id}-{scenario-name}/`
 
 Examples with path IDs:
-- `modules/scenarios/single-account/privesc-self-escalation/to-admin/iam-005-iam-putrolepolicy/`
-- `modules/scenarios/single-account/privesc-one-hop/to-admin/iam-002-iam-createaccesskey/`
-- `modules/scenarios/single-account/privesc-one-hop/to-admin/lambda-001-iam-passrole+lambda-createfunction+lambda-invokefunction/`
+- `modules/scenarios/aws/single-account/privesc-self-escalation/to-admin/iam-005-iam-putrolepolicy/`
+- `modules/scenarios/aws/single-account/privesc-one-hop/to-admin/iam-002-iam-createaccesskey/`
+- `modules/scenarios/aws/single-account/privesc-one-hop/to-admin/lambda-001-iam-passrole+lambda-createfunction+lambda-invokefunction/`
 
 **For other scenarios (no path IDs required):**
-- Multi-hop to admin: `modules/scenarios/single-account/privesc-multi-hop/to-admin/{scenario-name}/`
-- Multi-hop to bucket: `modules/scenarios/single-account/privesc-multi-hop/to-bucket/{scenario-name}/`
-- CSPM Misconfig: `modules/scenarios/single-account/cspm-misconfig/{id}-{scenario-name}/`
-- CSPM Toxic Combo: `modules/scenarios/single-account/cspm-toxic-combo/{scenario-name}/`
-- Tool testing: `modules/scenarios/tool-testing/{scenario-name}/`
-- Cross-account: `modules/scenarios/cross-account/{source}-to-{dest}/{scenario-name}/`
-- CTF: `modules/scenarios/ctf/{scenario-name}/`
+- Multi-hop to admin: `modules/scenarios/aws/single-account/privesc-multi-hop/to-admin/{scenario-name}/`
+- Multi-hop to bucket: `modules/scenarios/aws/single-account/privesc-multi-hop/to-bucket/{scenario-name}/`
+- CSPM Misconfig: `modules/scenarios/aws/single-account/cspm-misconfig/{id}-{scenario-name}/`
+- CSPM Toxic Combo: `modules/scenarios/aws/single-account/cspm-toxic-combo/{scenario-name}/`
+- Tool testing: `modules/scenarios/aws/tool-testing/{scenario-name}/`
+- Cross-account: `modules/scenarios/aws/cross-account/{source}-to-{dest}/{scenario-name}/`
+- CTF: `modules/scenarios/aws/ctf/{scenario-name}/`
 
 **For Attack Simulation scenarios:**
-- Attack Simulation: `modules/scenarios/attack-simulation/{scenario-name}/`
+- Attack Simulation: `modules/scenarios/aws/attack-simulation/{scenario-name}/`
 
 **For GCP (any category):** prefix every AWS path above with `gcp/`, e.g. `modules/scenarios/gcp/single-account/privesc-one-hop/to-admin/{path-id}-{scenario-name}/`. Same taxonomy, one directory level deeper. Use `gcp-{service}-{NNN}` path IDs (e.g. `gcp-iam-002`) instead of bare AWS IDs.
 
@@ -824,7 +833,7 @@ Two of the five agents are forked per cloud (per Step 0's selection); the other 
 
 3. **scenario-demo-creator-aws** - Creates demo_attack.sh and cleanup_attack.sh
    - Pass: scenario.yaml, type_brief, attack path, resource names, AWS CLI commands needed.
-   - **Slow-provisioning resources**: If `scenario.yaml` has `demo_timeout_seconds` set (> default 300), explicitly tell the demo-creator to include the EXIT/INT/TERM trap pattern that best-effort deletes the provisioned resource on abnormal exit. Canonical reference: `modules/scenarios/single-account/privesc-one-hop/to-admin/glue-001-iam-passrole+glue-createdevendpoint/demo_attack.sh` (search for `_glue_demo_exit_handler`). The cleanup script must initiate deletion and verify the API accepted the request, but MUST NOT block waiting for full async deletion.
+   - **Slow-provisioning resources**: If `scenario.yaml` has `demo_timeout_seconds` set (> default 300), explicitly tell the demo-creator to include the EXIT/INT/TERM trap pattern that best-effort deletes the provisioned resource on abnormal exit. Canonical reference: `modules/scenarios/aws/single-account/privesc-one-hop/to-admin/glue-001-iam-passrole+glue-createdevendpoint/demo_attack.sh` (search for `_glue_demo_exit_handler`). The cleanup script must initiate deletion and verify the API accepted the request, but MUST NOT block waiting for full async deletion.
    - **CRITICAL Standards**:
      - Demo scripts MUST retrieve credentials from grouped Terraform outputs using: `terraform output -json | jq`
      - All IAM policy propagation waits MUST be 15 seconds (not 5)
@@ -961,7 +970,7 @@ Orchestrator:
    - Path Type: self-escalation
    - Pathfinding.cloud ID: iam-011
    - Path: user → iam:PutGroupPolicy → modify group policy → admin access
-   - Location: modules/scenarios/single-account/privesc-self-escalation/to-admin/iam-011-iam-putgrouppolicy/
+   - Location: modules/scenarios/aws/single-account/privesc-self-escalation/to-admin/iam-011-iam-putgrouppolicy/
    - Resource naming: pl-prod-iam-011-to-admin-*
 
    I'm now delegating to 5 specialized agents to build this concurrently..."

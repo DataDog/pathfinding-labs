@@ -31,7 +31,7 @@ Each Pathfinding Labs scenario includes a `scenario.yaml` file that provides str
 Every scenario directory should contain a `scenario.yaml` file:
 
 ```
-modules/scenarios/single-account/privesc-one-hop/to-admin/iam-putuserpolicy/
+modules/scenarios/aws/single-account/privesc-one-hop/to-admin/iam-putuserpolicy/
 ├── scenario.yaml          # ← Scenario metadata
 ├── main.tf
 ├── variables.tf
@@ -57,6 +57,7 @@ The schema follows semantic versioning:
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.12.0 | 2026-11-25 | Added GCP-specific `sub_category` values: `"new-actas"` (GCP analog of `new-passrole` — attacker uses `iam.serviceAccounts.actAs` to deploy a new resource that runs as a privileged SA) and `"existing-actas"` (GCP analog of `existing-passrole` — attacker updates an existing resource already running as a privileged SA). All GCP `one-hop` actAs scenarios updated from `new-passrole`/`existing-passrole` to the new values. |
 | 1.11.0 | 2026-11-12 | Added the `"gcp-resource"` value to the `required_preconditions` `type` enum, the GCP analog of `"aws-resource"`: a GCP resource of a specific type must already exist with specific properties. Like `"aws-resource"`, it takes a `resource` name (e.g. `"Cloud Function"`, `"Service Account"`, `"Cloud Run Service"`). Needed because GCP `existing-passrole` labs exploit pre-existing GCP resources (e.g. a 2nd-gen Cloud Function already running as a privileged service account) and `"aws-resource"` was the only resource-type value. First consumer: gcp-cloudfunctions-002-cloudfunctions-functionsupdate. Motivated by the GCP lab audit before authoring pathfinding.cloud paths. |
 | 1.10.1 | 2026-11-01 | Documentation clarification of the GCP gcloud-mechanic permission sub-type (no schema change): examples updated to the two irreducible `--build-service-account` mechanics (`cloudfunctions.functions.get`, `resourcemanager.projects.get`) instead of the preflight permissions that flag eliminates; stated explicitly that gcloud-mechanic permissions live ONLY in `permissions.helpful` with marker purposes — no `required_with_gcloud`/`gcloud_required` field exists or may be added — and that raw-API-required permissions such as `cloudfunctions.operations.get` (async LRO polling) belong in `permissions.required`; and documented that helpful permissions (gcloud mechanics + recon) are granted to the starting SA in Terraform via a single `_help` custom role mirroring `permissions.helpful` 1:1, so the starting SA can recon as itself. Motivated by the gcp-cloudfunctions-001/002 permission-shape audit. |
 | 1.10.0 | 2026-10-16 | Added the required `points` integer field: the lab's value on the pathfinding.cloud labs leaderboard, which now ranks learners by total points instead of lab count. Seeded from principal-hop count (single-hop 10, two-hop 20, three-hop 30); CTF labs are set higher by hand. Mirrors the README's `* **Points:**` field (README schema 4.8.0), which is what the site's `generate-labs-json.py` reads. All scenarios were given a value in the same change. |
@@ -152,7 +153,7 @@ Reference table — pick the row that matches the slowest resource your demo cre
 
 When a scenario uses multiple resources, pick the override for the slowest one.
 
-**Companion requirement for slow-provisioning demos:** the `demo_attack.sh` must register an `EXIT`/`INT`/`TERM` trap that best-effort deletes the provisioned resource on abnormal exit — this catches every failure mode except SIGKILL. See `modules/scenarios/single-account/privesc-one-hop/to-admin/glue-001-iam-passrole+glue-createdevendpoint/demo_attack.sh` for the canonical implementation (search for `_glue_demo_exit_handler`). The `cleanup_attack.sh` must initiate deletion and verify the API accepted the request, but MUST NOT block waiting for full deletion (AWS finishes asynchronously and billing stops at accept time).
+**Companion requirement for slow-provisioning demos:** the `demo_attack.sh` must register an `EXIT`/`INT`/`TERM` trap that best-effort deletes the provisioned resource on abnormal exit — this catches every failure mode except SIGKILL. See `modules/scenarios/aws/single-account/privesc-one-hop/to-admin/glue-001-iam-passrole+glue-createdevendpoint/demo_attack.sh` for the canonical implementation (search for `_glue_demo_exit_handler`). The `cleanup_attack.sh` must initiate deletion and verify the API accepted the request, but MUST NOT block waiting for full deletion (AWS finishes asynchronously and billing stops at accept time).
 
 ---
 
@@ -198,6 +199,8 @@ environments:
 
 These values align with [pathfinding.cloud](https://pathfinding.cloud) categories:
 
+**AWS:**
+
 | Value | Description | Example Techniques |
 |-------|-------------|-------------------|
 | `"self-escalation"` | Principal modifies its own permissions | `iam:PutUserPolicy`, `iam:AttachUserPolicy` on self |
@@ -205,6 +208,16 @@ These values align with [pathfinding.cloud](https://pathfinding.cloud) categorie
 | `"new-passrole"` | Pass privileged role to AWS service (create new resource) | `iam:PassRole` + `lambda:CreateFunction`, `iam:PassRole` + `ec2:RunInstances` |
 | `"existing-passrole"` | Access/modify existing resources with privileged roles | `lambda:UpdateFunctionCode`, `ssm:StartSession` to EC2 with admin role |
 | `"credential-access"` | Access to hardcoded credentials within a resource | `ssm:StartSession` to EC2 with hardcoded creds, `lambda:GetFunction` with creds in environment |
+
+**GCP:** GCP uses `iam.serviceAccounts.actAs` instead of `iam:PassRole`. Use the `actas` variants for all GCP `one-hop` scenarios that pivot via service account delegation.
+
+| Value | Description | Example Techniques |
+|-------|-------------|-------------------|
+| `"self-escalation"` | Principal modifies its own permissions | `iam.roles.update` on a custom role the principal holds |
+| `"principal-access"` | Direct access to another principal's credentials | `iam.serviceAccounts.getAccessToken`, `iam.serviceAccounts.setIamPolicy` |
+| `"new-actas"` | actAs a privileged SA to deploy a new resource that exfiltrates the token | `iam.serviceAccounts.actAs` + `cloudfunctions.functions.create`, `run.services.create` |
+| `"existing-actas"` | Exploit an existing resource already running as a privileged SA | `cloudfunctions.functions.update`, `run.services.update` on an existing resource |
+| `"credential-access"` | Access to hardcoded credentials within a resource | `cloudfunctions.functions.get` with creds in env vars |
 
 **Not used for:**
 - `multi-hop` path_type - chains multiple techniques (e.g., self-escalation + new-passrole)
@@ -699,7 +712,7 @@ Maps the scenario to Terraform variables and modules.
 ```yaml
 terraform:
   variable_name: "enable_single_account_privesc_self_escalation_to_admin_iam_putuserpolicy"
-  module_path: "modules/scenarios/single-account/privesc-self-escalation/to-admin/iam-putuserpolicy"
+  module_path: "modules/scenarios/aws/single-account/privesc-self-escalation/to-admin/iam-putuserpolicy"
 ```
 
 #### Fields
@@ -770,32 +783,32 @@ Path from project root to the scenario directory (without trailing slash).
 
 ```yaml
 # Privilege Escalation - self-escalation (with path ID)
-module_path: "modules/scenarios/single-account/privesc-self-escalation/to-admin/iam-005-iam-putrolepolicy"
+module_path: "modules/scenarios/aws/single-account/privesc-self-escalation/to-admin/iam-005-iam-putrolepolicy"
 
 # Privilege Escalation - one-hop (with path ID)
-module_path: "modules/scenarios/single-account/privesc-one-hop/to-admin/iam-002-iam-createaccesskey"
+module_path: "modules/scenarios/aws/single-account/privesc-one-hop/to-admin/iam-002-iam-createaccesskey"
 
 # Privilege Escalation - multi-hop (no path ID)
-module_path: "modules/scenarios/single-account/privesc-multi-hop/to-admin/putrolepolicy-on-other"
+module_path: "modules/scenarios/aws/single-account/privesc-multi-hop/to-admin/putrolepolicy-on-other"
 
 # CSPM Misconfig
-module_path: "modules/scenarios/single-account/cspm-misconfig/cspm-ec2-001-instance-with-privileged-role"
+module_path: "modules/scenarios/aws/single-account/cspm-misconfig/cspm-ec2-001-instance-with-privileged-role"
 
 # CSPM Toxic Combo
-module_path: "modules/scenarios/single-account/cspm-toxic-combo/public-lambda-with-admin"
+module_path: "modules/scenarios/aws/single-account/cspm-toxic-combo/public-lambda-with-admin"
 
 # Tool testing
-module_path: "modules/scenarios/tool-testing/resource-policy-bypass"
-module_path: "modules/scenarios/tool-testing/exclusive-resource-policy"
+module_path: "modules/scenarios/aws/tool-testing/resource-policy-bypass"
+module_path: "modules/scenarios/aws/tool-testing/exclusive-resource-policy"
 
 # Cross-account
-module_path: "modules/scenarios/cross-account/dev-to-prod/simple-role-assumption"
+module_path: "modules/scenarios/aws/cross-account/dev-to-prod/simple-role-assumption"
 
 # CTF
-module_path: "modules/scenarios/ctf/ai-chatbot-to-admin"
+module_path: "modules/scenarios/aws/ctf/ai-chatbot-to-admin"
 
 # Attack Simulation
-module_path: "modules/scenarios/attack-simulation/sysdig-8-minutes-to-admin"
+module_path: "modules/scenarios/aws/attack-simulation/sysdig-8-minutes-to-admin"
 ```
 
 ---
@@ -938,7 +951,7 @@ mitre_attack:
 # =============================================================================
 terraform:
   variable_name: "enable_single_account_privesc_one_hop_to_admin_iam_createaccesskey"
-  module_path: "modules/scenarios/single-account/privesc-one-hop/to-admin/iam-createaccesskey"
+  module_path: "modules/scenarios/aws/single-account/privesc-one-hop/to-admin/iam-createaccesskey"
 ```
 
 ---
@@ -1014,7 +1027,7 @@ mitre_attack:
 # =============================================================================
 terraform:
   variable_name: "enable_single_account_privesc_one_hop_to_admin_iam_passrole_ec2_runinstances"
-  module_path: "modules/scenarios/single-account/privesc-one-hop/to-admin/iam-passrole+ec2-runinstances"
+  module_path: "modules/scenarios/aws/single-account/privesc-one-hop/to-admin/iam-passrole+ec2-runinstances"
 ```
 
 ---
@@ -1096,7 +1109,7 @@ mitre_attack:
 # =============================================================================
 terraform:
   variable_name: "enable_single_account_privesc_multi_hop_to_admin_putrolepolicy_on_other"
-  module_path: "modules/scenarios/single-account/privesc-multi-hop/to-admin/putrolepolicy-on-other"
+  module_path: "modules/scenarios/aws/single-account/privesc-multi-hop/to-admin/putrolepolicy-on-other"
 ```
 
 ---
@@ -1171,7 +1184,7 @@ mitre_attack:
 # =============================================================================
 terraform:
   variable_name: "enable_single_account_privesc_one_hop_to_admin_ec2_hardcoded_credentials"
-  module_path: "modules/scenarios/single-account/privesc-one-hop/to-admin/ec2-hardcoded-credentials"
+  module_path: "modules/scenarios/aws/single-account/privesc-one-hop/to-admin/ec2-hardcoded-credentials"
 ```
 
 ---
@@ -1255,7 +1268,7 @@ mitre_attack:
 # =============================================================================
 terraform:
   variable_name: "enable_ctf_ai_chatbot_to_admin"
-  module_path: "modules/scenarios/ctf/ai-chatbot-to-admin"
+  module_path: "modules/scenarios/aws/ctf/ai-chatbot-to-admin"
 ```
 
 ---
@@ -1358,7 +1371,7 @@ mitre_attack:
 # =============================================================================
 terraform:
   variable_name: "enable_attack_simulation_sysdig_8_minutes_to_admin"
-  module_path: "modules/scenarios/attack-simulation/sysdig-8-minutes-to-admin"
+  module_path: "modules/scenarios/aws/attack-simulation/sysdig-8-minutes-to-admin"
 ```
 
 ---

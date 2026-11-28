@@ -40,10 +40,10 @@ When the demo creates no billable runtime resource, set `cost_estimate_when_demo
 ## Required Input
 
 **Single scenario mode:**
-- **Scenario path**: Full path to the scenario directory (e.g., `modules/scenarios/single-account/privesc-one-hop/to-admin/iam-002-iam-createaccesskey`)
+- **Scenario path**: Full path to the scenario directory (e.g., `modules/scenarios/aws/single-account/privesc-one-hop/to-admin/iam-002-iam-createaccesskey`)
 
 **Batch mode:**
-- **Directory path**: Path to a parent directory containing multiple scenarios (e.g., `modules/scenarios/single-account/privesc-one-hop/to-admin`)
+- **Directory path**: Path to a parent directory containing multiple scenarios (e.g., `modules/scenarios/aws/single-account/privesc-one-hop/to-admin`)
 - **"--all" or "batch" flag**: Process all scenarios under the path
 
 ## Workflow

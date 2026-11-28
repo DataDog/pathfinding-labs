@@ -243,7 +243,7 @@ When a scenario has attacker-controlled resources (script-hosting buckets, exfil
 ```hcl
 module "single_account_privesc_one_hop_to_admin_glue_003_iam_passrole_glue_createjob_glue_startjobrun" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_glue_003_iam_passrole_glue_createjob_glue_startjobrun ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/glue-003-iam-passrole+glue-createjob+glue-startjobrun"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/glue-003-iam-passrole+glue-createjob+glue-startjobrun"
 
   providers = {
     aws.prod     = aws.prod
@@ -529,7 +529,7 @@ variable "enable_single_account_privesc_self_escalation_to_admin_iam_007_iam_put
 # main.tf
 module "single_account_privesc_self_escalation_to_admin_iam_007_iam_putuserpolicy" {
   count  = var.enable_single_account_privesc_self_escalation_to_admin_iam_007_iam_putuserpolicy ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-self-escalation/to-admin/iam-007-iam-putuserpolicy"
+  source = "./modules/scenarios/aws/single-account/privesc-self-escalation/to-admin/iam-007-iam-putuserpolicy"
 
   providers = {
     aws.prod = aws.prod
@@ -554,7 +554,7 @@ variable "enable_single_account_privesc_one_hop_to_admin_iam_002_iam_createacces
 # main.tf
 module "single_account_privesc_one_hop_to_admin_iam_002_iam_createaccesskey" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_iam_002_iam_createaccesskey ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/iam-002-iam-createaccesskey"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/iam-002-iam-createaccesskey"
 
   providers = {
     aws.prod = aws.prod
@@ -579,7 +579,7 @@ variable "enable_cross_account_dev_to_prod_one_hop_simple_role_assumption" {
 # main.tf
 module "cross_account_dev_to_prod_one_hop_simple_role_assumption" {
   count  = var.enable_cross_account_dev_to_prod_one_hop_simple_role_assumption ? 1 : 0
-  source = "./modules/scenarios/cross-account/dev-to-prod/one-hop/simple-role-assumption"
+  source = "./modules/scenarios/aws/cross-account/dev-to-prod/one-hop/simple-role-assumption"
 
   providers = {
     aws.dev  = aws.dev
@@ -605,7 +605,7 @@ variable "enable_ctf_{scenario_name}" {
 # main.tf
 module "ctf_{scenario_name}" {
   count  = var.enable_ctf_{scenario_name} ? 1 : 0
-  source = "./modules/scenarios/ctf/{scenario-name}"
+  source = "./modules/scenarios/aws/ctf/{scenario-name}"
 
   providers = {
     aws.prod = aws.prod
@@ -630,7 +630,7 @@ variable "enable_attack_simulation_{scenario_name}" {
 # main.tf  
 module "attack_simulation_{scenario_name}" {
   count  = var.enable_attack_simulation_{scenario_name} ? 1 : 0
-  source = "./modules/scenarios/attack-simulation/{scenario-name}"
+  source = "./modules/scenarios/aws/attack-simulation/{scenario-name}"
 
   providers = {
     aws.prod = aws.prod
@@ -655,7 +655,7 @@ variable "enable_single_account_cspm_toxic_combo_public_lambda_with_admin" {
 # main.tf
 module "single_account_cspm_toxic_combo_public_lambda_with_admin" {
   count  = var.enable_single_account_cspm_toxic_combo_public_lambda_with_admin ? 1 : 0
-  source = "./modules/scenarios/single-account/cspm-toxic-combo/public-lambda-with-admin"
+  source = "./modules/scenarios/aws/single-account/cspm-toxic-combo/public-lambda-with-admin"
 
   providers = {
     aws.prod = aws.prod

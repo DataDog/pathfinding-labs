@@ -62,7 +62,7 @@ resource "google_service_account" "target_sa" {
 resource "google_project_iam_custom_role" "sa_token_creator_minimal" {
   provider    = google.prod
   project     = var.project_id
-  role_id     = "${replace(local.path_id, "-", "_")}_sa_token_creator_min"
+  role_id     = "${replace(local.path_id, "-", "_")}_sa_token_creator_min_${var.resource_suffix}"
   title       = "Pathfinding Labs - Minimal SA Token Creator"
   description = "Grants only iam.serviceAccounts.getAccessToken - the single permission needed to impersonate a service account and mint an OAuth access token."
   permissions = ["iam.serviceAccounts.getAccessToken"]
@@ -99,7 +99,7 @@ resource "google_project_iam_member" "target_sa_admin_role" {
 resource "google_project_iam_custom_role" "sa_recon_helpful" {
   provider    = google.prod
   project     = var.project_id
-  role_id     = "${replace(local.path_id, "-", "_")}_sa_recon_help"
+  role_id     = "${replace(local.path_id, "-", "_")}_sa_recon_help_${var.resource_suffix}"
   title       = "Pathfinding Labs - SA Recon (Helpful)"
   description = "Recon permissions matching scenario.yaml permissions.helpful - enumerate service accounts and inspect their IAM bindings to find the impersonation target. Not part of the modeled vulnerability."
   permissions = [

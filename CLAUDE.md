@@ -531,7 +531,7 @@ plabs demo iam-002-iam-createaccesskey
 plabs cleanup iam-002-iam-createaccesskey
 
 # Or directly from the scenario directory
-cd modules/scenarios/single-account/privesc-one-hop/to-admin/iam-002-iam-createaccesskey
+cd modules/scenarios/aws/single-account/privesc-one-hop/to-admin/iam-002-iam-createaccesskey
 ./demo_attack.sh
 ./cleanup_attack.sh
 ```
@@ -567,20 +567,20 @@ The scenario catalog grows frequently. To discover scenarios:
 find modules/scenarios -name scenario.yaml | wc -l
 
 # List all scenario directories by category
-ls modules/scenarios/single-account/privesc-one-hop/to-admin/
-ls modules/scenarios/single-account/privesc-one-hop/to-bucket/
-ls modules/scenarios/single-account/privesc-self-escalation/to-admin/
-ls modules/scenarios/single-account/privesc-self-escalation/to-bucket/
-ls modules/scenarios/single-account/privesc-multi-hop/to-admin/
-ls modules/scenarios/single-account/privesc-multi-hop/to-bucket/
-ls modules/scenarios/single-account/cspm-misconfig/
-ls modules/scenarios/single-account/cspm-toxic-combo/
-ls modules/scenarios/tool-testing/
-ls modules/scenarios/ctf/
-ls modules/scenarios/attack-simulation/
-ls modules/scenarios/cross-account/dev-to-prod/one-hop/
-ls modules/scenarios/cross-account/dev-to-prod/multi-hop/
-ls modules/scenarios/cross-account/ops-to-prod/one-hop/
+ls modules/scenarios/aws/single-account/privesc-one-hop/to-admin/
+ls modules/scenarios/aws/single-account/privesc-one-hop/to-bucket/
+ls modules/scenarios/aws/single-account/privesc-self-escalation/to-admin/
+ls modules/scenarios/aws/single-account/privesc-self-escalation/to-bucket/
+ls modules/scenarios/aws/single-account/privesc-multi-hop/to-admin/
+ls modules/scenarios/aws/single-account/privesc-multi-hop/to-bucket/
+ls modules/scenarios/aws/single-account/cspm-misconfig/
+ls modules/scenarios/aws/single-account/cspm-toxic-combo/
+ls modules/scenarios/aws/tool-testing/
+ls modules/scenarios/aws/ctf/
+ls modules/scenarios/aws/attack-simulation/
+ls modules/scenarios/aws/cross-account/dev-to-prod/one-hop/
+ls modules/scenarios/aws/cross-account/dev-to-prod/multi-hop/
+ls modules/scenarios/aws/cross-account/ops-to-prod/one-hop/
 
 # Search for a specific scenario by ID
 find modules/scenarios -type d -name "*iam-002*"
@@ -613,19 +613,19 @@ CTF scenarios omit `demo_attack.sh` (finding the path is the challenge) and add 
 ### Adding a New Scenario (Step-by-Step)
 
 1. **Create the scenario directory** under the appropriate path:
-   - Self-escalation to admin: `modules/scenarios/single-account/privesc-self-escalation/to-admin/scenario-name/`
-   - Self-escalation to bucket: `modules/scenarios/single-account/privesc-self-escalation/to-bucket/scenario-name/`
-   - One-hop to admin: `modules/scenarios/single-account/privesc-one-hop/to-admin/scenario-name/`
-   - One-hop to bucket: `modules/scenarios/single-account/privesc-one-hop/to-bucket/scenario-name/`
-   - Multi-hop to admin: `modules/scenarios/single-account/privesc-multi-hop/to-admin/scenario-name/`
-   - Multi-hop to bucket: `modules/scenarios/single-account/privesc-multi-hop/to-bucket/scenario-name/`
-   - CSPM Misconfig: `modules/scenarios/single-account/cspm-misconfig/scenario-name/`
-   - CSPM Toxic combo: `modules/scenarios/single-account/cspm-toxic-combo/scenario-name/`
-   - Tool testing: `modules/scenarios/tool-testing/scenario-name/`
-   - CTF: `modules/scenarios/ctf/scenario-name/`
-   - Attack simulation: `modules/scenarios/attack-simulation/scenario-name/`
-   - Cross-account dev-to-prod: `modules/scenarios/cross-account/dev-to-prod/[one-hop|multi-hop]/scenario-name/`
-   - Cross-account ops-to-prod: `modules/scenarios/cross-account/ops-to-prod/one-hop/scenario-name/`
+   - Self-escalation to admin: `modules/scenarios/aws/single-account/privesc-self-escalation/to-admin/scenario-name/`
+   - Self-escalation to bucket: `modules/scenarios/aws/single-account/privesc-self-escalation/to-bucket/scenario-name/`
+   - One-hop to admin: `modules/scenarios/aws/single-account/privesc-one-hop/to-admin/scenario-name/`
+   - One-hop to bucket: `modules/scenarios/aws/single-account/privesc-one-hop/to-bucket/scenario-name/`
+   - Multi-hop to admin: `modules/scenarios/aws/single-account/privesc-multi-hop/to-admin/scenario-name/`
+   - Multi-hop to bucket: `modules/scenarios/aws/single-account/privesc-multi-hop/to-bucket/scenario-name/`
+   - CSPM Misconfig: `modules/scenarios/aws/single-account/cspm-misconfig/scenario-name/`
+   - CSPM Toxic combo: `modules/scenarios/aws/single-account/cspm-toxic-combo/scenario-name/`
+   - Tool testing: `modules/scenarios/aws/tool-testing/scenario-name/`
+   - CTF: `modules/scenarios/aws/ctf/scenario-name/`
+   - Attack simulation: `modules/scenarios/aws/attack-simulation/scenario-name/`
+   - Cross-account dev-to-prod: `modules/scenarios/aws/cross-account/dev-to-prod/[one-hop|multi-hop]/scenario-name/`
+   - Cross-account ops-to-prod: `modules/scenarios/aws/cross-account/ops-to-prod/one-hop/scenario-name/`
 
    **For GCP scenarios**: prefix any of the above with `gcp/`, e.g. `modules/scenarios/gcp/single-account/privesc-one-hop/to-admin/scenario-name/`. Cloud is derived from this path prefix — there is no `cloud:` field in `scenario.yaml`. GCP scenarios target a separate Terraform root (`gcp/main.tf`, `gcp/variables.tf`, `gcp/outputs.tf`, `gcp/terraform.tfvars`) rather than the root files described in steps 2-11 below, and use `google.prod`/`google.dev`/`google.operations` provider aliases in place of `aws.prod`/`aws.dev`/`aws.operations`. GCP has no equivalent of the AWS `force_destroy`/`force_detach_policies` mandatory flags — confirmed empirically on gcp-iam-001 (2026-09-21): `google_service_account` has no such argument and `terraform destroy` completes cleanly for impersonation-based scenarios. For scenarios where `demo_attack.sh` creates out-of-band IAM bindings via `gcloud`, `cleanup_attack.sh` is the only line of defense (same as AWS "cleanup first" principle, but without a safety-net flag). **GCP permission shape:** `permissions.required` holds only the raw-API minimum (including LRO-polling permissions like `cloudfunctions.operations.get`, which are required even with direct API requests); `permissions.helpful` holds both the gcloud-mechanic permissions (purposes worded "Required by gcloud ... only — not needed with the raw API" — never a separate schema field) and the recon permissions the starting SA needs to find the target itself. Terraform mirrors this with two custom role tiers: a project-level `_required` role and a project-level `_helpful` role (mechanics + recon) — except when the vulnerability is itself a resource-level grant, in which case the required permissions live in a minimal custom role bound on the target SA (e.g. actAs/getAccessToken) and the starting SA's only project-level role is the helpful one. The helpful role is not part of the modeled vulnerability but is granted, because the lab experience is a human (or the online-mode shell prepopulated as the starting SA) acting as the starting SA doing recon, then the exploit. GCP demos are dual-mode (`gcloud` default + `--api-only` raw-API proof) and read target names from Terraform outputs rather than performing recon. Enforced by `.claude/agents/scenario-validator-gcp.md`.
 
@@ -701,7 +701,7 @@ See `.claude/agents/scenario-validator-gcp.md` for the full guidance. Use the `/
    ```hcl
    module "single_account_privesc_one_hop_to_admin_iam_099_iam_newscenario" {
      count  = var.enable_single_account_privesc_one_hop_to_admin_iam_099_iam_newscenario ? 1 : 0
-     source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/iam-099-iam-newscenario"
+     source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/iam-099-iam-newscenario"
 
      providers = {
        aws = aws.prod

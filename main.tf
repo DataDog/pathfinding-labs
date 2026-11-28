@@ -171,7 +171,7 @@ module "attacker_environment" {
 
 module "single_account_privesc_self_escalation_to_admin_iam_005_iam_putrolepolicy" {
   count  = var.enable_single_account_privesc_self_escalation_to_admin_iam_005_iam_putrolepolicy ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-self-escalation/to-admin/iam-005-iam-putrolepolicy"
+  source = "./modules/scenarios/aws/single-account/privesc-self-escalation/to-admin/iam-005-iam-putrolepolicy"
   providers = {
     aws.prod = aws.prod
   }
@@ -183,7 +183,7 @@ module "single_account_privesc_self_escalation_to_admin_iam_005_iam_putrolepolic
 
 module "single_account_privesc_self_escalation_to_admin_iam_009_iam_attachrolepolicy" {
   count  = var.enable_single_account_privesc_self_escalation_to_admin_iam_009_iam_attachrolepolicy ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-self-escalation/to-admin/iam-009-iam-attachrolepolicy"
+  source = "./modules/scenarios/aws/single-account/privesc-self-escalation/to-admin/iam-009-iam-attachrolepolicy"
   providers = {
     aws.prod = aws.prod
   }
@@ -196,7 +196,7 @@ module "single_account_privesc_self_escalation_to_admin_iam_009_iam_attachrolepo
 
 module "single_account_privesc_self_escalation_to_admin_iam_001_iam_createpolicyversion" {
   count  = var.enable_single_account_privesc_self_escalation_to_admin_iam_001_iam_createpolicyversion ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-self-escalation/to-admin/iam-001-iam-createpolicyversion"
+  source = "./modules/scenarios/aws/single-account/privesc-self-escalation/to-admin/iam-001-iam-createpolicyversion"
   providers = {
     aws.prod = aws.prod
   }
@@ -209,7 +209,7 @@ module "single_account_privesc_self_escalation_to_admin_iam_001_iam_createpolicy
 
 module "single_account_privesc_self_escalation_to_admin_iam_007_iam_putuserpolicy" {
   count  = var.enable_single_account_privesc_self_escalation_to_admin_iam_007_iam_putuserpolicy ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-self-escalation/to-admin/iam-007-iam-putuserpolicy"
+  source = "./modules/scenarios/aws/single-account/privesc-self-escalation/to-admin/iam-007-iam-putuserpolicy"
   providers = {
     aws.prod = aws.prod
   }
@@ -221,7 +221,7 @@ module "single_account_privesc_self_escalation_to_admin_iam_007_iam_putuserpolic
 
 module "single_account_privesc_self_escalation_to_admin_iam_011_iam_putgrouppolicy" {
   count  = var.enable_single_account_privesc_self_escalation_to_admin_iam_011_iam_putgrouppolicy ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-self-escalation/to-admin/iam-011-iam-putgrouppolicy"
+  source = "./modules/scenarios/aws/single-account/privesc-self-escalation/to-admin/iam-011-iam-putgrouppolicy"
   providers = {
     aws.prod = aws.prod
   }
@@ -233,7 +233,7 @@ module "single_account_privesc_self_escalation_to_admin_iam_011_iam_putgrouppoli
 
 module "single_account_privesc_self_escalation_to_admin_iam_013_iam_addusertogroup" {
   count  = var.enable_single_account_privesc_self_escalation_to_admin_iam_013_iam_addusertogroup ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-self-escalation/to-admin/iam-013-iam-addusertogroup"
+  source = "./modules/scenarios/aws/single-account/privesc-self-escalation/to-admin/iam-013-iam-addusertogroup"
   providers = {
     aws.prod = aws.prod
   }
@@ -245,7 +245,7 @@ module "single_account_privesc_self_escalation_to_admin_iam_013_iam_addusertogro
 
 module "single_account_privesc_self_escalation_to_admin_iam_008_iam_attachuserpolicy" {
   count  = var.enable_single_account_privesc_self_escalation_to_admin_iam_008_iam_attachuserpolicy ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-self-escalation/to-admin/iam-008-iam-attachuserpolicy"
+  source = "./modules/scenarios/aws/single-account/privesc-self-escalation/to-admin/iam-008-iam-attachuserpolicy"
   providers = {
     aws.prod = aws.prod
   }
@@ -257,7 +257,7 @@ module "single_account_privesc_self_escalation_to_admin_iam_008_iam_attachuserpo
 
 module "single_account_privesc_self_escalation_to_admin_iam_010_iam_attachgrouppolicy" {
   count  = var.enable_single_account_privesc_self_escalation_to_admin_iam_010_iam_attachgrouppolicy ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-self-escalation/to-admin/iam-010-iam-attachgrouppolicy"
+  source = "./modules/scenarios/aws/single-account/privesc-self-escalation/to-admin/iam-010-iam-attachgrouppolicy"
   providers = {
     aws.prod = aws.prod
   }
@@ -274,7 +274,7 @@ module "single_account_privesc_self_escalation_to_admin_iam_010_iam_attachgroupp
 
 module "single_account_privesc_one_hop_to_admin_iam_019_iam_attachrolepolicy_iam_updateassumerolepolicy" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_iam_019_iam_attachrolepolicy_iam_updateassumerolepolicy ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/iam-019-iam-attachrolepolicy+iam-updateassumerolepolicy"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/iam-019-iam-attachrolepolicy+iam-updateassumerolepolicy"
   providers = {
     aws.prod = aws.prod
   }
@@ -286,7 +286,7 @@ module "single_account_privesc_one_hop_to_admin_iam_019_iam_attachrolepolicy_iam
 
 module "single_account_privesc_one_hop_to_admin_iam_014_iam_attachrolepolicy_sts_assumerole" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_iam_014_iam_attachrolepolicy_sts_assumerole ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/iam-014-iam-attachrolepolicy+sts-assumerole"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/iam-014-iam-attachrolepolicy+sts-assumerole"
   providers = {
     aws.prod = aws.prod
   }
@@ -298,7 +298,7 @@ module "single_account_privesc_one_hop_to_admin_iam_014_iam_attachrolepolicy_sts
 
 module "single_account_privesc_one_hop_to_admin_iam_015_iam_attachuserpolicy_iam_createaccesskey" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_iam_015_iam_attachuserpolicy_iam_createaccesskey ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/iam-015-iam-attachuserpolicy+iam-createaccesskey"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/iam-015-iam-attachuserpolicy+iam-createaccesskey"
   providers = {
     aws.prod = aws.prod
   }
@@ -310,7 +310,7 @@ module "single_account_privesc_one_hop_to_admin_iam_015_iam_attachuserpolicy_iam
 
 module "single_account_privesc_one_hop_to_admin_apprunner_002_apprunner_updateservice" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_apprunner_002_apprunner_updateservice ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/apprunner-002-apprunner-updateservice"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/apprunner-002-apprunner-updateservice"
   providers = {
     aws.prod = aws.prod
   }
@@ -326,7 +326,7 @@ module "single_account_privesc_one_hop_to_admin_apprunner_002_apprunner_updatese
 
 module "single_account_privesc_one_hop_to_admin_iam_002_iam_createaccesskey" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_iam_002_iam_createaccesskey ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/iam-002-iam-createaccesskey"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/iam-002-iam-createaccesskey"
   providers = {
     aws.prod = aws.prod
   }
@@ -338,7 +338,7 @@ module "single_account_privesc_one_hop_to_admin_iam_002_iam_createaccesskey" {
 
 module "single_account_privesc_one_hop_to_admin_iam_003_iam_deleteaccesskey_createaccesskey" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_iam_003_iam_deleteaccesskey_createaccesskey ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/iam-003-iam-deleteaccesskey+createaccesskey"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/iam-003-iam-deleteaccesskey+createaccesskey"
   providers = {
     aws.prod = aws.prod
   }
@@ -350,7 +350,7 @@ module "single_account_privesc_one_hop_to_admin_iam_003_iam_deleteaccesskey_crea
 
 module "single_account_privesc_one_hop_to_admin_amplify_001_iam_passrole_amplify_createapp_amplify_createbranch_amplify_startjob" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_amplify_001_iam_passrole_amplify_createapp_amplify_createbranch_amplify_startjob ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/amplify-001-iam-passrole+amplify-createapp+amplify-createbranch+amplify-startjob"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/amplify-001-iam-passrole+amplify-createapp+amplify-createbranch+amplify-startjob"
   providers = {
     aws.prod = aws.prod
   }
@@ -362,7 +362,7 @@ module "single_account_privesc_one_hop_to_admin_amplify_001_iam_passrole_amplify
 
 module "single_account_privesc_one_hop_to_admin_apprunner_001_iam_passrole_apprunner_createservice" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_apprunner_001_iam_passrole_apprunner_createservice ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/apprunner-001-iam-passrole+apprunner-createservice"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/apprunner-001-iam-passrole+apprunner-createservice"
   providers = {
     aws.prod = aws.prod
   }
@@ -374,7 +374,7 @@ module "single_account_privesc_one_hop_to_admin_apprunner_001_iam_passrole_appru
 
 module "single_account_privesc_one_hop_to_admin_bedrock_001_iam_passrole_bedrockagentcore_codeinterpreter" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_bedrock_001_iam_passrole_bedrockagentcore_codeinterpreter ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/bedrock-001-iam-passrole+bedrockagentcore-codeinterpreter"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/bedrock-001-iam-passrole+bedrockagentcore-codeinterpreter"
   providers = {
     aws.prod = aws.prod
   }
@@ -386,7 +386,7 @@ module "single_account_privesc_one_hop_to_admin_bedrock_001_iam_passrole_bedrock
 
 module "single_account_privesc_one_hop_to_admin_bedrock_002_bedrockagentcore_startsession_invoke" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_bedrock_002_bedrockagentcore_startsession_invoke ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/bedrock-002-bedrockagentcore-startsession+invoke"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/bedrock-002-bedrockagentcore-startsession+invoke"
   providers = {
     aws.prod = aws.prod
   }
@@ -398,7 +398,7 @@ module "single_account_privesc_one_hop_to_admin_bedrock_002_bedrockagentcore_sta
 
 module "single_account_privesc_one_hop_to_admin_bedrock_003_iam_passrole_bedrockagentcore_createagentruntime" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_bedrock_003_iam_passrole_bedrockagentcore_createagentruntime ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/bedrock-003-iam-passrole+bedrockagentcore-createagentruntime"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/bedrock-003-iam-passrole+bedrockagentcore-createagentruntime"
   providers = {
     aws.prod     = aws.prod
     aws.attacker = aws.attacker
@@ -413,7 +413,7 @@ module "single_account_privesc_one_hop_to_admin_bedrock_003_iam_passrole_bedrock
 
 module "single_account_privesc_one_hop_to_admin_bedrock_004_bedrockagentcore_invokeagentcommand" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_bedrock_004_bedrockagentcore_invokeagentcommand ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/bedrock-004-bedrockagentcore-invokeagentcommand"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/bedrock-004-bedrockagentcore-invokeagentcommand"
 
   providers = {
     aws.prod = aws.prod
@@ -428,7 +428,7 @@ module "single_account_privesc_one_hop_to_admin_bedrock_004_bedrockagentcore_inv
 
 module "single_account_privesc_one_hop_to_admin_bedrock_005_iam_passrole_bedrockagentcore_createharness" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_bedrock_005_iam_passrole_bedrockagentcore_createharness ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/bedrock-005-iam-passrole+bedrockagentcore-createharness"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/bedrock-005-iam-passrole+bedrockagentcore-createharness"
 
   providers = {
     aws.prod = aws.prod
@@ -442,7 +442,7 @@ module "single_account_privesc_one_hop_to_admin_bedrock_005_iam_passrole_bedrock
 
 module "single_account_privesc_one_hop_to_admin_bedrock_006_iam_passrole_bedrockagentcore_createbrowser" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_bedrock_006_iam_passrole_bedrockagentcore_createbrowser ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/bedrock-006-iam-passrole+bedrockagentcore-createbrowser"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/bedrock-006-iam-passrole+bedrockagentcore-createbrowser"
 
   providers = {
     aws.prod = aws.prod
@@ -456,7 +456,7 @@ module "single_account_privesc_one_hop_to_admin_bedrock_006_iam_passrole_bedrock
 
 module "single_account_privesc_one_hop_to_admin_bedrock_007_bedrockagentcore_startbrowsersession_cdp" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_bedrock_007_bedrockagentcore_startbrowsersession_cdp ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/bedrock-007-bedrockagentcore-startbrowsersession+cdp"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/bedrock-007-bedrockagentcore-startbrowsersession+cdp"
 
   providers = {
     aws.prod = aws.prod
@@ -471,7 +471,7 @@ module "single_account_privesc_one_hop_to_admin_bedrock_007_bedrockagentcore_sta
 
 module "single_account_privesc_one_hop_to_admin_cognito_identity_001_iam_passrole_cognito_identity_setidentitypoolroles" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_cognito_identity_001_iam_passrole_cognito_identity_setidentitypoolroles ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/cognito-identity-001-iam-passrole+cognito-identity-setidentitypoolroles"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/cognito-identity-001-iam-passrole+cognito-identity-setidentitypoolroles"
   providers = {
     aws.prod = aws.prod
   }
@@ -483,7 +483,7 @@ module "single_account_privesc_one_hop_to_admin_cognito_identity_001_iam_passrol
 
 module "single_account_privesc_one_hop_to_admin_ec2_001_iam_passrole_ec2_runinstances" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_ec2_001_iam_passrole_ec2_runinstances ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/ec2-001-iam-passrole+ec2-runinstances"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/ec2-001-iam-passrole+ec2-runinstances"
   providers = {
     aws.prod = aws.prod
   }
@@ -497,7 +497,7 @@ module "single_account_privesc_one_hop_to_admin_ec2_001_iam_passrole_ec2_runinst
 
 module "single_account_privesc_one_hop_to_admin_ec2_003_iam_passrole_ec2_requestspotinstances" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_ec2_003_iam_passrole_ec2_requestspotinstances ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/ec2-003-iam-passrole+ec2-requestspotinstances"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/ec2-003-iam-passrole+ec2-requestspotinstances"
   providers = {
     aws.prod = aws.prod
   }
@@ -511,7 +511,7 @@ module "single_account_privesc_one_hop_to_admin_ec2_003_iam_passrole_ec2_request
 
 module "single_account_privesc_one_hop_to_admin_ec2_005_ec2_createlaunchtemplateversion_ec2_modifylaunchtemplate" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_ec2_005_ec2_createlaunchtemplateversion_ec2_modifylaunchtemplate ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/ec2-005-ec2-createlaunchtemplateversion+ec2-modifylaunchtemplate"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/ec2-005-ec2-createlaunchtemplateversion+ec2-modifylaunchtemplate"
   providers = {
     aws.prod = aws.prod
   }
@@ -525,7 +525,7 @@ module "single_account_privesc_one_hop_to_admin_ec2_005_ec2_createlaunchtemplate
 
 module "single_account_privesc_one_hop_to_admin_ecs_002_iam_passrole_ecs_createcluster_ecs_registertaskdefinition_ecs_runtask" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_ecs_002_iam_passrole_ecs_createcluster_ecs_registertaskdefinition_ecs_runtask ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/ecs-002-iam-passrole+ecs-createcluster+ecs-registertaskdefinition+ecs-runtask"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/ecs-002-iam-passrole+ecs-createcluster+ecs-registertaskdefinition+ecs-runtask"
   providers = {
     aws.prod = aws.prod
   }
@@ -537,7 +537,7 @@ module "single_account_privesc_one_hop_to_admin_ecs_002_iam_passrole_ecs_createc
 
 module "single_account_privesc_one_hop_to_admin_ecs_004_iam_passrole_ecs_registertaskdefinition_ecs_runtask" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_ecs_004_iam_passrole_ecs_registertaskdefinition_ecs_runtask ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/ecs-004-iam-passrole+ecs-registertaskdefinition+ecs-runtask"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/ecs-004-iam-passrole+ecs-registertaskdefinition+ecs-runtask"
   providers = {
     aws.prod = aws.prod
   }
@@ -549,7 +549,7 @@ module "single_account_privesc_one_hop_to_admin_ecs_004_iam_passrole_ecs_registe
 
 module "single_account_privesc_one_hop_to_admin_ecs_005_iam_passrole_ecs_registertaskdefinition_ecs_starttask" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_ecs_005_iam_passrole_ecs_registertaskdefinition_ecs_starttask ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/ecs-005-iam-passrole+ecs-registertaskdefinition+ecs-starttask"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/ecs-005-iam-passrole+ecs-registertaskdefinition+ecs-starttask"
   providers = {
     aws.prod = aws.prod
   }
@@ -563,7 +563,7 @@ module "single_account_privesc_one_hop_to_admin_ecs_005_iam_passrole_ecs_registe
 
 module "single_account_privesc_one_hop_to_admin_ecs_003_iam_passrole_ecs_registertaskdefinition_ecs_createservice" {
   count      = var.enable_single_account_privesc_one_hop_to_admin_ecs_003_iam_passrole_ecs_registertaskdefinition_ecs_createservice ? 1 : 0
-  source     = "./modules/scenarios/single-account/privesc-one-hop/to-admin/ecs-003-iam-passrole+ecs-registertaskdefinition+ecs-createservice"
+  source     = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/ecs-003-iam-passrole+ecs-registertaskdefinition+ecs-createservice"
   flag_value = lookup(local.effective_flags, "ecs-003-to-admin", "flag{MISSING}")
   providers = {
     aws.prod = aws.prod
@@ -575,7 +575,7 @@ module "single_account_privesc_one_hop_to_admin_ecs_003_iam_passrole_ecs_registe
 
 module "single_account_privesc_one_hop_to_admin_ecs_001_iam_passrole_ecs_createcluster_ecs_registertaskdefinition_ecs_createservice" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_ecs_001_iam_passrole_ecs_createcluster_ecs_registertaskdefinition_ecs_createservice ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/ecs-001-iam-passrole+ecs-createcluster+ecs-registertaskdefinition+ecs-createservice"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/ecs-001-iam-passrole+ecs-createcluster+ecs-registertaskdefinition+ecs-createservice"
   providers = {
     aws.prod = aws.prod
   }
@@ -587,7 +587,7 @@ module "single_account_privesc_one_hop_to_admin_ecs_001_iam_passrole_ecs_createc
 
 module "single_account_privesc_one_hop_to_admin_ecs_006_ecs_executecommand_describetasks" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_ecs_006_ecs_executecommand_describetasks ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/ecs-006-ecs-executecommand+describetasks"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/ecs-006-ecs-executecommand+describetasks"
   providers = {
     aws.prod = aws.prod
   }
@@ -601,7 +601,7 @@ module "single_account_privesc_one_hop_to_admin_ecs_006_ecs_executecommand_descr
 
 module "single_account_privesc_one_hop_to_admin_ecs_007_iam_passrole_ecs_starttask_ecs_registercontainerinstance" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_ecs_007_iam_passrole_ecs_starttask_ecs_registercontainerinstance ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/ecs-007-iam-passrole+ecs-starttask+ecs-registercontainerinstance"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/ecs-007-iam-passrole+ecs-starttask+ecs-registercontainerinstance"
   providers = {
     aws.prod = aws.prod
   }
@@ -615,7 +615,7 @@ module "single_account_privesc_one_hop_to_admin_ecs_007_iam_passrole_ecs_startta
 
 module "single_account_privesc_one_hop_to_admin_ecs_008_iam_passrole_ecs_runtask" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_ecs_008_iam_passrole_ecs_runtask ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/ecs-008-iam-passrole+ecs-runtask"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/ecs-008-iam-passrole+ecs-runtask"
   providers = {
     aws.prod = aws.prod
   }
@@ -627,7 +627,7 @@ module "single_account_privesc_one_hop_to_admin_ecs_008_iam_passrole_ecs_runtask
 
 module "single_account_privesc_one_hop_to_admin_ecs_009_iam_passrole_ecs_starttask" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_ecs_009_iam_passrole_ecs_starttask ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/ecs-009-iam-passrole+ecs-starttask"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/ecs-009-iam-passrole+ecs-starttask"
   providers = {
     aws.prod = aws.prod
   }
@@ -641,7 +641,7 @@ module "single_account_privesc_one_hop_to_admin_ecs_009_iam_passrole_ecs_startta
 
 module "single_account_privesc_one_hop_to_admin_sts_001_sts_assumerole" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_sts_001_sts_assumerole ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/sts-001-sts-assumerole"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/sts-001-sts-assumerole"
   providers = {
     aws.prod = aws.prod
   }
@@ -653,7 +653,7 @@ module "single_account_privesc_one_hop_to_admin_sts_001_sts_assumerole" {
 
 module "single_account_privesc_one_hop_to_admin_iam_012_iam_updateassumerolepolicy" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_iam_012_iam_updateassumerolepolicy ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/iam-012-iam-updateassumerolepolicy"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/iam-012-iam-updateassumerolepolicy"
   providers = {
     aws.prod = aws.prod
   }
@@ -665,7 +665,7 @@ module "single_account_privesc_one_hop_to_admin_iam_012_iam_updateassumerolepoli
 
 module "single_account_privesc_one_hop_to_admin_iam_004_iam_createloginprofile" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_iam_004_iam_createloginprofile ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/iam-004-iam-createloginprofile"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/iam-004-iam-createloginprofile"
   providers = {
     aws.prod = aws.prod
   }
@@ -677,7 +677,7 @@ module "single_account_privesc_one_hop_to_admin_iam_004_iam_createloginprofile" 
 
 module "single_account_privesc_one_hop_to_admin_iam_020_iam_createpolicyversion_iam_updateassumerolepolicy" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_iam_020_iam_createpolicyversion_iam_updateassumerolepolicy ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/iam-020-iam-createpolicyversion+iam-updateassumerolepolicy"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/iam-020-iam-createpolicyversion+iam-updateassumerolepolicy"
   providers = {
     aws.prod = aws.prod
   }
@@ -689,7 +689,7 @@ module "single_account_privesc_one_hop_to_admin_iam_020_iam_createpolicyversion_
 
 module "single_account_privesc_one_hop_to_admin_iam_016_iam_createpolicyversion_sts_assumerole" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_iam_016_iam_createpolicyversion_sts_assumerole ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/iam-016-iam-createpolicyversion+sts-assumerole"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/iam-016-iam-createpolicyversion+sts-assumerole"
   providers = {
     aws.prod = aws.prod
   }
@@ -701,7 +701,7 @@ module "single_account_privesc_one_hop_to_admin_iam_016_iam_createpolicyversion_
 
 module "single_account_privesc_one_hop_to_admin_iam_006_iam_updateloginprofile" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_iam_006_iam_updateloginprofile ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/iam-006-iam-updateloginprofile"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/iam-006-iam-updateloginprofile"
   providers = {
     aws.prod = aws.prod
   }
@@ -713,7 +713,7 @@ module "single_account_privesc_one_hop_to_admin_iam_006_iam_updateloginprofile" 
 
 module "single_account_privesc_one_hop_to_admin_lambda_006_iam_passrole_lambda_createfunction_lambda_addpermission" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_lambda_006_iam_passrole_lambda_createfunction_lambda_addpermission ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/lambda-006-iam-passrole+lambda-createfunction+lambda-addpermission"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/lambda-006-iam-passrole+lambda-createfunction+lambda-addpermission"
   providers = {
     aws.prod = aws.prod
   }
@@ -725,7 +725,7 @@ module "single_account_privesc_one_hop_to_admin_lambda_006_iam_passrole_lambda_c
 
 module "single_account_privesc_one_hop_to_admin_lambda_001_iam_passrole_lambda_createfunction_lambda_invokefunction" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_lambda_001_iam_passrole_lambda_createfunction_lambda_invokefunction ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/lambda-001-iam-passrole+lambda-createfunction+lambda-invokefunction"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/lambda-001-iam-passrole+lambda-createfunction+lambda-invokefunction"
   providers = {
     aws.prod = aws.prod
   }
@@ -737,7 +737,7 @@ module "single_account_privesc_one_hop_to_admin_lambda_001_iam_passrole_lambda_c
 
 module "single_account_privesc_one_hop_to_admin_cloudformation_005_cloudformation_createchangeset_executechangeset" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_cloudformation_005_cloudformation_createchangeset_executechangeset ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/cloudformation-005-cloudformation-createchangeset+executechangeset"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/cloudformation-005-cloudformation-createchangeset+executechangeset"
   providers = {
     aws.prod = aws.prod
   }
@@ -749,7 +749,7 @@ module "single_account_privesc_one_hop_to_admin_cloudformation_005_cloudformatio
 
 module "single_account_privesc_one_hop_to_admin_cloudformation_002_cloudformation_updatestack" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_cloudformation_002_cloudformation_updatestack ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/cloudformation-002-cloudformation-updatestack"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/cloudformation-002-cloudformation-updatestack"
   providers = {
     aws.prod = aws.prod
   }
@@ -761,7 +761,7 @@ module "single_account_privesc_one_hop_to_admin_cloudformation_002_cloudformatio
 
 module "single_account_privesc_one_hop_to_admin_cloudformation_004_iam_passrole_cloudformation_updatestackset" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_cloudformation_004_iam_passrole_cloudformation_updatestackset ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/cloudformation-004-iam-passrole+cloudformation-updatestackset"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/cloudformation-004-iam-passrole+cloudformation-updatestackset"
   providers = {
     aws.prod = aws.prod
   }
@@ -773,7 +773,7 @@ module "single_account_privesc_one_hop_to_admin_cloudformation_004_iam_passrole_
 
 module "single_account_privesc_one_hop_to_admin_cloudformation_001_iam_passrole_cloudformation" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_cloudformation_001_iam_passrole_cloudformation ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/cloudformation-001-iam-passrole-cloudformation"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/cloudformation-001-iam-passrole-cloudformation"
   providers = {
     aws.prod = aws.prod
   }
@@ -785,7 +785,7 @@ module "single_account_privesc_one_hop_to_admin_cloudformation_001_iam_passrole_
 
 module "single_account_privesc_one_hop_to_admin_cloudformation_003_iam_passrole_cloudformation_createstackset_cloudformation_createstackinstances" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_cloudformation_003_iam_passrole_cloudformation_createstackset_cloudformation_createstackinstances ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/cloudformation-003-iam-passrole+cloudformation-createstackset+cloudformation-createstackinstances"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/cloudformation-003-iam-passrole+cloudformation-createstackset+cloudformation-createstackinstances"
   providers = {
     aws.prod = aws.prod
   }
@@ -797,7 +797,7 @@ module "single_account_privesc_one_hop_to_admin_cloudformation_003_iam_passrole_
 
 module "single_account_privesc_one_hop_to_admin_codebuild_001_iam_passrole_codebuild_createproject_codebuild_startbuild" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_codebuild_001_iam_passrole_codebuild_createproject_codebuild_startbuild ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/codebuild-001-iam-passrole+codebuild-createproject+codebuild-startbuild"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/codebuild-001-iam-passrole+codebuild-createproject+codebuild-startbuild"
   providers = {
     aws.prod = aws.prod
   }
@@ -809,7 +809,7 @@ module "single_account_privesc_one_hop_to_admin_codebuild_001_iam_passrole_codeb
 
 module "single_account_privesc_one_hop_to_admin_batch_001_iam_passrole_batch_registerjobdefinition_batch_submitjob" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_batch_001_iam_passrole_batch_registerjobdefinition_batch_submitjob ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/batch-001-iam-passrole+batch-registerjobdefinition+batch-submitjob"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/batch-001-iam-passrole+batch-registerjobdefinition+batch-submitjob"
   providers = {
     aws.prod = aws.prod
   }
@@ -827,7 +827,7 @@ module "single_account_privesc_one_hop_to_admin_batch_001_iam_passrole_batch_reg
 
 module "single_account_privesc_one_hop_to_admin_batch_002_batch_submitjob" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_batch_002_batch_submitjob ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/batch-002-batch-submitjob"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/batch-002-batch-submitjob"
   providers = {
     aws.prod = aws.prod
   }
@@ -845,7 +845,7 @@ module "single_account_privesc_one_hop_to_admin_batch_002_batch_submitjob" {
 
 module "single_account_privesc_one_hop_to_admin_batch_003_iam_passrole_batch_createcomputeenvironment_batch_createjobqueue_batch_registerjobdefinition_batch_submitjob" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_batch_003_iam_passrole_batch_createcomputeenvironment_batch_createjobqueue_batch_registerjobdefinition_batch_submitjob ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/batch-003-iam-passrole+batch-createcomputeenvironment+batch-createjobqueue+batch-registerjobdefinition+batch-submitjob"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/batch-003-iam-passrole+batch-createcomputeenvironment+batch-createjobqueue+batch-registerjobdefinition+batch-submitjob"
   providers = {
     aws.prod = aws.prod
   }
@@ -864,7 +864,7 @@ module "single_account_privesc_one_hop_to_admin_batch_003_iam_passrole_batch_cre
 
 module "single_account_privesc_one_hop_to_admin_braket_001_iam_passrole_braket_createjob" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_braket_001_iam_passrole_braket_createjob ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/braket-001-iam-passrole+braket-createjob"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/braket-001-iam-passrole+braket-createjob"
   providers = {
     aws.prod     = aws.prod
     aws.attacker = aws.attacker
@@ -878,7 +878,7 @@ module "single_account_privesc_one_hop_to_admin_braket_001_iam_passrole_braket_c
 
 module "single_account_privesc_one_hop_to_admin_codebuild_004_iam_passrole_codebuild_createproject_codebuild_startbuildbatch" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_codebuild_004_iam_passrole_codebuild_createproject_codebuild_startbuildbatch ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/codebuild-004-iam-passrole+codebuild-createproject+codebuild-startbuildbatch"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/codebuild-004-iam-passrole+codebuild-createproject+codebuild-startbuildbatch"
   providers = {
     aws.prod = aws.prod
   }
@@ -890,7 +890,7 @@ module "single_account_privesc_one_hop_to_admin_codebuild_004_iam_passrole_codeb
 
 module "single_account_privesc_one_hop_to_admin_codedeploy_001_codedeploy_createdeployment" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_codedeploy_001_codedeploy_createdeployment ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/codedeploy-001-codedeploy-createdeployment"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/codedeploy-001-codedeploy-createdeployment"
   providers = {
     aws.prod     = aws.prod
     aws.attacker = aws.attacker
@@ -907,7 +907,7 @@ module "single_account_privesc_one_hop_to_admin_codedeploy_001_codedeploy_create
 
 module "single_account_privesc_one_hop_to_admin_iam_021_iam_putrolepolicy_iam_updateassumerolepolicy" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_iam_021_iam_putrolepolicy_iam_updateassumerolepolicy ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/iam-021-iam-putrolepolicy+iam-updateassumerolepolicy"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/iam-021-iam-putrolepolicy+iam-updateassumerolepolicy"
   providers = {
     aws.prod = aws.prod
   }
@@ -919,7 +919,7 @@ module "single_account_privesc_one_hop_to_admin_iam_021_iam_putrolepolicy_iam_up
 
 module "single_account_privesc_one_hop_to_admin_iam_017_iam_putrolepolicy_sts_assumerole" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_iam_017_iam_putrolepolicy_sts_assumerole ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/iam-017-iam-putrolepolicy+sts-assumerole"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/iam-017-iam-putrolepolicy+sts-assumerole"
   providers = {
     aws.prod = aws.prod
   }
@@ -931,7 +931,7 @@ module "single_account_privesc_one_hop_to_admin_iam_017_iam_putrolepolicy_sts_as
 
 module "single_account_privesc_one_hop_to_admin_iam_018_iam_putuserpolicy_iam_createaccesskey" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_iam_018_iam_putuserpolicy_iam_createaccesskey ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/iam-018-iam-putuserpolicy+iam-createaccesskey"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/iam-018-iam-putuserpolicy+iam-createaccesskey"
   providers = {
     aws.prod = aws.prod
   }
@@ -943,7 +943,7 @@ module "single_account_privesc_one_hop_to_admin_iam_018_iam_putuserpolicy_iam_cr
 
 module "single_account_privesc_one_hop_to_admin_lambda_002_iam_passrole_lambda_createfunction_createeventsourcemapping_dynamodb" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_lambda_002_iam_passrole_lambda_createfunction_createeventsourcemapping_dynamodb ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/lambda-002-iam-passrole+lambda-createfunction+createeventsourcemapping-dynamodb"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/lambda-002-iam-passrole+lambda-createfunction+createeventsourcemapping-dynamodb"
   providers = {
     aws.prod = aws.prod
   }
@@ -955,7 +955,7 @@ module "single_account_privesc_one_hop_to_admin_lambda_002_iam_passrole_lambda_c
 
 module "single_account_privesc_one_hop_to_admin_lambda_003_lambda_updatefunctioncode" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_lambda_003_lambda_updatefunctioncode ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/lambda-003-lambda-updatefunctioncode"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/lambda-003-lambda-updatefunctioncode"
   providers = {
     aws.prod = aws.prod
   }
@@ -967,7 +967,7 @@ module "single_account_privesc_one_hop_to_admin_lambda_003_lambda_updatefunction
 
 module "single_account_privesc_one_hop_to_admin_lambda_005_lambda_updatefunctioncode_lambda_addpermission" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_lambda_005_lambda_updatefunctioncode_lambda_addpermission ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/lambda-005-lambda-updatefunctioncode+lambda-addpermission"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/lambda-005-lambda-updatefunctioncode+lambda-addpermission"
   providers = {
     aws.prod = aws.prod
   }
@@ -979,7 +979,7 @@ module "single_account_privesc_one_hop_to_admin_lambda_005_lambda_updatefunction
 
 module "single_account_privesc_one_hop_to_admin_lambda_004_lambda_updatefunctioncode_lambda_invokefunction" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_lambda_004_lambda_updatefunctioncode_lambda_invokefunction ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/lambda-004-lambda-updatefunctioncode+lambda-invokefunction"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/lambda-004-lambda-updatefunctioncode+lambda-invokefunction"
   providers = {
     aws.prod = aws.prod
   }
@@ -991,7 +991,7 @@ module "single_account_privesc_one_hop_to_admin_lambda_004_lambda_updatefunction
 
 module "single_account_privesc_one_hop_to_admin_ssm_002_ssm_sendcommand" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_ssm_002_ssm_sendcommand ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/ssm-002-ssm-sendcommand"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/ssm-002-ssm-sendcommand"
   providers = {
     aws.prod = aws.prod
   }
@@ -1005,7 +1005,7 @@ module "single_account_privesc_one_hop_to_admin_ssm_002_ssm_sendcommand" {
 
 module "single_account_privesc_one_hop_to_admin_ssm_003_ssm_createdocument_ssm_startautomationexecution" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_ssm_003_ssm_createdocument_ssm_startautomationexecution ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/ssm-003-ssm-createdocument+ssm-startautomationexecution"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/ssm-003-ssm-createdocument+ssm-startautomationexecution"
   providers = {
     aws.prod = aws.prod
   }
@@ -1017,7 +1017,7 @@ module "single_account_privesc_one_hop_to_admin_ssm_003_ssm_createdocument_ssm_s
 
 module "single_account_privesc_one_hop_to_admin_ssm_001_ssm_startsession" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_ssm_001_ssm_startsession ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/ssm-001-ssm-startsession"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/ssm-001-ssm-startsession"
   providers = {
     aws.prod = aws.prod
   }
@@ -1031,7 +1031,7 @@ module "single_account_privesc_one_hop_to_admin_ssm_001_ssm_startsession" {
 
 module "single_account_privesc_one_hop_to_admin_codebuild_002_codebuild_startbuild" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_codebuild_002_codebuild_startbuild ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/codebuild-002-codebuild-startbuild"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/codebuild-002-codebuild-startbuild"
   providers = {
     aws.prod = aws.prod
   }
@@ -1043,7 +1043,7 @@ module "single_account_privesc_one_hop_to_admin_codebuild_002_codebuild_startbui
 
 module "single_account_privesc_one_hop_to_admin_codebuild_003_codebuild_startbuildbatch" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_codebuild_003_codebuild_startbuildbatch ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/codebuild-003-codebuild-startbuildbatch"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/codebuild-003-codebuild-startbuildbatch"
   providers = {
     aws.prod = aws.prod
   }
@@ -1055,7 +1055,7 @@ module "single_account_privesc_one_hop_to_admin_codebuild_003_codebuild_startbui
 
 module "single_account_privesc_one_hop_to_admin_ec2instanceconnect_003_ec2_instance_connect_sendsshpublickey" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_ec2instanceconnect_003_ec2_instance_connect_sendsshpublickey ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/ec2instanceconnect-003-ec2-instance-connect-sendsshpublickey"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/ec2instanceconnect-003-ec2-instance-connect-sendsshpublickey"
   providers = {
     aws.prod = aws.prod
   }
@@ -1069,7 +1069,7 @@ module "single_account_privesc_one_hop_to_admin_ec2instanceconnect_003_ec2_insta
 
 module "single_account_privesc_one_hop_to_admin_ec2_002_ec2_modifyinstanceattribute_stopinstances_startinstances" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_ec2_002_ec2_modifyinstanceattribute_stopinstances_startinstances ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/ec2-002-ec2-modifyinstanceattribute+stopinstances+startinstances"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/ec2-002-ec2-modifyinstanceattribute+stopinstances+startinstances"
   providers = {
     aws.prod = aws.prod
   }
@@ -1083,7 +1083,7 @@ module "single_account_privesc_one_hop_to_admin_ec2_002_ec2_modifyinstanceattrib
 
 module "single_account_privesc_one_hop_to_admin_emr_001_iam_passrole_elasticmapreduce_runjobflow" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_emr_001_iam_passrole_elasticmapreduce_runjobflow ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/emr-001-iam-passrole+elasticmapreduce-runjobflow"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/emr-001-iam-passrole+elasticmapreduce-runjobflow"
   providers = {
     aws.prod = aws.prod
   }
@@ -1095,7 +1095,7 @@ module "single_account_privesc_one_hop_to_admin_emr_001_iam_passrole_elasticmapr
 
 module "single_account_privesc_one_hop_to_admin_emr_serverless_001_iam_passrole_emr_serverless_createapplication_emr_serverless_startjobrun" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_emr_serverless_001_iam_passrole_emr_serverless_createapplication_emr_serverless_startjobrun ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/emr-serverless-001-iam-passrole+emr-serverless-createapplication+emr-serverless-startjobrun"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/emr-serverless-001-iam-passrole+emr-serverless-createapplication+emr-serverless-startjobrun"
   providers = {
     aws.prod     = aws.prod
     aws.attacker = aws.attacker
@@ -1109,7 +1109,7 @@ module "single_account_privesc_one_hop_to_admin_emr_serverless_001_iam_passrole_
 
 module "single_account_privesc_one_hop_to_admin_gamelift_001_iam_passrole_gamelift_createbuild_gamelift_createfleet" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_gamelift_001_iam_passrole_gamelift_createbuild_gamelift_createfleet ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/gamelift-001-iam-passrole+gamelift-createbuild+gamelift-createfleet"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/gamelift-001-iam-passrole+gamelift-createbuild+gamelift-createfleet"
   providers = {
     aws.prod = aws.prod
   }
@@ -1121,7 +1121,7 @@ module "single_account_privesc_one_hop_to_admin_gamelift_001_iam_passrole_gameli
 
 module "single_account_privesc_one_hop_to_admin_imagebuilder_001_iam_passrole_imagebuilder_createcomponent_imagebuilder_createimagerecipe_imagebuilder_createinfrastructureconfiguration_imagebuilder_createimage" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_imagebuilder_001_iam_passrole_imagebuilder_createcomponent_imagebuilder_createimagerecipe_imagebuilder_createinfrastructureconfiguration_imagebuilder_createimage ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/imagebuilder-001-iam-passrole+imagebuilder-createcomponent+imagebuilder-createimagerecipe+imagebuilder-createinfrastructureconfiguration+imagebuilder-createimage"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/imagebuilder-001-iam-passrole+imagebuilder-createcomponent+imagebuilder-createimagerecipe+imagebuilder-createinfrastructureconfiguration+imagebuilder-createimage"
   providers = {
     aws.prod = aws.prod
   }
@@ -1135,7 +1135,7 @@ module "single_account_privesc_one_hop_to_admin_imagebuilder_001_iam_passrole_im
 
 module "single_account_privesc_one_hop_to_admin_kinesisanalytics_001_iam_passrole_kinesisanalytics_createapplication_kinesisanalytics_startapplication" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_kinesisanalytics_001_iam_passrole_kinesisanalytics_createapplication_kinesisanalytics_startapplication ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/kinesisanalytics-001-iam-passrole+kinesisanalytics-createapplication+kinesisanalytics-startapplication"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/kinesisanalytics-001-iam-passrole+kinesisanalytics-createapplication+kinesisanalytics-startapplication"
   providers = {
     aws.prod     = aws.prod
     aws.attacker = aws.attacker
@@ -1149,7 +1149,7 @@ module "single_account_privesc_one_hop_to_admin_kinesisanalytics_001_iam_passrol
 
 module "single_account_privesc_one_hop_to_admin_omics_001_iam_passrole_omics_createworkflow_omics_startrun" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_omics_001_iam_passrole_omics_createworkflow_omics_startrun ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/omics-001-iam-passrole+omics-createworkflow+omics-startrun"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/omics-001-iam-passrole+omics-createworkflow+omics-startrun"
   providers = {
     aws.prod     = aws.prod
     aws.attacker = aws.attacker
@@ -1163,7 +1163,7 @@ module "single_account_privesc_one_hop_to_admin_omics_001_iam_passrole_omics_cre
 
 module "single_account_privesc_one_hop_to_admin_glue_001_iam_passrole_glue_createdevendpoint" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_glue_001_iam_passrole_glue_createdevendpoint ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/glue-001-iam-passrole+glue-createdevendpoint"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/glue-001-iam-passrole+glue-createdevendpoint"
   providers = {
     aws.prod = aws.prod
   }
@@ -1175,7 +1175,7 @@ module "single_account_privesc_one_hop_to_admin_glue_001_iam_passrole_glue_creat
 
 module "single_account_privesc_one_hop_to_admin_glue_002_glue_updatedevendpoint" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_glue_002_glue_updatedevendpoint ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/glue-002-glue-updatedevendpoint"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/glue-002-glue-updatedevendpoint"
   providers = {
     aws.prod = aws.prod
   }
@@ -1187,7 +1187,7 @@ module "single_account_privesc_one_hop_to_admin_glue_002_glue_updatedevendpoint"
 
 module "single_account_privesc_one_hop_to_admin_glue_004_iam_passrole_glue_createjob_glue_createtrigger" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_glue_004_iam_passrole_glue_createjob_glue_createtrigger ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/glue-004-iam-passrole+glue-createjob+glue-createtrigger"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/glue-004-iam-passrole+glue-createjob+glue-createtrigger"
   providers = {
     aws.prod     = aws.prod
     aws.attacker = aws.attacker
@@ -1201,7 +1201,7 @@ module "single_account_privesc_one_hop_to_admin_glue_004_iam_passrole_glue_creat
 
 module "single_account_privesc_one_hop_to_admin_glue_003_iam_passrole_glue_createjob_glue_startjobrun" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_glue_003_iam_passrole_glue_createjob_glue_startjobrun ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/glue-003-iam-passrole+glue-createjob+glue-startjobrun"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/glue-003-iam-passrole+glue-createjob+glue-startjobrun"
   providers = {
     aws.prod     = aws.prod
     aws.attacker = aws.attacker
@@ -1215,7 +1215,7 @@ module "single_account_privesc_one_hop_to_admin_glue_003_iam_passrole_glue_creat
 
 module "single_account_privesc_one_hop_to_admin_glue_005_iam_passrole_glue_updatejob_glue_startjobrun" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_glue_005_iam_passrole_glue_updatejob_glue_startjobrun ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/glue-005-iam-passrole+glue-updatejob+glue-startjobrun"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/glue-005-iam-passrole+glue-updatejob+glue-startjobrun"
   providers = {
     aws.prod     = aws.prod
     aws.attacker = aws.attacker
@@ -1229,7 +1229,7 @@ module "single_account_privesc_one_hop_to_admin_glue_005_iam_passrole_glue_updat
 
 module "single_account_privesc_one_hop_to_admin_glue_006_iam_passrole_glue_updatejob_glue_createtrigger" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_glue_006_iam_passrole_glue_updatejob_glue_createtrigger ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/glue-006-iam-passrole+glue-updatejob+glue-createtrigger"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/glue-006-iam-passrole+glue-updatejob+glue-createtrigger"
   providers = {
     aws.prod     = aws.prod
     aws.attacker = aws.attacker
@@ -1243,7 +1243,7 @@ module "single_account_privesc_one_hop_to_admin_glue_006_iam_passrole_glue_updat
 
 module "single_account_privesc_one_hop_to_admin_glue_007_iam_passrole_glue_createsession_glue_runstatement" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_glue_007_iam_passrole_glue_createsession_glue_runstatement ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/glue-007-iam-passrole+glue-createsession+glue-runstatement"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/glue-007-iam-passrole+glue-createsession+glue-runstatement"
   providers = {
     aws.prod = aws.prod
   }
@@ -1255,7 +1255,7 @@ module "single_account_privesc_one_hop_to_admin_glue_007_iam_passrole_glue_creat
 
 module "single_account_privesc_one_hop_to_admin_sagemaker_001_iam_passrole_sagemaker_createnotebookinstance" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_sagemaker_001_iam_passrole_sagemaker_createnotebookinstance ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/sagemaker-001-iam-passrole+sagemaker-createnotebookinstance"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/sagemaker-001-iam-passrole+sagemaker-createnotebookinstance"
   providers = {
     aws.prod = aws.prod
   }
@@ -1267,7 +1267,7 @@ module "single_account_privesc_one_hop_to_admin_sagemaker_001_iam_passrole_sagem
 
 module "single_account_privesc_one_hop_to_admin_sagemaker_003_iam_passrole_sagemaker_createprocessingjob" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_sagemaker_003_iam_passrole_sagemaker_createprocessingjob ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/sagemaker-003-iam-passrole+sagemaker-createprocessingjob"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/sagemaker-003-iam-passrole+sagemaker-createprocessingjob"
   providers = {
     aws.prod = aws.prod
   }
@@ -1279,7 +1279,7 @@ module "single_account_privesc_one_hop_to_admin_sagemaker_003_iam_passrole_sagem
 
 module "single_account_privesc_one_hop_to_admin_sagemaker_002_iam_passrole_sagemaker_createtrainingjob" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_sagemaker_002_iam_passrole_sagemaker_createtrainingjob ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/sagemaker-002-iam-passrole+sagemaker-createtrainingjob"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/sagemaker-002-iam-passrole+sagemaker-createtrainingjob"
   providers = {
     aws.prod = aws.prod
   }
@@ -1291,7 +1291,7 @@ module "single_account_privesc_one_hop_to_admin_sagemaker_002_iam_passrole_sagem
 
 module "single_account_privesc_one_hop_to_admin_sagemaker_004_sagemaker_createpresignednotebookinstanceurl" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_sagemaker_004_sagemaker_createpresignednotebookinstanceurl ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/sagemaker-004-sagemaker-createpresignednotebookinstanceurl"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/sagemaker-004-sagemaker-createpresignednotebookinstanceurl"
   providers = {
     aws.prod = aws.prod
   }
@@ -1303,7 +1303,7 @@ module "single_account_privesc_one_hop_to_admin_sagemaker_004_sagemaker_createpr
 
 module "single_account_privesc_one_hop_to_admin_sagemaker_005_sagemaker_updatenotebook_lifecycle_config" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_sagemaker_005_sagemaker_updatenotebook_lifecycle_config ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/sagemaker-005-sagemaker-updatenotebook-lifecycle-config"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/sagemaker-005-sagemaker-updatenotebook-lifecycle-config"
   providers = {
     aws.prod = aws.prod
   }
@@ -1315,7 +1315,7 @@ module "single_account_privesc_one_hop_to_admin_sagemaker_005_sagemaker_updateno
 
 module "single_account_privesc_one_hop_to_admin_stepfunctions_001_iam_passrole_states_createstatemachine_states_startexecution" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_stepfunctions_001_iam_passrole_states_createstatemachine_states_startexecution ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/stepfunctions-001-iam-passrole+states-createstatemachine+states-startexecution"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/stepfunctions-001-iam-passrole+states-createstatemachine+states-startexecution"
   providers = {
     aws.prod = aws.prod
   }
@@ -1327,7 +1327,7 @@ module "single_account_privesc_one_hop_to_admin_stepfunctions_001_iam_passrole_s
 
 module "single_account_privesc_one_hop_to_admin_stepfunctions_002_states_updatestatemachine_states_startexecution" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_stepfunctions_002_states_updatestatemachine_states_startexecution ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/stepfunctions-002-states-updatestatemachine+states-startexecution"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/stepfunctions-002-states-updatestatemachine+states-startexecution"
 
   providers = {
     aws.prod = aws.prod
@@ -1341,7 +1341,7 @@ module "single_account_privesc_one_hop_to_admin_stepfunctions_002_states_updates
 
 module "single_account_privesc_one_hop_to_admin_scheduler_001" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_scheduler_001 ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-admin/scheduler-001"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/scheduler-001"
 
   providers = {
     aws.prod = aws.prod
@@ -1359,7 +1359,7 @@ module "single_account_privesc_one_hop_to_admin_scheduler_001" {
 
 module "single_account_privesc_self_escalation_to_bucket_iam_005_iam_putrolepolicy" {
   count  = var.enable_single_account_privesc_self_escalation_to_bucket_iam_005_iam_putrolepolicy ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-self-escalation/to-bucket/iam-005-iam-putrolepolicy"
+  source = "./modules/scenarios/aws/single-account/privesc-self-escalation/to-bucket/iam-005-iam-putrolepolicy"
   providers = {
     aws.prod = aws.prod
   }
@@ -1371,7 +1371,7 @@ module "single_account_privesc_self_escalation_to_bucket_iam_005_iam_putrolepoli
 
 module "single_account_privesc_self_escalation_to_bucket_iam_009_iam_attachrolepolicy" {
   count  = var.enable_single_account_privesc_self_escalation_to_bucket_iam_009_iam_attachrolepolicy ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-self-escalation/to-bucket/iam-009-iam-attachrolepolicy"
+  source = "./modules/scenarios/aws/single-account/privesc-self-escalation/to-bucket/iam-009-iam-attachrolepolicy"
   providers = {
     aws.prod = aws.prod
   }
@@ -1388,7 +1388,7 @@ module "single_account_privesc_self_escalation_to_bucket_iam_009_iam_attachrolep
 
 module "single_account_privesc_one_hop_to_bucket_glue_001_iam_passrole_glue_createdevendpoint" {
   count  = var.enable_single_account_privesc_one_hop_to_bucket_glue_001_iam_passrole_glue_createdevendpoint ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-bucket/glue-001-iam-passrole+glue-createdevendpoint"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-bucket/glue-001-iam-passrole+glue-createdevendpoint"
   providers = {
     aws.prod = aws.prod
   }
@@ -1400,7 +1400,7 @@ module "single_account_privesc_one_hop_to_bucket_glue_001_iam_passrole_glue_crea
 
 module "single_account_privesc_one_hop_to_bucket_iam_002_iam_createaccesskey" {
   count  = var.enable_single_account_privesc_one_hop_to_bucket_iam_002_iam_createaccesskey ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-bucket/iam-002-iam-createaccesskey"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-bucket/iam-002-iam-createaccesskey"
   providers = {
     aws.prod = aws.prod
   }
@@ -1412,7 +1412,7 @@ module "single_account_privesc_one_hop_to_bucket_iam_002_iam_createaccesskey" {
 
 module "single_account_privesc_one_hop_to_bucket_iam_004_iam_createloginprofile" {
   count  = var.enable_single_account_privesc_one_hop_to_bucket_iam_004_iam_createloginprofile ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-bucket/iam-004-iam-createloginprofile"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-bucket/iam-004-iam-createloginprofile"
   providers = {
     aws.prod = aws.prod
   }
@@ -1424,7 +1424,7 @@ module "single_account_privesc_one_hop_to_bucket_iam_004_iam_createloginprofile"
 
 module "single_account_privesc_one_hop_to_bucket_iam_003_iam_deleteaccesskey_createaccesskey" {
   count  = var.enable_single_account_privesc_one_hop_to_bucket_iam_003_iam_deleteaccesskey_createaccesskey ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-bucket/iam-003-iam-deleteaccesskey+createaccesskey"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-bucket/iam-003-iam-deleteaccesskey+createaccesskey"
   providers = {
     aws.prod = aws.prod
   }
@@ -1436,7 +1436,7 @@ module "single_account_privesc_one_hop_to_bucket_iam_003_iam_deleteaccesskey_cre
 
 module "single_account_privesc_one_hop_to_bucket_iam_012_iam_updateassumerolepolicy" {
   count  = var.enable_single_account_privesc_one_hop_to_bucket_iam_012_iam_updateassumerolepolicy ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-bucket/iam-012-iam-updateassumerolepolicy"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-bucket/iam-012-iam-updateassumerolepolicy"
   providers = {
     aws.prod = aws.prod
   }
@@ -1448,7 +1448,7 @@ module "single_account_privesc_one_hop_to_bucket_iam_012_iam_updateassumerolepol
 
 module "single_account_privesc_one_hop_to_bucket_sts_001_sts_assumerole" {
   count  = var.enable_single_account_privesc_one_hop_to_bucket_sts_001_sts_assumerole ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-bucket/sts-001-sts-assumerole"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-bucket/sts-001-sts-assumerole"
   providers = {
     aws.prod = aws.prod
   }
@@ -1460,7 +1460,7 @@ module "single_account_privesc_one_hop_to_bucket_sts_001_sts_assumerole" {
 
 module "single_account_privesc_one_hop_to_bucket_iam_006_iam_updateloginprofile" {
   count  = var.enable_single_account_privesc_one_hop_to_bucket_iam_006_iam_updateloginprofile ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-bucket/iam-006-iam-updateloginprofile"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-bucket/iam-006-iam-updateloginprofile"
   providers = {
     aws.prod = aws.prod
   }
@@ -1472,7 +1472,7 @@ module "single_account_privesc_one_hop_to_bucket_iam_006_iam_updateloginprofile"
 
 module "single_account_privesc_one_hop_to_bucket_lambda_001_iam_passrole_lambda_createfunction_lambda_invokefunction" {
   count  = var.enable_single_account_privesc_one_hop_to_bucket_lambda_001_iam_passrole_lambda_createfunction_lambda_invokefunction ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-bucket/lambda-001-iam-passrole+lambda-createfunction+lambda-invokefunction"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-bucket/lambda-001-iam-passrole+lambda-createfunction+lambda-invokefunction"
   providers = {
     aws.prod = aws.prod
   }
@@ -1484,7 +1484,7 @@ module "single_account_privesc_one_hop_to_bucket_lambda_001_iam_passrole_lambda_
 
 module "single_account_privesc_one_hop_to_bucket_lambda_002_iam_passrole_lambda_createfunction_createeventsourcemapping_dynamodb" {
   count  = var.enable_single_account_privesc_one_hop_to_bucket_lambda_002_iam_passrole_lambda_createfunction_createeventsourcemapping_dynamodb ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-bucket/lambda-002-iam-passrole+lambda-createfunction+createeventsourcemapping-dynamodb"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-bucket/lambda-002-iam-passrole+lambda-createfunction+createeventsourcemapping-dynamodb"
   providers = {
     aws.prod = aws.prod
   }
@@ -1496,7 +1496,7 @@ module "single_account_privesc_one_hop_to_bucket_lambda_002_iam_passrole_lambda_
 
 module "single_account_privesc_one_hop_to_bucket_lambda_003_lambda_updatefunctioncode" {
   count  = var.enable_single_account_privesc_one_hop_to_bucket_lambda_003_lambda_updatefunctioncode ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-bucket/lambda-003-lambda-updatefunctioncode"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-bucket/lambda-003-lambda-updatefunctioncode"
   providers = {
     aws.prod = aws.prod
   }
@@ -1508,7 +1508,7 @@ module "single_account_privesc_one_hop_to_bucket_lambda_003_lambda_updatefunctio
 
 module "single_account_privesc_one_hop_to_bucket_lambda_004_lambda_updatefunctioncode_lambda_invokefunction" {
   count  = var.enable_single_account_privesc_one_hop_to_bucket_lambda_004_lambda_updatefunctioncode_lambda_invokefunction ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-bucket/lambda-004-lambda-updatefunctioncode+lambda-invokefunction"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-bucket/lambda-004-lambda-updatefunctioncode+lambda-invokefunction"
   providers = {
     aws.prod = aws.prod
   }
@@ -1520,7 +1520,7 @@ module "single_account_privesc_one_hop_to_bucket_lambda_004_lambda_updatefunctio
 
 module "single_account_privesc_one_hop_to_bucket_lambda_005_lambda_updatefunctioncode_lambda_addpermission" {
   count  = var.enable_single_account_privesc_one_hop_to_bucket_lambda_005_lambda_updatefunctioncode_lambda_addpermission ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-bucket/lambda-005-lambda-updatefunctioncode+lambda-addpermission"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-bucket/lambda-005-lambda-updatefunctioncode+lambda-addpermission"
   providers = {
     aws.prod = aws.prod
   }
@@ -1532,7 +1532,7 @@ module "single_account_privesc_one_hop_to_bucket_lambda_005_lambda_updatefunctio
 
 module "single_account_privesc_one_hop_to_bucket_lambda_006_iam_passrole_lambda_createfunction_lambda_addpermission" {
   count  = var.enable_single_account_privesc_one_hop_to_bucket_lambda_006_iam_passrole_lambda_createfunction_lambda_addpermission ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-bucket/lambda-006-iam-passrole+lambda-createfunction+lambda-addpermission"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-bucket/lambda-006-iam-passrole+lambda-createfunction+lambda-addpermission"
   providers = {
     aws.prod = aws.prod
   }
@@ -1544,7 +1544,7 @@ module "single_account_privesc_one_hop_to_bucket_lambda_006_iam_passrole_lambda_
 
 module "single_account_privesc_one_hop_to_bucket_ec2instanceconnect_003_ec2_instance_connect_sendsshpublickey" {
   count  = var.enable_single_account_privesc_one_hop_to_bucket_ec2instanceconnect_003_ec2_instance_connect_sendsshpublickey ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-bucket/ec2instanceconnect-003-ec2-instance-connect-sendsshpublickey"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-bucket/ec2instanceconnect-003-ec2-instance-connect-sendsshpublickey"
   providers = {
     aws.prod = aws.prod
   }
@@ -1556,7 +1556,7 @@ module "single_account_privesc_one_hop_to_bucket_ec2instanceconnect_003_ec2_inst
 
 module "single_account_privesc_one_hop_to_bucket_glue_002_glue_updatedevendpoint" {
   count  = var.enable_single_account_privesc_one_hop_to_bucket_glue_002_glue_updatedevendpoint ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-bucket/glue-002-glue-updatedevendpoint"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-bucket/glue-002-glue-updatedevendpoint"
   providers = {
     aws.prod = aws.prod
   }
@@ -1568,7 +1568,7 @@ module "single_account_privesc_one_hop_to_bucket_glue_002_glue_updatedevendpoint
 
 module "single_account_privesc_one_hop_to_bucket_ssm_002_ssm_sendcommand" {
   count  = var.enable_single_account_privesc_one_hop_to_bucket_ssm_002_ssm_sendcommand ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-bucket/ssm-002-ssm-sendcommand"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-bucket/ssm-002-ssm-sendcommand"
   providers = {
     aws.prod = aws.prod
   }
@@ -1582,7 +1582,7 @@ module "single_account_privesc_one_hop_to_bucket_ssm_002_ssm_sendcommand" {
 
 module "single_account_privesc_one_hop_to_bucket_ssm_001_ssm_startsession" {
   count  = var.enable_single_account_privesc_one_hop_to_bucket_ssm_001_ssm_startsession ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-one-hop/to-bucket/ssm-001-ssm-startsession"
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-bucket/ssm-001-ssm-startsession"
   providers = {
     aws.prod = aws.prod
   }
@@ -1600,7 +1600,7 @@ module "single_account_privesc_one_hop_to_bucket_ssm_001_ssm_startsession" {
 
 module "single_account_privesc_multi_hop_to_admin_lambda_004_to_iam_002" {
   count  = var.enable_single_account_privesc_multi_hop_to_admin_lambda_004_to_iam_002 ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-multi-hop/to-admin/lambda-004-to-iam-002-to-admin"
+  source = "./modules/scenarios/aws/single-account/privesc-multi-hop/to-admin/lambda-004-to-iam-002-to-admin"
 
   providers = {
     aws.prod = aws.prod
@@ -1614,7 +1614,7 @@ module "single_account_privesc_multi_hop_to_admin_lambda_004_to_iam_002" {
 
 module "single_account_privesc_multi_hop_to_admin_multiple_paths_combined" {
   count  = var.enable_single_account_privesc_multi_hop_to_admin_multiple_paths_combined ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-multi-hop/to-admin/multiple-paths-combined"
+  source = "./modules/scenarios/aws/single-account/privesc-multi-hop/to-admin/multiple-paths-combined"
   providers = {
     aws.prod = aws.prod
   }
@@ -1627,7 +1627,7 @@ module "single_account_privesc_multi_hop_to_admin_multiple_paths_combined" {
 
 module "single_account_privesc_multi_hop_to_admin_sts_001_to_ecs_002_to_admin" {
   count  = var.enable_single_account_privesc_multi_hop_to_admin_sts_001_to_ecs_002_to_admin ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-multi-hop/to-admin/sts-001-to-ecs-002-to-admin"
+  source = "./modules/scenarios/aws/single-account/privesc-multi-hop/to-admin/sts-001-to-ecs-002-to-admin"
 
   providers = {
     aws.prod = aws.prod
@@ -1645,7 +1645,7 @@ module "single_account_privesc_multi_hop_to_admin_sts_001_to_ecs_002_to_admin" {
 
 module "single_account_privesc_multi_hop_to_bucket_role_chain_to_s3" {
   count  = var.enable_single_account_privesc_multi_hop_to_bucket_role_chain_to_s3 ? 1 : 0
-  source = "./modules/scenarios/single-account/privesc-multi-hop/to-bucket/role-chain-to-s3"
+  source = "./modules/scenarios/aws/single-account/privesc-multi-hop/to-bucket/role-chain-to-s3"
   providers = {
     aws.prod = aws.prod
   }
@@ -1657,7 +1657,7 @@ module "single_account_privesc_multi_hop_to_bucket_role_chain_to_s3" {
 
 module "tool_testing_test_direct_and_indirect_bucket_access_multi_path" {
   count  = var.enable_tool_testing_test_direct_and_indirect_bucket_access_multi_path ? 1 : 0
-  source = "./modules/scenarios/tool-testing/test-direct-and-indirect-bucket-access-multi-path"
+  source = "./modules/scenarios/aws/tool-testing/test-direct-and-indirect-bucket-access-multi-path"
   providers = {
     aws.prod = aws.prod
   }
@@ -1669,7 +1669,7 @@ module "tool_testing_test_direct_and_indirect_bucket_access_multi_path" {
 
 module "tool_testing_test_reverse_blast_radius_direct_and_indirect_through_admin" {
   count  = var.enable_tool_testing_test_reverse_blast_radius_direct_and_indirect_through_admin ? 1 : 0
-  source = "./modules/scenarios/tool-testing/test-reverse-blast-radius-direct-and-indirect-through-admin"
+  source = "./modules/scenarios/aws/tool-testing/test-reverse-blast-radius-direct-and-indirect-through-admin"
   providers = {
     aws.prod = aws.prod
   }
@@ -1680,7 +1680,7 @@ module "tool_testing_test_reverse_blast_radius_direct_and_indirect_through_admin
 
 module "tool_testing_test_reverse_blast_radius_implicit_admin_access" {
   count  = var.enable_tool_testing_test_reverse_blast_radius_implicit_admin_access ? 1 : 0
-  source = "./modules/scenarios/tool-testing/test-reverse-blast-radius-implicit-admin-access"
+  source = "./modules/scenarios/aws/tool-testing/test-reverse-blast-radius-implicit-admin-access"
   providers = {
     aws.prod = aws.prod
   }
@@ -1691,7 +1691,7 @@ module "tool_testing_test_reverse_blast_radius_implicit_admin_access" {
 
 module "tool_testing_test_reverse_blast_radius_hop_depth" {
   count  = var.enable_tool_testing_test_reverse_blast_radius_hop_depth ? 1 : 0
-  source = "./modules/scenarios/tool-testing/test-reverse-blast-radius-hop-depth"
+  source = "./modules/scenarios/aws/tool-testing/test-reverse-blast-radius-hop-depth"
   providers = {
     aws.prod = aws.prod
   }
@@ -1702,7 +1702,7 @@ module "tool_testing_test_reverse_blast_radius_hop_depth" {
 
 module "tool_testing_test_reverse_blast_radius_bucket_policy" {
   count  = var.enable_tool_testing_test_reverse_blast_radius_bucket_policy ? 1 : 0
-  source = "./modules/scenarios/tool-testing/test-reverse-blast-radius-bucket-policy"
+  source = "./modules/scenarios/aws/tool-testing/test-reverse-blast-radius-bucket-policy"
   providers = {
     aws.prod = aws.prod
   }
@@ -1713,7 +1713,7 @@ module "tool_testing_test_reverse_blast_radius_bucket_policy" {
 
 module "tool_testing_test_reverse_blast_radius_assume_role_edges" {
   count  = var.enable_tool_testing_test_reverse_blast_radius_assume_role_edges ? 1 : 0
-  source = "./modules/scenarios/tool-testing/test-reverse-blast-radius-assume-role-edges"
+  source = "./modules/scenarios/aws/tool-testing/test-reverse-blast-radius-assume-role-edges"
   providers = {
     aws.prod = aws.prod
   }
@@ -1724,7 +1724,7 @@ module "tool_testing_test_reverse_blast_radius_assume_role_edges" {
 
 module "tool_testing_test_reverse_blast_radius_identity_side_block" {
   count  = var.enable_tool_testing_test_reverse_blast_radius_identity_side_block ? 1 : 0
-  source = "./modules/scenarios/tool-testing/test-reverse-blast-radius-identity-side-block"
+  source = "./modules/scenarios/aws/tool-testing/test-reverse-blast-radius-identity-side-block"
   providers = {
     aws.prod = aws.prod
   }
@@ -1735,7 +1735,7 @@ module "tool_testing_test_reverse_blast_radius_identity_side_block" {
 
 module "tool_testing_test_reverse_blast_radius_escalation" {
   count  = var.enable_tool_testing_test_reverse_blast_radius_escalation ? 1 : 0
-  source = "./modules/scenarios/tool-testing/test-reverse-blast-radius-escalation"
+  source = "./modules/scenarios/aws/tool-testing/test-reverse-blast-radius-escalation"
   providers = {
     aws.prod = aws.prod
   }
@@ -1746,7 +1746,7 @@ module "tool_testing_test_reverse_blast_radius_escalation" {
 
 module "tool_testing_test_effective_permissions_evaluation" {
   count  = var.enable_tool_testing_test_effective_permissions_evaluation ? 1 : 0
-  source = "./modules/scenarios/tool-testing/test-effective-permissions-evaluation"
+  source = "./modules/scenarios/aws/tool-testing/test-effective-permissions-evaluation"
   providers = {
     aws.prod = aws.prod
   }
@@ -1757,7 +1757,7 @@ module "tool_testing_test_effective_permissions_evaluation" {
 
 module "tool_testing_test_s3_access_via_policy_attachment_type" {
   count  = var.enable_tool_testing_test_s3_access_via_policy_attachment_type ? 1 : 0
-  source = "./modules/scenarios/tool-testing/test-s3-access-via-policy-attachment-type"
+  source = "./modules/scenarios/aws/tool-testing/test-s3-access-via-policy-attachment-type"
   providers = {
     aws.prod = aws.prod
   }
@@ -1768,7 +1768,7 @@ module "tool_testing_test_s3_access_via_policy_attachment_type" {
 
 module "tool_testing_test_s3_read_write_delete_permission_edges" {
   count  = var.enable_tool_testing_test_s3_read_write_delete_permission_edges ? 1 : 0
-  source = "./modules/scenarios/tool-testing/test-s3-read-write-delete-permission-edges"
+  source = "./modules/scenarios/aws/tool-testing/test-s3-read-write-delete-permission-edges"
   providers = {
     aws.prod = aws.prod
   }
@@ -1783,7 +1783,7 @@ module "tool_testing_test_s3_read_write_delete_permission_edges" {
 
 module "single_account_cspm_toxic_combo_public_lambda_with_admin" {
   count  = var.enable_single_account_cspm_toxic_combo_public_lambda_with_admin ? 1 : 0
-  source = "./modules/scenarios/single-account/cspm-toxic-combo/public-lambda-with-admin"
+  source = "./modules/scenarios/aws/single-account/cspm-toxic-combo/public-lambda-with-admin"
   providers = {
     aws.dev = aws.dev
   }
@@ -1800,7 +1800,7 @@ module "single_account_cspm_toxic_combo_public_lambda_with_admin" {
 
 module "single_account_cspm_misconfig_cspm_ec2_001_instance_with_privileged_role" {
   count  = var.enable_single_account_cspm_misconfig_cspm_ec2_001_instance_with_privileged_role ? 1 : 0
-  source = "./modules/scenarios/single-account/cspm-misconfig/cspm-ec2-001-instance-with-privileged-role"
+  source = "./modules/scenarios/aws/single-account/cspm-misconfig/cspm-ec2-001-instance-with-privileged-role"
   providers = {
     aws.prod = aws.prod
   }
@@ -1818,7 +1818,7 @@ module "single_account_cspm_misconfig_cspm_ec2_001_instance_with_privileged_role
 
 module "cross_account_dev_to_prod_one_hop_simple_role_assumption" {
   count  = var.enable_cross_account_dev_to_prod_one_hop_simple_role_assumption ? 1 : 0
-  source = "./modules/scenarios/cross-account/dev-to-prod/one-hop/simple-role-assumption"
+  source = "./modules/scenarios/aws/cross-account/dev-to-prod/one-hop/simple-role-assumption"
   providers = {
     aws.prod = aws.prod
     aws.dev  = aws.dev
@@ -1831,7 +1831,7 @@ module "cross_account_dev_to_prod_one_hop_simple_role_assumption" {
 
 module "cross_account_dev_to_prod_multi_hop_passrole_lambda_admin" {
   count  = var.enable_cross_account_dev_to_prod_multi_hop_passrole_lambda_admin ? 1 : 0
-  source = "./modules/scenarios/cross-account/dev-to-prod/multi-hop/passrole-lambda-admin"
+  source = "./modules/scenarios/aws/cross-account/dev-to-prod/multi-hop/passrole-lambda-admin"
   providers = {
     aws.dev  = aws.dev
     aws.prod = aws.prod
@@ -1845,7 +1845,7 @@ module "cross_account_dev_to_prod_multi_hop_passrole_lambda_admin" {
 
 module "cross_account_dev_to_prod_multi_hop_multi_hop_both_sides" {
   count  = var.enable_cross_account_dev_to_prod_multi_hop_multi_hop_both_sides ? 1 : 0
-  source = "./modules/scenarios/cross-account/dev-to-prod/multi-hop/multi-hop-both-sides"
+  source = "./modules/scenarios/aws/cross-account/dev-to-prod/multi-hop/multi-hop-both-sides"
   providers = {
     aws.dev  = aws.dev
     aws.prod = aws.prod
@@ -1859,7 +1859,7 @@ module "cross_account_dev_to_prod_multi_hop_multi_hop_both_sides" {
 
 module "cross_account_dev_to_prod_multi_hop_lambda_invoke_update" {
   count  = var.enable_cross_account_dev_to_prod_multi_hop_lambda_invoke_update ? 1 : 0
-  source = "./modules/scenarios/cross-account/dev-to-prod/multi-hop/lambda-invoke-update"
+  source = "./modules/scenarios/aws/cross-account/dev-to-prod/multi-hop/lambda-invoke-update"
   providers = {
     aws.dev  = aws.dev
     aws.prod = aws.prod
@@ -1873,7 +1873,7 @@ module "cross_account_dev_to_prod_multi_hop_lambda_invoke_update" {
 
 module "cross_account_dev_to_prod_multi_hop_ssm_startsession_ec2_admin" {
   count  = var.enable_cross_account_dev_to_prod_multi_hop_ssm_startsession_ec2_admin ? 1 : 0
-  source = "./modules/scenarios/cross-account/dev-to-prod/multi-hop/ssm-startsession-ec2-admin"
+  source = "./modules/scenarios/aws/cross-account/dev-to-prod/multi-hop/ssm-startsession-ec2-admin"
   providers = {
     aws.dev  = aws.dev
     aws.prod = aws.prod
@@ -1886,7 +1886,7 @@ module "cross_account_dev_to_prod_multi_hop_ssm_startsession_ec2_admin" {
 
 module "cross_account_dev_to_prod_one_hop_root_trust_role_assumption" {
   count  = var.enable_cross_account_dev_to_prod_one_hop_root_trust_role_assumption ? 1 : 0
-  source = "./modules/scenarios/cross-account/dev-to-prod/one-hop/root-trust-role-assumption"
+  source = "./modules/scenarios/aws/cross-account/dev-to-prod/one-hop/root-trust-role-assumption"
   providers = {
     aws.prod = aws.prod
     aws.dev  = aws.dev
@@ -1899,7 +1899,7 @@ module "cross_account_dev_to_prod_one_hop_root_trust_role_assumption" {
 
 module "cross_account_dev_to_prod_sts_role_chain_to_admin" {
   count  = var.enable_cross_account_dev_to_prod_sts_role_chain_to_admin ? 1 : 0
-  source = "./modules/scenarios/cross-account/dev-to-prod/multi-hop/sts-role-chain"
+  source = "./modules/scenarios/aws/cross-account/dev-to-prod/multi-hop/sts-role-chain"
   providers = {
     aws.dev  = aws.dev
     aws.prod = aws.prod
@@ -1917,7 +1917,7 @@ module "cross_account_dev_to_prod_sts_role_chain_to_admin" {
 
 module "cross_account_ops_to_prod_one_hop_simple_role_assumption" {
   count  = var.enable_cross_account_ops_to_prod_one_hop_simple_role_assumption ? 1 : 0
-  source = "./modules/scenarios/cross-account/ops-to-prod/one-hop/simple-role-assumption"
+  source = "./modules/scenarios/aws/cross-account/ops-to-prod/one-hop/simple-role-assumption"
   providers = {
     aws.prod       = aws.prod
     aws.operations = aws.operations
@@ -1931,7 +1931,7 @@ module "cross_account_ops_to_prod_one_hop_simple_role_assumption" {
 
 module "cross_account_ops_to_prod_github_oidc_pivot" {
   count  = var.enable_cross_account_ops_to_prod_github_oidc_pivot ? 1 : 0
-  source = "./modules/scenarios/cross-account/ops-to-prod/one-hop/github-oidc-cross-account-pivot"
+  source = "./modules/scenarios/aws/cross-account/ops-to-prod/one-hop/github-oidc-cross-account-pivot"
 
   providers = {
     aws.operations = aws.operations
@@ -1951,7 +1951,7 @@ module "cross_account_ops_to_prod_github_oidc_pivot" {
 
 module "ctf_ai_chatbot_to_admin" {
   count  = var.enable_ctf_ai_chatbot_to_admin ? 1 : 0
-  source = "./modules/scenarios/ctf/ai-chatbot-to-admin"
+  source = "./modules/scenarios/aws/ctf/ai-chatbot-to-admin"
   providers = {
     aws.prod = aws.prod
   }
@@ -1963,7 +1963,7 @@ module "ctf_ai_chatbot_to_admin" {
 
 module "ctf_ai_chatbot_lambda_pivot" {
   count  = var.enable_ctf_ai_chatbot_lambda_pivot ? 1 : 0
-  source = "./modules/scenarios/ctf/ai-chatbot-lambda-pivot"
+  source = "./modules/scenarios/aws/ctf/ai-chatbot-lambda-pivot"
   providers = {
     aws.prod = aws.prod
   }
@@ -1979,7 +1979,7 @@ module "ctf_ai_chatbot_lambda_pivot" {
 
 module "attack_simulation_sysdig_8_minutes_to_admin" {
   count  = var.enable_attack_simulation_sysdig_8_minutes_to_admin ? 1 : 0
-  source = "./modules/scenarios/attack-simulation/sysdig-8-minutes-to-admin"
+  source = "./modules/scenarios/aws/attack-simulation/sysdig-8-minutes-to-admin"
   providers = {
     aws.prod = aws.prod
   }
@@ -1995,7 +1995,7 @@ module "attack_simulation_sysdig_8_minutes_to_admin" {
 
 module "end_of_life_privesc_iam_passrole_datapipeline_to_admin" {
   count  = var.enable_end_of_life_privesc_iam_passrole_datapipeline_to_admin ? 1 : 0
-  source = "./modules/scenarios/end-of-life-privesc-paths/iam-passrole+datapipeline-pipeline-to-admin"
+  source = "./modules/scenarios/aws/end-of-life-privesc-paths/iam-passrole+datapipeline-pipeline-to-admin"
   providers = {
     aws.prod = aws.prod
   }
@@ -2007,7 +2007,7 @@ module "end_of_life_privesc_iam_passrole_datapipeline_to_admin" {
 
 module "end_of_life_privesc_iam_passrole_datapipeline_to_bucket" {
   count  = var.enable_end_of_life_privesc_iam_passrole_datapipeline_to_bucket ? 1 : 0
-  source = "./modules/scenarios/end-of-life-privesc-paths/iam-passrole+datapipeline-pipeline-to-bucket"
+  source = "./modules/scenarios/aws/end-of-life-privesc-paths/iam-passrole+datapipeline-pipeline-to-bucket"
 
   providers = {
     aws.prod     = aws.prod

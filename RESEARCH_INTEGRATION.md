@@ -20,7 +20,7 @@ Gate values: `[x]` done, `[ ]` not done, `FAIL` blocked with note, `N/A` not app
 
 ## Wave 1: First-pass cherry-pick from `research` (2026-05-12)
 
-Eleven scenarios pulled from research's `modules/scenarios/single-account/privesc-one-hop/to-admin/`. kafkaconnect-001 and kafkaconnect-002 deferred (paused / in-progress on research, separate effort). synthetics-001 was migrated but subsequently removed from this branch (2026-05-13) — see its row below.
+Eleven scenarios pulled from research's `modules/scenarios/aws/single-account/privesc-one-hop/to-admin/`. kafkaconnect-001 and kafkaconnect-002 deferred (paused / in-progress on research, separate effort). synthetics-001 was migrated but subsequently removed from this branch (2026-05-13) — see its row below.
 
 | Scenario | Picked | Migrator | README | Wired | Validator | tf validate | AWS demo | Cleanup | Committed | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|

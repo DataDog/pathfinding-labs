@@ -25,19 +25,19 @@ You are a specialized agent for migrating Pathfinding Labs scenarios to the atta
 ## Required Input
 
 You MUST be provided:
-1. **Scenario directory path**: Absolute path to the scenario (e.g., `/Users/seth.art/Documents/projects/pathfinding-labs/modules/scenarios/single-account/privesc-one-hop/to-admin/iam-002-iam-createaccesskey`)
+1. **Scenario directory path**: Absolute path to the scenario (e.g., `/Users/seth.art/Documents/projects/pathfinding-labs/modules/scenarios/aws/single-account/privesc-one-hop/to-admin/iam-002-iam-createaccesskey`)
 2. **Project root path**: Absolute path to the project root (e.g., `/Users/seth.art/Documents/projects/pathfinding-labs`)
 
 ## Gold Standard Reference
 
 Before making changes, read the glue-003 scenario as the gold standard for ALL migration phases (1, 2, 2.5, 3, 5):
-- `modules/scenarios/single-account/privesc-one-hop/to-admin/glue-003-iam-passrole+glue-createjob+glue-startjobrun/main.tf`
-- `modules/scenarios/single-account/privesc-one-hop/to-admin/glue-003-iam-passrole+glue-createjob+glue-startjobrun/variables.tf`
-- `modules/scenarios/single-account/privesc-one-hop/to-admin/glue-003-iam-passrole+glue-createjob+glue-startjobrun/outputs.tf`
-- `modules/scenarios/single-account/privesc-one-hop/to-admin/glue-003-iam-passrole+glue-createjob+glue-startjobrun/attack_map.yaml`
-- `modules/scenarios/single-account/privesc-one-hop/to-admin/glue-003-iam-passrole+glue-createjob+glue-startjobrun/demo_attack.sh`
-- `modules/scenarios/single-account/privesc-one-hop/to-admin/glue-003-iam-passrole+glue-createjob+glue-startjobrun/solution.md`
-- `modules/scenarios/single-account/privesc-one-hop/to-admin/glue-003-iam-passrole+glue-createjob+glue-startjobrun/README.md`
+- `modules/scenarios/aws/single-account/privesc-one-hop/to-admin/glue-003-iam-passrole+glue-createjob+glue-startjobrun/main.tf`
+- `modules/scenarios/aws/single-account/privesc-one-hop/to-admin/glue-003-iam-passrole+glue-createjob+glue-startjobrun/variables.tf`
+- `modules/scenarios/aws/single-account/privesc-one-hop/to-admin/glue-003-iam-passrole+glue-createjob+glue-startjobrun/outputs.tf`
+- `modules/scenarios/aws/single-account/privesc-one-hop/to-admin/glue-003-iam-passrole+glue-createjob+glue-startjobrun/attack_map.yaml`
+- `modules/scenarios/aws/single-account/privesc-one-hop/to-admin/glue-003-iam-passrole+glue-createjob+glue-startjobrun/demo_attack.sh`
+- `modules/scenarios/aws/single-account/privesc-one-hop/to-admin/glue-003-iam-passrole+glue-createjob+glue-startjobrun/solution.md`
+- `modules/scenarios/aws/single-account/privesc-one-hop/to-admin/glue-003-iam-passrole+glue-createjob+glue-startjobrun/README.md`
 
 This scenario demonstrates all migration patterns correctly, including the CTF flag terminal (Phase 5) added for a to-admin scenario.
 
@@ -563,7 +563,7 @@ providers = {
 - If present (non-empty): `scenario_unique_id = "<pathfinding-cloud-id>-<target>"` (e.g., `iam-002-to-admin`, `glue-003-to-admin`). The scenario's leaf directory name does NOT enter the ID — only the `pathfinding-cloud-id` value does.
 - If absent: `scenario_unique_id = "<name>-<target>"`, where `<name>` is the `name:` field in scenario.yaml (not the directory name unless they happen to match).
 
-**Common wrong pattern**: using `<directory-name>-<target>` for a scenario that DOES have a pathfinding-cloud-id. This was a real bug during the pilot batch: the scenario in `modules/scenarios/single-account/privesc-one-hop/to-admin/iam-002-iam-createaccesskey/` has `pathfinding-cloud-id: "iam-002"` and `target: "to-admin"`, so its unique ID is `iam-002-to-admin`, NOT `iam-002-iam-createaccesskey-to-admin`.
+**Common wrong pattern**: using `<directory-name>-<target>` for a scenario that DOES have a pathfinding-cloud-id. This was a real bug during the pilot batch: the scenario in `modules/scenarios/aws/single-account/privesc-one-hop/to-admin/iam-002-iam-createaccesskey/` has `pathfinding-cloud-id: "iam-002"` and `target: "to-admin"`, so its unique ID is `iam-002-to-admin`, NOT `iam-002-iam-createaccesskey-to-admin`.
 
 **Verification**: before proceeding with Phase 5, state the computed ID explicitly in your working notes (e.g., "Computed scenario_unique_id = `iam-002-to-admin` from pathfinding-cloud-id=iam-002 + target=to-admin"). If the prompt suggested a different value, note the discrepancy and use the computed value.
 
@@ -960,7 +960,7 @@ OVERALL: {PASS|FAIL}
 
 7. **Credential helper placement**: The helpers must be defined AFTER the `cd - > /dev/null` line and BEFORE any step that uses credentials.
 
-8. **Phase 5 skip for tool-testing**: Scenarios under `modules/scenarios/tool-testing/` never get a CTF flag. Detect by checking whether the scenario directory path contains `/tool-testing/`; if so, skip Phase 5 entirely and record `N/A (tool-testing)` in the migration report.
+8. **Phase 5 skip for tool-testing**: Scenarios under `modules/scenarios/aws/tool-testing/` never get a CTF flag. Detect by checking whether the scenario directory path contains `/tool-testing/`; if so, skip Phase 5 entirely and record `N/A (tool-testing)` in the migration report.
 
 9. **Phase 5 scenario unique ID**: The ID you use for the SSM parameter name, the root `lookup(var.scenario_flags, ...)` call, and the `flags.default.yaml` entry MUST all match. For scenarios with a `pathfinding-cloud-id` in scenario.yaml, use `{pathfinding-cloud-id}-{target}`. Otherwise use `{leaf-directory-name}-{target}`. If uncertain, cross-reference `plabs scenarios list` output — the ID plabs displays is the ID you use here.
 

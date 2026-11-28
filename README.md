@@ -204,7 +204,7 @@ plabs cleanup iam-002-iam-createaccesskey
 **Directly from the lab directory:**
 
 ```bash
-cd modules/scenarios/single-account/privesc-one-hop/to-admin/iam-002-iam-createaccesskey
+cd modules/scenarios/aws/single-account/privesc-one-hop/to-admin/iam-002-iam-createaccesskey
 ./demo_attack.sh
 ./cleanup_attack.sh
 ```

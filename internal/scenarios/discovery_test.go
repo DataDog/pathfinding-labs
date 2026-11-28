@@ -105,7 +105,7 @@ func TestFilterScenarios(t *testing.T) {
 				ModulePath   string `yaml:"module_path"`
 			}{
 				VariableName: "enable_test_one_hop_admin",
-				ModulePath:   "modules/scenarios/single-account/privesc-one-hop/to-admin/test",
+				ModulePath:   "modules/scenarios/aws/single-account/privesc-one-hop/to-admin/test",
 			},
 		},
 		{
@@ -117,7 +117,7 @@ func TestFilterScenarios(t *testing.T) {
 				ModulePath   string `yaml:"module_path"`
 			}{
 				VariableName: "enable_test_one_hop_bucket",
-				ModulePath:   "modules/scenarios/single-account/privesc-one-hop/to-bucket/test",
+				ModulePath:   "modules/scenarios/aws/single-account/privesc-one-hop/to-bucket/test",
 			},
 		},
 	}

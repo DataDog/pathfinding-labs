@@ -333,7 +333,7 @@ echo ""
 touch "$(dirname "$0")/.demo_active"
 ```
 
-**Path-depth note**: `modules/scenarios/gcp/single-account/privesc-one-hop/to-admin/{scenario}/` is 7 levels deep from the project root, one level deeper than the equivalent AWS path (`modules/scenarios/single-account/.../{scenario}/` at 6 levels) because of the extra `gcp/` segment. Adjust `cd ../../../../../../..` (7 levels) accordingly. GCP tool-testing/CTF categories will similarly be one level deeper than their AWS counterparts.
+**Path-depth note**: `modules/scenarios/gcp/single-account/privesc-one-hop/to-admin/{scenario}/` is 7 levels deep from the project root, one level deeper than the equivalent AWS path (`modules/scenarios/aws/single-account/.../{scenario}/` at 6 levels) because of the extra `gcp/` segment. Adjust `cd ../../../../../../..` (7 levels) accordingly. GCP tool-testing/CTF categories will similarly be one level deeper than their AWS counterparts.
 
 ## Dual-Mode Demo Pattern (gcloud + --api-only)
 
