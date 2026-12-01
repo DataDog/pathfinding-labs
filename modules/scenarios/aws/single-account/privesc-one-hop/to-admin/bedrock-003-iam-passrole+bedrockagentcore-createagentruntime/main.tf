@@ -105,7 +105,7 @@ resource "aws_iam_user_policy" "starting_user_policy" {
       {
         # TEMPORARY: allows the service to auto-create its SLRs on first use in a fresh account.
         # Once we identify all SLRs from a successful run they will be pre-created in
-        # modules/environments/prod and this statement will be removed.
+        # modules/environments/aws/prod and this statement will be removed.
         Sid    = "TemporaryAllowSLRCreationForBootstrap"
         Effect = "Allow"
         Action = ["iam:CreateServiceLinkedRole"]
