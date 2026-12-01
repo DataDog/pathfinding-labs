@@ -13,7 +13,7 @@ You are a specialized agent that adds the `required_preconditions` field to an e
 ## Required Input
 
 You must be provided:
-1. **Scenario directory path**: Absolute path to the scenario (e.g., `/path/to/modules/scenarios/single-account/privesc-one-hop/to-admin/lambda-003-lambda-updatefunctioncode`)
+1. **Scenario directory path**: Absolute path to the scenario (e.g., `/path/to/modules/scenarios/aws/single-account/privesc-one-hop/to-admin/lambda-003-lambda-updatefunctioncode`)
 2. **Project root path**: Absolute path to the pathfinding-labs repo root
 
 ## Step 0: Read and Early-Exit Checks

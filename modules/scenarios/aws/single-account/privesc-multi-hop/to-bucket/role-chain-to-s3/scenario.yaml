@@ -1,0 +1,73 @@
+# =============================================================================
+# CORE METADATA
+# =============================================================================
+schema_version: "1.0.0"
+name: "role-chain-to-s3"
+title: "Three-Hop Role Chain to Bucket"
+description: "Three-hop role assumption chain to reach S3 bucket access"
+cost_estimate: "$0/mo"
+cost_estimate_when_demo_executed: "$0/mo"
+
+# =============================================================================
+# CLASSIFICATION
+# =============================================================================
+category: "Privilege Escalation"
+sub_category: "principal-access"
+path_type: "multi-hop"
+target: "to-bucket"
+points: 30
+environments:
+  - "prod"
+
+# =============================================================================
+# ATTACK PATH
+# =============================================================================
+attack_path:
+  principals:
+    - "arn:aws:iam::{account_id}:user/pl-pathfinding-starting-user-prod"
+    - "arn:aws:iam::{account_id}:role/pl-prod-role-a"
+    - "arn:aws:iam::{account_id}:role/pl-prod-role-b"
+    - "arn:aws:iam::{account_id}:role/pl-prod-role-c-bucket"
+    - "arn:aws:s3:::pl-sensitive-data-{account_id}"
+
+  summary: "starting_user → (AssumeRole) → role_a → (AssumeRole) → role_b → (AssumeRole) → role_c → bucket access"
+
+# =============================================================================
+# PERMISSIONS
+# =============================================================================
+permissions:
+  required:
+    - principal: "pl-pathfinding-starting-user-prod"
+      principal_type: "user"
+      permissions:
+        - permission: "sts:AssumeRole"
+          resource: "arn:aws:iam::*:role/*"
+
+  helpful:
+    - principal: "pl-pathfinding-starting-user-prod"
+      principal_type: "user"
+      permissions:
+        - permission: "iam:ListRoles"
+          purpose: "Discover available roles in the chain"
+        - permission: "iam:GetRole"
+          purpose: "View role trust policies and permissions"
+        - permission: "s3:ListBucket"
+          purpose: "Verify bucket access after chain"
+# =============================================================================
+# MITRE ATT&CK
+# =============================================================================
+mitre_attack:
+  tactics:
+    - "TA0004 - Privilege Escalation"
+    - "TA0008 - Lateral Movement"
+    - "TA0009 - Collection"
+  techniques:
+    - "T1078.004 - Valid Accounts: Cloud Accounts"
+    - "T1530 - Data from Cloud Storage Object"
+
+# =============================================================================
+# TERRAFORM
+# =============================================================================
+terraform:
+  variable_name: "enable_single_account_privesc_multi_hop_to_bucket_role_chain_to_s3"
+  module_path: "modules/scenarios/aws/single-account/privesc-multi-hop/to-bucket/role-chain-to-s3"

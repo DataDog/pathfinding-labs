@@ -16,7 +16,7 @@ policy breaks the attack mid-run.
 
 ### lambda-002
 
-**Path:** `modules/scenarios/single-account/privesc-one-hop/to-admin/lambda-002-iam-passrole+lambda-createfunction+createeventsourcemapping-dynamodb/`
+**Path:** `modules/scenarios/aws/single-account/privesc-one-hop/to-admin/lambda-002-iam-passrole+lambda-createfunction+createeventsourcemapping-dynamodb/`
 
 **Error:**
 ```
@@ -32,7 +32,7 @@ It is a required step in the attack path, not a shortcut.
 
 ### iam-003 (to-admin)
 
-**Path:** `modules/scenarios/single-account/privesc-one-hop/to-admin/iam-003-iam-deleteaccesskey+createaccesskey/`
+**Path:** `modules/scenarios/aws/single-account/privesc-one-hop/to-admin/iam-003-iam-deleteaccesskey+createaccesskey/`
 
 **Errors (two separate bugs):**
 
@@ -55,7 +55,7 @@ It is a required step in the attack path, not a shortcut.
 
 ### iam-003 (to-bucket)
 
-**Path:** `modules/scenarios/single-account/privesc-one-hop/to-bucket/iam-003-iam-deleteaccesskey+createaccesskey/`
+**Path:** `modules/scenarios/aws/single-account/privesc-one-hop/to-bucket/iam-003-iam-deleteaccesskey+createaccesskey/`
 
 **Errors (two separate bugs):**
 
@@ -79,7 +79,7 @@ It is a required step in the attack path, not a shortcut.
 
 ### sts-001-to-ecs-002-to-admin
 
-**Path:** `modules/scenarios/single-account/privesc-multi-hop/to-admin/sts-001-to-ecs-002-to-admin/`
+**Path:** `modules/scenarios/aws/single-account/privesc-multi-hop/to-admin/sts-001-to-ecs-002-to-admin/`
 
 **Error:**
 ```
@@ -125,7 +125,7 @@ Per-scenario overrides and trap behavior:
 
 All cleanup scripts updated to initiate deletion and verify API accepted, without
 blocking on full async deletion. Canonical reference for the pattern:
-`modules/scenarios/single-account/privesc-one-hop/to-admin/glue-001-iam-passrole+glue-createdevendpoint/demo_attack.sh`
+`modules/scenarios/aws/single-account/privesc-one-hop/to-admin/glue-001-iam-passrole+glue-createdevendpoint/demo_attack.sh`
 (search for `_glue_demo_exit_handler`) and `scenario-demo-creator` agent docs
 (section "Slow-Provisioning Resources (EXIT Trap Pattern)").
 
@@ -135,7 +135,7 @@ blocking on full async deletion. Canonical reference for the pattern:
 
 ### codebuild-003
 
-**Path:** `modules/scenarios/single-account/privesc-one-hop/to-admin/codebuild-003-codebuild-startbuildbatch/`
+**Path:** `modules/scenarios/aws/single-account/privesc-one-hop/to-admin/codebuild-003-codebuild-startbuildbatch/`
 
 The demo script ran to completion (exit 130 was the trap bug, now fixed), but the
 CodeBuild batch build itself failed:

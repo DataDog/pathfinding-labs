@@ -1,0 +1,71 @@
+# =============================================================================
+# CORE METADATA
+# =============================================================================
+schema_version: "1.2.0"
+name: "ec2-instance-connect-sendsshpublickey"
+title: "EC2 Instance Connect SSH to Admin"
+description: "User with ec2-instance-connect:SendSSHPublicKey can SSH into EC2 instance and extract admin role credentials via IMDS"
+cost_estimate: "$8/mo"
+cost_estimate_when_demo_executed: "$8/mo"
+pathfinding-cloud-id: "ec2instanceconnect-003"
+
+# =============================================================================
+# CLASSIFICATION
+# =============================================================================
+category: "Privilege Escalation"
+sub_category: "existing-passrole"
+path_type: "one-hop"
+target: "to-admin"
+points: 10
+environments:
+  - "prod"
+
+# =============================================================================
+# ATTACK PATH
+# =============================================================================
+attack_path:
+  principals:
+    - "arn:aws:iam::{account_id}:user/pl-prod-ec2instanceconnect-003-to-admin-starting-user"
+    - "arn:aws:ec2:{region}:{account_id}:instance/i-xxxxxxxxx"
+    - "arn:aws:iam::{account_id}:role/pl-prod-ec2instanceconnect-003-to-admin-ec2-admin-role"
+
+  summary: "starting_user → (ec2-instance-connect:SendSSHPublicKey) → EC2 instance → (IMDS credential extraction) → admin access"
+
+# =============================================================================
+# PERMISSIONS
+# =============================================================================
+permissions:
+  required:
+    - principal: "pl-prod-ec2instanceconnect-003-to-admin-starting-user"
+      principal_type: "user"
+      permissions:
+        - permission: "ec2-instance-connect:SendSSHPublicKey"
+          resource: "arn:aws:ec2:*:{account_id}:instance/{target_instance_id}"
+
+  helpful:
+    - principal: "pl-prod-ec2instanceconnect-003-to-admin-starting-user"
+      principal_type: "user"
+      permissions:
+        - permission: "ec2:DescribeInstances"
+          purpose: "Discover EC2 instances with privileged roles"
+        - permission: "iam:GetInstanceProfile"
+          purpose: "View instance profile to determine attached role permissions"
+        - permission: "iam:GetRole"
+          purpose: "View role permissions and policies"
+# =============================================================================
+# MITRE ATT&CK
+# =============================================================================
+mitre_attack:
+  tactics:
+    - "TA0004 - Privilege Escalation"
+    - "TA0006 - Credential Access"
+  techniques:
+    - "T1552.005 - Unsecured Credentials: Cloud Instance Metadata API"
+    - "T1078.004 - Valid Accounts: Cloud Accounts"
+
+# =============================================================================
+# TERRAFORM
+# =============================================================================
+terraform:
+  variable_name: "enable_single_account_privesc_one_hop_to_admin_ec2instanceconnect_003_ec2_instance_connect_sendsshpublickey"
+  module_path: "modules/scenarios/aws/single-account/privesc-one-hop/to-admin/ec2instanceconnect-003-ec2-instance-connect-sendsshpublickey"

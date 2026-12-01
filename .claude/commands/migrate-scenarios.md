@@ -28,7 +28,7 @@ The user invokes you via `/migrate-scenarios` with arguments:
 - `/migrate-scenarios --all` -- migrate everything
 - `/migrate-scenarios --all --phase=1 --skip-tests` -- just trim permissions, no deploy
 - `/migrate-scenarios --all --phase=5` -- just add CTF flag terminals
-- `/migrate-scenarios modules/scenarios/single-account/privesc-one-hop/to-admin/iam-002-iam-createaccesskey`
+- `/migrate-scenarios modules/scenarios/aws/single-account/privesc-one-hop/to-admin/iam-002-iam-createaccesskey`
 - `/migrate-scenarios --all --batch-size=3`
 
 **Phase 5 note**: Phase 5 (CTF flag terminal) applies to every scenario EXCEPT those under `tool-testing/`. When discovering candidates, exclude tool-testing scenarios from Phase 5 analysis.
@@ -55,7 +55,7 @@ Find scenarios with `demo_attack.sh` but without `use_readonly_creds`:
 Find scenarios with `aws_s3_bucket` resources containing exploit code but without `aws.attacker` in configuration_aliases. Target: mwaa-001, mwaa-002, sagemaker-002, sagemaker-003.
 
 **Phase 5 candidates** (CTF flag terminal):
-Find non-tool-testing scenarios that don't yet have a `flag_value` variable or a flag resource. Exclude `modules/scenarios/tool-testing/**` from the search.
+Find non-tool-testing scenarios that don't yet have a `flag_value` variable or a flag resource. Exclude `modules/scenarios/aws/tool-testing/**` from the search.
 ```
 # scenarios that declare flag_value (already migrated)
 grep -rl "^variable \"flag_value\"" modules/scenarios/ | grep -v tool-testing

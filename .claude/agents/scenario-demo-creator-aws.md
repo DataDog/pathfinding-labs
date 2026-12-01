@@ -119,7 +119,7 @@ Demo scripts source a shared library (`scripts/lib/demo_permissions.sh`) that te
 - **Before the success summary**: call `restore_helpful_permissions`
 - **In cleanup scripts**: call `restore_helpful_permissions` as a safety fallback (with error suppression)
 
-**Source path depth varies by scenario category.** Single-account and cross-account scenarios are 6 directory levels deep, so use `../../../../../../scripts/lib/demo_permissions.sh`. CTF and attack-simulation scenarios are 4 levels deep (`modules/scenarios/ctf/name/` and `modules/scenarios/attack-simulation/name/`), so use `../../../../scripts/lib/demo_permissions.sh`. The canonical template above shows the 6-level path; adjust to 4 levels for CTF and attack-simulation.
+**Source path depth varies by scenario category.** Single-account and cross-account scenarios are 6 directory levels deep, so use `../../../../../../scripts/lib/demo_permissions.sh`. CTF and attack-simulation scenarios are 4 levels deep (`modules/scenarios/aws/ctf/name/` and `modules/scenarios/aws/attack-simulation/name/`), so use `../../../../scripts/lib/demo_permissions.sh`. The canonical template above shows the 6-level path; adjust to 4 levels for CTF and attack-simulation.
 
 The existing credential switching pattern (`use_starting_creds`, `use_readonly_creds`) stays the same.
 
@@ -133,7 +133,7 @@ The existing credential switching pattern (`use_starting_creds`, `use_readonly_c
 
 1. **Set `demo_timeout_seconds` / `cleanup_timeout_seconds` in scenario.yaml** per the reference table in `SCHEMA.md` under "When to Set Timeout Overrides". This prevents SIGKILL from happening in the first place.
 
-2. **Replace `setup_demo_restriction_trap` with a custom exit handler** that both restores permissions AND best-effort deletes the provisioned resource on any non-SIGKILL abnormal exit (Ctrl+C, SIGTERM, `exit 1` from any step). Canonical reference: `modules/scenarios/single-account/privesc-one-hop/to-admin/glue-001-iam-passrole+glue-createdevendpoint/demo_attack.sh` — search for `_glue_demo_exit_handler`. Adapt the shape to each resource type:
+2. **Replace `setup_demo_restriction_trap` with a custom exit handler** that both restores permissions AND best-effort deletes the provisioned resource on any non-SIGKILL abnormal exit (Ctrl+C, SIGTERM, `exit 1` from any step). Canonical reference: `modules/scenarios/aws/single-account/privesc-one-hop/to-admin/glue-001-iam-passrole+glue-createdevendpoint/demo_attack.sh` — search for `_glue_demo_exit_handler`. Adapt the shape to each resource type:
 
    ```bash
    # Track demo state for trap

@@ -96,7 +96,7 @@ All references to "the ID" below mean the **canonical ID** assigned in Stage 1a,
 - `target`: read the REPORT mechanism + proof_methodology:
   - Attack ends at admin-equivalent privilege (`AdministratorAccess`, `iam:*`) → `to-admin`
   - Attack ends at S3 bucket access → `to-bucket`
-- Module directory: `modules/scenarios/single-account/privesc-{path_type}/{target}/{pathfinding-cloud-id}-{technique-slug}/`
+- Module directory: `modules/scenarios/aws/single-account/privesc-{path_type}/{target}/{pathfinding-cloud-id}-{technique-slug}/`
   - `technique-slug` = lowercase, hyphenated form of the dominant required permission (e.g., `amplify:UpdateApp` → `amplify-updateapp`)
 - `terraform.variable_name` = `enable_single_account_privesc_{path_type_underscored}_{target_underscored}_{id_underscored}_{technique_underscored}`
   - Underscored = replace `-` with `_`. Example: `enable_single_account_privesc_one_hop_to_admin_amplify_002_amplify_updateapp`
@@ -223,7 +223,7 @@ Delegate to `scenario-demo-creator-aws` via the Task tool. Provide it the follow
    ```hcl
    module "single_account_privesc_<path_type>_<target>_<id>_<technique>" {
      count  = var.enable_single_account_privesc_<path_type>_<target>_<id>_<technique> ? 1 : 0
-     source = "./modules/scenarios/single-account/privesc-<path-type>/<target>/<id>-<technique>"
+     source = "./modules/scenarios/aws/single-account/privesc-<path-type>/<target>/<id>-<technique>"
 
      providers = {
        aws.prod = aws.prod
