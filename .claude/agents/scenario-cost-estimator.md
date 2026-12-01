@@ -12,7 +12,7 @@ You are a specialized agent for estimating cloud costs for Pathfinding Labs scen
 
 ## Cloud Target
 
-Cloud is derived from the scenario's directory path (`modules/scenarios/gcp/...` → GCP, everything else → AWS), never a `scenario.yaml` field. `infracost` supports the `google` provider natively, so **Step 1 (Run Infracost) is identical for both clouds** — infracost auto-detects the provider from the scenario's `.tf` files. Only these steps differ for GCP:
+Cloud is derived from the scenario's directory path (`modules/scenarios/aws/...` → AWS, `modules/scenarios/gcp/...` → GCP), never a `scenario.yaml` field. `infracost` supports the `google` provider natively, so **Step 1 (Run Infracost) is identical for both clouds** — infracost auto-detects the provider from the scenario's `.tf` files. Only these steps differ for GCP:
 
 - **Step 3 (Research Unsupported Resources)**: search `"GCP {resource_type} pricing 2026"` or the GCP pricing calculator instead of AWS pricing pages. Most GCP IAM/service-account resources (the bulk of privesc scenarios) are free, same as AWS IAM.
 - **Step 1 command**: run from the same project root, but infracost picks up `gcp/` as a separate root — pass `--path {scenario_path}` exactly as with AWS; no separate infracost config is needed since the scenario module itself declares the `google` provider block.

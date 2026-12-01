@@ -141,7 +141,7 @@ def run_demo(entry: dict, output_dir: Path, skip_check: bool = False, cleanup: b
     cleanup=False, to ensure no demo artifacts are left behind.
 
     terraform_dir overrides where scripts are executed from. Demo scripts use
-    `cd ../../../../../..` to find terraform state, so they must run from within
+    a `cd` up to the repo root to find terraform state, so they must run from within
     the tree that contains the actual .terraform state directory. When plabs is
     not in dev mode, that tree is ~/.plabs/pathfinding-labs/, not the local repo.
 
@@ -154,7 +154,7 @@ def run_demo(entry: dict, output_dir: Path, skip_check: bool = False, cleanup: b
     slug = entry["slug"]
 
     # Remap the cwd to the terraform working tree when it differs from the discovery
-    # root. Demo scripts use `cd ../../../../../..` to reach terraform state, so the
+    # root. Demo scripts use a `cd` up to the repo root to reach terraform state, so the
     # cwd must be within the terraform dir tree. script_path and cleanup_path stay
     # pointing to the local repo so local edits take effect in both dev and non-dev
     # mode (in dev mode terraform_dir == REPO_ROOT so nothing changes).

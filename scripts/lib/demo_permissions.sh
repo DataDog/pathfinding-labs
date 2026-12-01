@@ -10,7 +10,7 @@
 #
 # Usage in demo_attack.sh:
 #   SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-#   source "$SCRIPT_DIR/../../../../../../scripts/lib/demo_permissions.sh"
+#   source "$SCRIPT_DIR/../../../../../../../scripts/lib/demo_permissions.sh"
 #
 #   restrict_helpful_permissions "$SCRIPT_DIR/scenario.yaml"
 #   setup_demo_restriction_trap "$SCRIPT_DIR/scenario.yaml"
@@ -18,7 +18,7 @@
 #   restore_helpful_permissions "$SCRIPT_DIR/scenario.yaml"
 #
 # Usage in cleanup_attack.sh:
-#   source "$SCRIPT_DIR/../../../../../../scripts/lib/demo_permissions.sh"
+#   source "$SCRIPT_DIR/../../../../../../../scripts/lib/demo_permissions.sh"
 #   restore_helpful_permissions "$SCRIPT_DIR/scenario.yaml" 2>/dev/null || true
 #
 # Environment variables:
@@ -58,12 +58,15 @@ _dp_get_admin_creds() {
     # Navigate to project root to get terraform outputs
     local script_dir="$1"
     local project_root
-    project_root="$(cd "$script_dir" && cd ../../../../../.. 2>/dev/null && pwd)"
-
-    if [ -z "$project_root" ] || [ ! -f "$project_root/main.tf" ]; then
-        # Try alternative depth (cross-account scenarios are deeper)
-        project_root="$(cd "$script_dir" && cd ../../../../../../.. 2>/dev/null && pwd)"
-    fi
+    # Walk up from the scenario directory to the repo root (the directory that has both
+    # main.tf and modules/scenarios). Scenario directories also contain a main.tf, so
+    # modules/scenarios is what distinguishes the root. Walking up means this keeps
+    # working whatever the scenario's depth is (aws/, gcp/, any category).
+    project_root="$(cd "$script_dir" 2>/dev/null && pwd)"
+    while [ -n "$project_root" ] && [ "$project_root" != "/" ] \
+        && { [ ! -f "$project_root/main.tf" ] || [ ! -d "$project_root/modules/scenarios" ]; }; do
+        project_root="$(dirname "$project_root")"
+    done
 
     if [ -z "$project_root" ] || [ ! -f "$project_root/main.tf" ]; then
         echo -e "${_DP_RED}[demo_permissions] Error: Could not find project root from $script_dir${_DP_NC}" >&2
