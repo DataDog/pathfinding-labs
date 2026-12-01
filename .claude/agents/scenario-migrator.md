@@ -70,12 +70,12 @@ Before making ANY changes, analyze the scenario:
    - Only applies to scenarios with attacker-controlled S3 buckets (e.g., mwaa-001, mwaa-002, sagemaker-002, sagemaker-003)
 
    **Phase 1.6 (Service-Linked Role) indicators** -- scenario depends on an AWS service whose SLR is NOT auto-created in fresh playground accounts:
-   - The scenario's terraform creates a resource for, or the demo script invokes, a service from this list (non-exhaustive; verify against `modules/environments/prod/main.tf`):
+   - The scenario's terraform creates a resource for, or the demo script invokes, a service from this list (non-exhaustive; verify against `modules/environments/aws/prod/main.tf`):
      - EMR Serverless → `AWSServiceRoleForAmazonEMRServerless`
      - EC2 Image Builder → `AWSServiceRoleForImageBuilder`
      - EMR (classic) → `AWSServiceRoleForEMRCleanup` (already wired as `create_emr_slr`)
      - Auto Scaling, EC2 Spot, App Runner → already wired (pattern reference)
-   - The required SLR is NOT already present in `modules/environments/prod/main.tf` as an `aws_iam_service_linked_role` resource
+   - The required SLR is NOT already present in `modules/environments/aws/prod/main.tf` as an `aws_iam_service_linked_role` resource
    - Symptom when missing: demo fails with `iam:CreateServiceLinkedRole` AccessDenied, OR the service silently returns `ValidationException: Access denied when calling CreateServiceLinkedRole operation`, OR the service-provisioned resource transitions to a failure state within seconds of creation
    - The starting user MUST NOT be given `iam:CreateServiceLinkedRole` — that would be a precondition change. Pre-create the SLR in the environment module instead.
 
@@ -115,7 +115,7 @@ Phase 1 (Permissions):  {NEEDED|NOT NEEDED}
 Phase 1.6 (Service-Linked Role): {NEEDED|NOT NEEDED}
   - AWS service in this scenario requires SLR: {service / "none"}
   - SLR name: {AWSServiceRoleFor... / "n/a"}
-  - SLR already pre-created in modules/environments/prod/main.tf: {yes/no}
+  - SLR already pre-created in modules/environments/aws/prod/main.tf: {yes/no}
   - Auto-creatable by starting user without iam:CreateServiceLinkedRole: {yes/no}
 
 Phase 2 (Readonly creds): {NEEDED|NOT NEEDED|N/A (no demo_attack.sh)}
@@ -263,7 +263,7 @@ In every case the attack appears to "not work" — but the failure is environmen
 
 ### Scope
 
-This phase is cross-cutting: it touches `modules/environments/prod/`, the root TF, and plabs Go code in `internal/`. It is NOT a per-scenario change like the other phases — but the migrator MUST detect when it is needed and either (a) perform the wiring or (b) surface a clear migration report entry so the user can do it.
+This phase is cross-cutting: it touches `modules/environments/aws/prod/`, the root TF, and plabs Go code in `internal/`. It is NOT a per-scenario change like the other phases — but the migrator MUST detect when it is needed and either (a) perform the wiring or (b) surface a clear migration report entry so the user can do it.
 
 ### Canonical reference
 
@@ -287,8 +287,8 @@ To be added by this phase:
 
 Mirror the existing SLR pattern (use `create_emr_slr` as your line-by-line guide; do `git show 2828df9` to see the exact diff). The touchpoints are:
 
-1. **`modules/environments/prod/variables.tf`** — add `variable "create_<short>_slr"` (default `true`).
-2. **`modules/environments/prod/main.tf`** — add `resource "aws_iam_service_linked_role" "<short>"` gated by `count = var.create_<short>_slr ? 1 : 0` with `aws_service_name = "<service>.amazonaws.com"`.
+1. **`modules/environments/aws/prod/variables.tf`** — add `variable "create_<short>_slr"` (default `true`).
+2. **`modules/environments/aws/prod/main.tf`** — add `resource "aws_iam_service_linked_role" "<short>"` gated by `count = var.create_<short>_slr ? 1 : 0` with `aws_service_name = "<service>.amazonaws.com"`.
 3. **Root `variables.tf`** — add matching `create_<short>_slr` variable.
 4. **Root `main.tf`** — pass `create_<short>_slr = var.create_<short>_slr` into the `prod_environment` module.
 5. **`internal/aws/slr.go`** — add a field to `ServiceLinkedRoleStatus`, a state-address entry to `slrStateAddresses`, an entry in `serviceLinkedRoleChecks` mapping the field to the SLR's role name, and a switch case in the `Detect` function (mirror the EMR-cleanup case exactly).
@@ -966,4 +966,4 @@ OVERALL: {PASS|FAIL}
 
 10. **Phase 5 flag credentials**: The final demo_attack.sh step should reuse the credentials the attack already produced. Never add a fresh `aws sts assume-role` or `aws iam create-access-key` solely to read the flag. If the attack attached admin to the starting user, call `use_starting_creds`. If the attack created new access keys for an admin user, export those keys. If the attack performed an assume-role, reuse the resulting session creds. The flag read should feel like a natural continuation of the attack, not a new credential step.
 
-11. **Phase 1.6 is cross-cutting, not per-scenario**: Service-linked roles are account-global singletons and belong in `modules/environments/prod/`, not in a scenario's own `main.tf`. NEVER add `iam:CreateServiceLinkedRole` to a starting user's permissions to work around a missing SLR — that grants service-scoped admin and changes the documented attack precondition. The correct fix is to pre-create the SLR in the environment module and add plabs detection. Mirror commit `2828df9` exactly when adding a new SLR; the pattern is 9 files and ~33 lines total. When the SLR wiring requires plabs Go code changes outside the migrator's read/edit scope, surface a clear instruction in the migration report instead of attempting partial wiring.
+11. **Phase 1.6 is cross-cutting, not per-scenario**: Service-linked roles are account-global singletons and belong in `modules/environments/aws/prod/`, not in a scenario's own `main.tf`. NEVER add `iam:CreateServiceLinkedRole` to a starting user's permissions to work around a missing SLR — that grants service-scoped admin and changes the documented attack precondition. The correct fix is to pre-create the SLR in the environment module and add plabs detection. Mirror commit `2828df9` exactly when adding a new SLR; the pattern is 9 files and ~33 lines total. When the SLR wiring requires plabs Go code changes outside the migrator's read/edit scope, surface a clear instruction in the migration report instead of attempting partial wiring.

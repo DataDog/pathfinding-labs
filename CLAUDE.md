@@ -40,9 +40,12 @@ pathfinding-labs/
 │
 ├── modules/
 │   ├── environments/         # Base infrastructure (always deployed)
-│   │   ├── prod/             # Production environment base resources
-│   │   ├── dev/              # Development environment base resources (optional)
-│   │   └── operations/       # Operations environment base resources (optional)
+│   │   ├── aws/
+│   │   │   ├── prod/         # Production environment base resources
+│   │   │   ├── dev/          # Development environment base resources (optional)
+│   │   │   ├── ops/          # Operations environment base resources (optional)
+│   │   │   └── attacker/     # Attacker environment (bootstrap IAM user)
+│   │   └── gcp/              # GCP base resources (used by the gcp/ Terraform root)
 │   │
 │   └── scenarios/            # Attack scenarios (opt-in via boolean flags)
 │       ├── aws/                  # AWS scenarios (default cloud; Terraform root is the repo root)
