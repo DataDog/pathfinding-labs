@@ -114,11 +114,11 @@ grep -E 'role_id\s*=.*(_req|_required|_help|_helpful)' {scenario_dir}/main.tf
 
 2. **The helpful role must contain exactly the `scenario.yaml` helpful set** — the gcloud mechanics plus the recon permissions, nothing more, nothing less. If it contains any of the 4 eliminated gcloud preflight perms (`cloudbuild.builds.get`, `resourcemanager.projects.getIamPolicy`, `run.services.getIamPolicy`, `run.services.setIamPolicy`), that means `--build-service-account` was not applied in the demo script — flag as an error.
 
-3. **`cloudfunctions.operations.get` must be in the `required` role**, not the helpful role (Cloud Functions scenarios):
+3. **`operations.get` placement must match what the attack needs** (Cloud Functions and Cloud Run scenarios):
    ```bash
-   grep -A 20 'role_id.*_req' {scenario_dir}/main.tf | grep 'operations.get'
+   grep -n 'operations.get' {scenario_dir}/main.tf {scenario_dir}/scenario.yaml
    ```
-   The CF v2 create/PATCH returns an async LRO; polling it requires `operations.get` regardless of tooling. If it's in the helpful role, move it to the required role.
+   LRO polling permissions (`cloudfunctions.operations.get`, `run.operations.get`) are classified by whether the attack depends on the operation's result. If the technique completes without waiting for the operation (for example startup-thread token exfiltration, where the code runs as soon as the revision starts, before the LRO completes, or a follow-up call that can simply be retried), polling is a convenience: list it under `helpful`, with a purpose saying a fixed wait works instead. If the technique needs the result (the next required call needs the resource to be ACTIVE, or needs a value from the completed operation such as the function URI), it belongs in `required`. A demo that polls for convenience does not make the permission required. Verify `main.tf` and `scenario.yaml` agree: the permission must sit in the same tier (the `_req` role and `permissions.required`, or the `_help` role and `permissions.helpful`) in both.
 
 4. **`--build-service-account` present in demo_attack.sh** (Cloud Functions scenarios):
    ```bash
@@ -126,7 +126,7 @@ grep -E 'role_id\s*=.*(_req|_required|_help|_helpful)' {scenario_dir}/main.tf
    ```
    If absent, the demo requires 4 extra permissions that the two-role setup no longer grants.
 
-5. **`scenario.yaml` `permissions.required` contains `cloudfunctions.operations.get`**: grep for it under the `required:` section and flag if it appears only under `helpful:`.
+5. **`scenario.yaml` tier for `operations.get` is justified**: if it is listed under `required:`, the attack must depend on the operation's result; if it is listed under `helpful:`, the purpose must say it is not strictly required and that a fixed wait works. Flag a listing that contradicts how the technique works.
 
 #### Check resource lifecycle hygiene
 

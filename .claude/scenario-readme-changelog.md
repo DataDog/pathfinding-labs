@@ -4,6 +4,20 @@ Version history for `.claude/scenario-readme-schema.md`. When bumping the schema
 
 ---
 
+## 4.9.6 — 2026-12-01
+
+Patch: clarified how GCP LRO-polling permissions render. No structural change.
+
+**Changes:**
+- Removed the statement that `cloudfunctions.operations.get` always renders under Required. LRO polling (`cloudfunctions.operations.get`, `run.operations.get`) renders under whichever list `scenario.yaml` puts it in: Required when the attack depends on the operation's result, Helpful when the technique completes without waiting (for example startup-thread token exfiltration).
+
+**Why:** Several GCP labs exfiltrate the token from a startup thread before the long-running operation finishes, so polling is a demo convenience for them, not part of the minimum permission set. The earlier "always Required" wording overstated that.
+
+**Migration rules:**
+- PATCH: documents the rule for new and updated GCP READMEs. No existing README needs changes; the README simply mirrors `scenario.yaml`.
+
+---
+
 ## 4.9.5 — 2026-11-10
 
 Patch: documented the GCP variant of the abuse-detection H4 heading and its entry format. No structural change for AWS.

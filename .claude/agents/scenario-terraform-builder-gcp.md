@@ -339,9 +339,9 @@ resource "google_project_iam_custom_role" "cf_update_required" {
   permissions = [
     "cloudfunctions.functions.update",
     "cloudfunctions.functions.sourceCodeSet",
-    # operations.get is needed even with the raw API: the PATCH returns an async LRO
-    # and polling GET /v2/{operation_name} is the only way to know when the function
-    # is ACTIVE and ready to invoke.
+    # operations.get belongs here only because this attack invokes the function
+    # afterwards and must know when it is ACTIVE. If the technique completes without
+    # waiting (e.g. startup-thread exfiltration), put it in the _help role instead.
     "cloudfunctions.operations.get",
     "run.routes.invoke",
   ]
@@ -393,7 +393,7 @@ resource "google_project_iam_member" "vulnerable_cf_update_helpful_grant" {
 
 **`--build-service-account` optimization for Cloud Functions**: Always specify `--build-service-account=projects/${PROJECT_ID}/serviceAccounts/${TARGET_SA_EMAIL}` in `gcloud functions deploy` calls in `demo_attack.sh`. This flag skips gcloud's `GetDefaultServiceAccount` and project IAM validation preflights, eliminating 4 of the original 7 gcloud-mechanic permissions. Without it, the helpful role's gcloud-mechanic section would need 6 permissions instead of 2.
 
-**`cloudfunctions.operations.get` is REQUIRED, not a gcloud-mechanic**: The Cloud Functions v2 PATCH (update) API returns an async long-running operation (LRO). Polling `GET /v2/{operation_name}` to know when the function is ACTIVE requires `cloudfunctions.operations.get` regardless of whether you use gcloud or the raw REST API. Always put it in the `required` role, never the `helpful` role.
+**`cloudfunctions.operations.get` is never a gcloud-mechanic, but its tier depends on the attack**: The Cloud Functions v2 create/update APIs return an async long-running operation (LRO), and polling `GET /v2/{operation_name}` requires `operations.get` regardless of gcloud vs raw REST. LRO polling permissions (`cloudfunctions.operations.get`, `run.operations.get`) are classified by whether the attack depends on the operation's result. If the technique completes without waiting for the operation (for example startup-thread token exfiltration, where the code runs as soon as the revision starts, before the LRO completes, or a follow-up call that can simply be retried), polling is a convenience: list it under `helpful`, with a purpose saying a fixed wait works instead. If the technique needs the result (the next required call needs the resource to be ACTIVE, or needs a value from the completed operation such as the function URI), it belongs in `required`. A demo that polls for convenience does not make the permission required. Keep the Terraform role and `scenario.yaml` in the same tier.
 
 **`scenario.yaml` classification**: List the `required` role's permissions under `permissions.required`. List the `helpful` role's permissions under `permissions.helpful`: gcloud-mechanic entries get a `purpose` field that explicitly says "Required by gcloud [subcommand] only — not needed with the raw API"; recon entries get plain purposes describing what they let the starting SA discover. Entries in `permissions.required` use either a `resource:` field (IAM resource path) or a `purpose:` field (prose explanation) — use `purpose:` when no specific resource path applies (e.g. for polling operations like `operations.get`).
 

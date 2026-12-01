@@ -8,14 +8,39 @@ import (
 	"testing"
 )
 
-// gcpLabs is the complete set of GCP scenarios, keyed by pathfinding-cloud ID.
-var gcpLabs = map[string]string{
-	"gcp-cloudfunctions-001": "single-account/privesc-one-hop/to-admin/gcp-cloudfunctions-001-iam-serviceaccountsactas+cloudfunctions-functionscreate/scenario.yaml",
-	"gcp-cloudfunctions-002": "single-account/privesc-one-hop/to-admin/gcp-cloudfunctions-002-cloudfunctions-functionsupdate/scenario.yaml",
-	"gcp-iam-001":            "single-account/privesc-one-hop/to-admin/gcp-iam-001-iam-serviceaccountsgetaccesstoken/scenario.yaml",
+// gcpLabIDs is the complete set of GCP scenarios, by pathfinding-cloud ID.
+// TestGCPLabsCloudDetection fails if a scenario exists on disk that is not
+// listed here, so a new GCP lab cannot be added without shape-test coverage.
+var gcpLabIDs = []string{
+	"gcp-cloudbuild-001",
+	"gcp-cloudfunctionsv1-001",
+	"gcp-cloudfunctionsv1-002",
+	"gcp-cloudrunservicefunctions-001",
+	"gcp-cloudrunservicefunctions-002",
+	"gcp-cloudrunserviceimages-001",
+	"gcp-cloudrunserviceimages-002",
+	"gcp-cloudscheduler-001",
+	"gcp-cloudscheduler-002",
+	"gcp-iam-001",
+	"gcp-iam-002",
+	"gcp-iam-003",
 }
 
 const gcpLabsBase = "../../modules/scenarios/gcp/"
+
+// gcpLabScenarioPath resolves a lab's scenario.yaml from its ID, so the test
+// does not hardcode the (long, technique-encoding) directory names.
+func gcpLabScenarioPath(t *testing.T, id string) string {
+	t.Helper()
+	matches, err := filepath.Glob(gcpLabsBase + "single-account/*/*/" + id + "-*/scenario.yaml")
+	if err != nil {
+		t.Fatalf("%s: bad glob: %v", id, err)
+	}
+	if len(matches) != 1 {
+		t.Fatalf("%s: expected exactly one scenario.yaml, found %d (%v)", id, len(matches), matches)
+	}
+	return matches[0]
+}
 
 // eliminatedGcloudMechanics are permissions that --build-service-account
 // removes from the gcloud functions deploy flow. They must not be granted by
@@ -30,7 +55,7 @@ var eliminatedGcloudMechanics = []string{
 // loadGCPLab loads one GCP scenario by its pathfinding-cloud ID.
 func loadGCPLab(t *testing.T, id string) *Scenario {
 	t.Helper()
-	s, err := LoadFromFile(gcpLabsBase + gcpLabs[id])
+	s, err := LoadFromFile(gcpLabScenarioPath(t, id))
 	if err != nil {
 		t.Fatalf("%s: failed to load scenario.yaml: %v", id, err)
 	}
@@ -61,26 +86,62 @@ func helpfulPerms(s *Scenario) map[string]string {
 }
 
 // TestGCPLabsCloudDetection ensures every scenario under modules/scenarios/gcp
-// is derived as cloud "gcp" and that no new GCP lab is added without being
-// covered by this shape test.
+// is derived as cloud "gcp" and that no GCP lab exists on disk without being
+// listed in gcpLabIDs (and therefore covered by this shape test).
 func TestGCPLabsCloudDetection(t *testing.T) {
-	for id := range gcpLabs {
+	for _, id := range gcpLabIDs {
 		loadGCPLab(t, id)
+	}
+
+	onDiskCount := 0
+	walkErr := filepath.WalkDir(gcpLabsBase, func(path string, entry os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if !entry.IsDir() && entry.Name() == "scenario.yaml" {
+			onDiskCount++
+		}
+		return nil
+	})
+	if walkErr != nil {
+		t.Fatalf("failed to walk %s: %v", gcpLabsBase, walkErr)
+	}
+	if onDiskCount != len(gcpLabIDs) {
+		t.Errorf("found %d GCP scenario.yaml files on disk but gcpLabIDs lists %d; add the new lab to gcpLabIDs", onDiskCount, len(gcpLabIDs))
 	}
 }
 
-// TestGCPRequiredShape verifies the "required" set: permissions that are
-// needed even with direct raw-API requests, no tooling overhead. For Cloud
-// Functions gen2 scenarios this includes cloudfunctions.operations.get (the
-// deploy/update calls return an async LRO that must be polled to know when
-// the function is ACTIVE and to get its Cloud Run URI) — it must NOT appear
-// under helpful as a gcloud-only mechanic.
+// TestGCPRequiredShape verifies the "required" set: the minimum permissions the
+// technique needs, with direct raw-API requests and no tooling overhead.
+//
+// LRO polling (cloudfunctions.operations.get / run.operations.get) is required
+// only when the attack depends on the operation's result. These labs either
+// exfiltrate the token from a startup thread before the operation completes, or
+// follow up with a call that can simply be retried, so polling is a demo
+// convenience: it belongs under helpful and must NOT be required. Its purpose
+// must say why it is not strictly required.
 func TestGCPRequiredShape(t *testing.T) {
-	t.Run("cloudfunctions labs include operations.get in required", func(t *testing.T) {
-		for _, id := range []string{"gcp-cloudfunctions-001", "gcp-cloudfunctions-002"} {
-			req := requiredPerms(loadGCPLab(t, id))
-			if _, ok := req["cloudfunctions.operations.get"]; !ok {
-				t.Errorf("%s: cloudfunctions.operations.get missing from permissions.required (raw API LRO poll)", id)
+	t.Run("startup-thread labs list LRO polling as helpful, not required", func(t *testing.T) {
+		labToPollingPermission := map[string]string{
+			"gcp-cloudfunctionsv1-001":         "cloudfunctions.operations.get",
+			"gcp-cloudfunctionsv1-002":         "cloudfunctions.operations.get",
+			"gcp-cloudrunservicefunctions-001": "cloudfunctions.operations.get",
+			"gcp-cloudrunservicefunctions-002": "cloudfunctions.operations.get",
+			"gcp-cloudrunserviceimages-001":    "run.operations.get",
+			"gcp-cloudrunserviceimages-002":    "run.operations.get",
+		}
+		for id, pollingPermission := range labToPollingPermission {
+			scenario := loadGCPLab(t, id)
+			if _, inRequired := requiredPerms(scenario)[pollingPermission]; inRequired {
+				t.Errorf("%s: %s is in permissions.required, but the technique completes without waiting for the operation; list it under helpful", id, pollingPermission)
+			}
+			purpose, inHelpful := helpfulPerms(scenario)[pollingPermission]
+			if !inHelpful {
+				t.Errorf("%s: %s missing from permissions.helpful (the demo polls the LRO)", id, pollingPermission)
+				continue
+			}
+			if !strings.Contains(strings.ToLower(purpose), "not strictly required") {
+				t.Errorf("%s: %s is helpful, so its purpose must say it is \"not strictly required\" and why (got: %s)", id, pollingPermission, purpose)
 			}
 		}
 	})
@@ -103,10 +164,10 @@ func TestGCPRequiredShape(t *testing.T) {
 // required/helpful must appear in the module's main.tf, and the helpful role
 // must use the _help suffix (not the pre-2026-11 _mech/_gcloud_mechanic form).
 func TestGCPHelpfulGrantedInTerraform(t *testing.T) {
-	for id := range gcpLabs {
+	for _, id := range gcpLabIDs {
 		s := loadGCPLab(t, id)
 
-		mainTf := filepath.Join(filepath.Dir(gcpLabsBase+gcpLabs[id]), "main.tf")
+		mainTf := filepath.Join(filepath.Dir(gcpLabScenarioPath(t, id)), "main.tf")
 		tfBytes, err := os.ReadFile(mainTf)
 		if err != nil {
 			t.Fatalf("%s: failed to read main.tf: %v", id, err)
@@ -129,13 +190,14 @@ func TestGCPHelpfulGrantedInTerraform(t *testing.T) {
 		}
 	}
 }
+
 // TestGCPGcloudMechanicShape verifies the gcloud-mechanic set: permissions
 // needed only when the demo runs via `gcloud` (default mode) but not with the
 // raw API. They live in permissions.helpful with a purpose that explicitly
 // identifies them as gcloud-only ("gcloud", "only", "not needed with the raw
 // API") so validators and readers can distinguish them from recon permissions.
 func TestGCPGcloudMechanicShape(t *testing.T) {
-	for _, id := range []string{"gcp-cloudfunctions-001", "gcp-cloudfunctions-002"} {
+	for _, id := range []string{"gcp-cloudfunctionsv1-001", "gcp-cloudfunctionsv1-002", "gcp-cloudrunservicefunctions-001", "gcp-cloudrunservicefunctions-002"} {
 		s := loadGCPLab(t, id)
 		helpful := helpfulPerms(s)
 
