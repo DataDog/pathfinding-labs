@@ -31,7 +31,7 @@ Each Pathfinding Labs scenario includes a `scenario.yaml` file that provides str
 Every scenario directory should contain a `scenario.yaml` file:
 
 ```
-modules/scenarios/single-account/privesc-one-hop/to-admin/iam-putuserpolicy/
+modules/scenarios/aws/single-account/privesc-one-hop/to-admin/iam-putuserpolicy/
 ├── scenario.yaml          # ← Scenario metadata
 ├── main.tf
 ├── variables.tf
@@ -152,7 +152,7 @@ Reference table — pick the row that matches the slowest resource your demo cre
 
 When a scenario uses multiple resources, pick the override for the slowest one.
 
-**Companion requirement for slow-provisioning demos:** the `demo_attack.sh` must register an `EXIT`/`INT`/`TERM` trap that best-effort deletes the provisioned resource on abnormal exit — this catches every failure mode except SIGKILL. See `modules/scenarios/single-account/privesc-one-hop/to-admin/glue-001-iam-passrole+glue-createdevendpoint/demo_attack.sh` for the canonical implementation (search for `_glue_demo_exit_handler`). The `cleanup_attack.sh` must initiate deletion and verify the API accepted the request, but MUST NOT block waiting for full deletion (AWS finishes asynchronously and billing stops at accept time).
+**Companion requirement for slow-provisioning demos:** the `demo_attack.sh` must register an `EXIT`/`INT`/`TERM` trap that best-effort deletes the provisioned resource on abnormal exit — this catches every failure mode except SIGKILL. See `modules/scenarios/aws/single-account/privesc-one-hop/to-admin/glue-001-iam-passrole+glue-createdevendpoint/demo_attack.sh` for the canonical implementation (search for `_glue_demo_exit_handler`). The `cleanup_attack.sh` must initiate deletion and verify the API accepted the request, but MUST NOT block waiting for full deletion (AWS finishes asynchronously and billing stops at accept time).
 
 ---
 
@@ -699,7 +699,7 @@ Maps the scenario to Terraform variables and modules.
 ```yaml
 terraform:
   variable_name: "enable_single_account_privesc_self_escalation_to_admin_iam_putuserpolicy"
-  module_path: "modules/scenarios/single-account/privesc-self-escalation/to-admin/iam-putuserpolicy"
+  module_path: "modules/scenarios/aws/single-account/privesc-self-escalation/to-admin/iam-putuserpolicy"
 ```
 
 #### Fields
@@ -770,32 +770,32 @@ Path from project root to the scenario directory (without trailing slash).
 
 ```yaml
 # Privilege Escalation - self-escalation (with path ID)
-module_path: "modules/scenarios/single-account/privesc-self-escalation/to-admin/iam-005-iam-putrolepolicy"
+module_path: "modules/scenarios/aws/single-account/privesc-self-escalation/to-admin/iam-005-iam-putrolepolicy"
 
 # Privilege Escalation - one-hop (with path ID)
-module_path: "modules/scenarios/single-account/privesc-one-hop/to-admin/iam-002-iam-createaccesskey"
+module_path: "modules/scenarios/aws/single-account/privesc-one-hop/to-admin/iam-002-iam-createaccesskey"
 
 # Privilege Escalation - multi-hop (no path ID)
-module_path: "modules/scenarios/single-account/privesc-multi-hop/to-admin/putrolepolicy-on-other"
+module_path: "modules/scenarios/aws/single-account/privesc-multi-hop/to-admin/putrolepolicy-on-other"
 
 # CSPM Misconfig
-module_path: "modules/scenarios/single-account/cspm-misconfig/cspm-ec2-001-instance-with-privileged-role"
+module_path: "modules/scenarios/aws/single-account/cspm-misconfig/cspm-ec2-001-instance-with-privileged-role"
 
 # CSPM Toxic Combo
-module_path: "modules/scenarios/single-account/cspm-toxic-combo/public-lambda-with-admin"
+module_path: "modules/scenarios/aws/single-account/cspm-toxic-combo/public-lambda-with-admin"
 
 # Tool testing
-module_path: "modules/scenarios/tool-testing/resource-policy-bypass"
-module_path: "modules/scenarios/tool-testing/exclusive-resource-policy"
+module_path: "modules/scenarios/aws/tool-testing/resource-policy-bypass"
+module_path: "modules/scenarios/aws/tool-testing/exclusive-resource-policy"
 
 # Cross-account
-module_path: "modules/scenarios/cross-account/dev-to-prod/simple-role-assumption"
+module_path: "modules/scenarios/aws/cross-account/dev-to-prod/simple-role-assumption"
 
 # CTF
-module_path: "modules/scenarios/ctf/ai-chatbot-to-admin"
+module_path: "modules/scenarios/aws/ctf/ai-chatbot-to-admin"
 
 # Attack Simulation
-module_path: "modules/scenarios/attack-simulation/sysdig-8-minutes-to-admin"
+module_path: "modules/scenarios/aws/attack-simulation/sysdig-8-minutes-to-admin"
 ```
 
 ---
@@ -938,7 +938,7 @@ mitre_attack:
 # =============================================================================
 terraform:
   variable_name: "enable_single_account_privesc_one_hop_to_admin_iam_createaccesskey"
-  module_path: "modules/scenarios/single-account/privesc-one-hop/to-admin/iam-createaccesskey"
+  module_path: "modules/scenarios/aws/single-account/privesc-one-hop/to-admin/iam-createaccesskey"
 ```
 
 ---
@@ -1014,7 +1014,7 @@ mitre_attack:
 # =============================================================================
 terraform:
   variable_name: "enable_single_account_privesc_one_hop_to_admin_iam_passrole_ec2_runinstances"
-  module_path: "modules/scenarios/single-account/privesc-one-hop/to-admin/iam-passrole+ec2-runinstances"
+  module_path: "modules/scenarios/aws/single-account/privesc-one-hop/to-admin/iam-passrole+ec2-runinstances"
 ```
 
 ---
@@ -1096,7 +1096,7 @@ mitre_attack:
 # =============================================================================
 terraform:
   variable_name: "enable_single_account_privesc_multi_hop_to_admin_putrolepolicy_on_other"
-  module_path: "modules/scenarios/single-account/privesc-multi-hop/to-admin/putrolepolicy-on-other"
+  module_path: "modules/scenarios/aws/single-account/privesc-multi-hop/to-admin/putrolepolicy-on-other"
 ```
 
 ---
@@ -1171,7 +1171,7 @@ mitre_attack:
 # =============================================================================
 terraform:
   variable_name: "enable_single_account_privesc_one_hop_to_admin_ec2_hardcoded_credentials"
-  module_path: "modules/scenarios/single-account/privesc-one-hop/to-admin/ec2-hardcoded-credentials"
+  module_path: "modules/scenarios/aws/single-account/privesc-one-hop/to-admin/ec2-hardcoded-credentials"
 ```
 
 ---
@@ -1255,7 +1255,7 @@ mitre_attack:
 # =============================================================================
 terraform:
   variable_name: "enable_ctf_ai_chatbot_to_admin"
-  module_path: "modules/scenarios/ctf/ai-chatbot-to-admin"
+  module_path: "modules/scenarios/aws/ctf/ai-chatbot-to-admin"
 ```
 
 ---
@@ -1358,7 +1358,7 @@ mitre_attack:
 # =============================================================================
 terraform:
   variable_name: "enable_attack_simulation_sysdig_8_minutes_to_admin"
-  module_path: "modules/scenarios/attack-simulation/sysdig-8-minutes-to-admin"
+  module_path: "modules/scenarios/aws/attack-simulation/sysdig-8-minutes-to-admin"
 ```
 
 ---

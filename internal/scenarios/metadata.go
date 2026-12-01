@@ -114,10 +114,9 @@ type Scenario struct {
 }
 
 // deriveCloud infers the cloud provider from a scenario's directory path by
-// looking for a "scenarios/{cloud}/..." segment (e.g. modules/scenarios/gcp/...).
-// Scenarios with no recognized cloud segment (the entire existing AWS tree,
-// which has no such segment) default to "aws" — this keeps every existing
-// scenario.yaml file untouched.
+// looking for a "scenarios/{cloud}/..." segment (e.g. modules/scenarios/aws/...
+// or modules/scenarios/gcp/...). Paths with no recognized cloud segment default
+// to "aws", so checkouts that predate the aws/ directory keep working.
 func deriveCloud(dirPath string) string {
 	parts := strings.Split(filepath.ToSlash(dirPath), "/")
 	for i, p := range parts {
@@ -125,7 +124,7 @@ func deriveCloud(dirPath string) string {
 			continue
 		}
 		switch parts[i+1] {
-		case "gcp", "azure":
+		case "aws", "gcp", "azure":
 			return parts[i+1]
 		}
 	}

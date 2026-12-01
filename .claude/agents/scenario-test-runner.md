@@ -195,7 +195,7 @@ Write a structured result file to `{results_dir}/result.json`:
 {
   "schema_version": "1.0.0",
   "scenario_id": "iam-002-to-admin",
-  "scenario_path": "modules/scenarios/single-account/privesc-one-hop/to-admin/iam-002-iam-createaccesskey",
+  "scenario_path": "modules/scenarios/aws/single-account/privesc-one-hop/to-admin/iam-002-iam-createaccesskey",
   "category": "Privilege Escalation",
   "path_type": "one-hop",
   "target": "to-admin",
