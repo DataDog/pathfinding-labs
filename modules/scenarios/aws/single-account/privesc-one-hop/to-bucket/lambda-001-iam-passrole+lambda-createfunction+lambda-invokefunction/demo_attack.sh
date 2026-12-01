@@ -112,7 +112,7 @@ use_readonly_creds() {
 
 # Source shared permission restriction library and activate deny policy
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-source "$SCRIPT_DIR/../../../../../../scripts/lib/demo_permissions.sh"
+source "$SCRIPT_DIR/../../../../../../../scripts/lib/demo_permissions.sh"
 
 # Restrict helpful permissions during validation run
 restrict_helpful_permissions "$SCRIPT_DIR/scenario.yaml"

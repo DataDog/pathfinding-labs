@@ -63,7 +63,7 @@ cd - > /dev/null
 
 # Safety restore: ensure helpful permissions deny policy is removed
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-source "$SCRIPT_DIR/../../../../../../scripts/lib/demo_permissions.sh"
+source "$SCRIPT_DIR/../../../../../../../scripts/lib/demo_permissions.sh"
 restore_helpful_permissions "$SCRIPT_DIR/scenario.yaml" 2>/dev/null || true
 
 # Get account ID

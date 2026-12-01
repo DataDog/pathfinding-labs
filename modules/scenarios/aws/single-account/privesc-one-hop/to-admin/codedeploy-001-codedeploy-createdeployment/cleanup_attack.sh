@@ -21,7 +21,7 @@ echo -e "${GREEN}========================================${NC}\n"
 
 # Step 1: Get admin credentials and region from Terraform
 echo -e "${YELLOW}Step 1: Getting admin cleanup credentials from Terraform${NC}"
-cd "$(dirname "$0")/../../../../../.."  # Navigate to root of terraform project
+cd "$(dirname "$0")/../../../../../../.."  # Navigate to root of terraform project
 
 ADMIN_ACCESS_KEY=$(terraform output -raw prod_admin_user_for_cleanup_access_key_id 2>/dev/null)
 ADMIN_SECRET_KEY=$(terraform output -raw prod_admin_user_for_cleanup_secret_access_key 2>/dev/null)
@@ -57,7 +57,7 @@ cd - > /dev/null
 
 # Safety restore: ensure helpful permissions deny policy is removed
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-source "$SCRIPT_DIR/../../../../../../scripts/lib/demo_permissions.sh"
+source "$SCRIPT_DIR/../../../../../../../scripts/lib/demo_permissions.sh"
 restore_helpful_permissions "$SCRIPT_DIR/scenario.yaml" 2>/dev/null || true
 
 # Get account ID

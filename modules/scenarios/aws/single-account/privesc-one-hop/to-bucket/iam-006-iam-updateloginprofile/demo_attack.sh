@@ -101,7 +101,7 @@ use_readonly_creds() {
 
 # Source demo permissions library for validation restriction
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-source "$SCRIPT_DIR/../../../../../../scripts/lib/demo_permissions.sh"
+source "$SCRIPT_DIR/../../../../../../../scripts/lib/demo_permissions.sh"
 
 # Restrict helpful permissions during validation run
 restrict_helpful_permissions "$SCRIPT_DIR/scenario.yaml"
@@ -152,7 +152,7 @@ echo -e "${GREEN}✓ Identified target bucket${NC}\n"
 
 # Step 5: Get original password from Terraform output (for cleanup reference)
 echo -e "${YELLOW}Step 5: Checking existing login profile${NC}"
-TERRAFORM_DIR="../../../../../.."
+TERRAFORM_DIR="../../../../../../.."
 pushd $TERRAFORM_DIR > /dev/null
 ORIGINAL_PASSWORD=$(terraform output -raw prod_one_hop_to_bucket_iam_updateloginprofile_original_password 2>/dev/null || echo "")
 popd > /dev/null

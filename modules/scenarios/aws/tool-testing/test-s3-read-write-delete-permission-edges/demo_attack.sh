@@ -111,7 +111,7 @@ if ! command -v jq &> /dev/null; then
 fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-TERRAFORM_ROOT="$(cd "$SCRIPT_DIR/../../../.." && pwd)"
+TERRAFORM_ROOT="$(cd "$SCRIPT_DIR/../../../../.." && pwd)"
 
 # Step 1: Retrieve credentials and configuration from Terraform outputs
 echo -e "${YELLOW}Step 1: Retrieving scenario configuration from Terraform${NC}"
@@ -273,7 +273,7 @@ assume_test_role() {
 }
 
 # Source demo permissions library for validation restriction
-source "$SCRIPT_DIR/../../../../scripts/lib/demo_permissions.sh"
+source "$SCRIPT_DIR/../../../../../scripts/lib/demo_permissions.sh"
 
 # Restrict helpful permissions during validation run
 restrict_helpful_permissions "$SCRIPT_DIR/scenario.yaml"

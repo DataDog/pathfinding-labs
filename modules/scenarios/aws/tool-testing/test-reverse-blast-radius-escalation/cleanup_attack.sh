@@ -60,7 +60,7 @@ cd - > /dev/null
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
 # Safety restore: ensure any helpful-permission deny policy is removed (no-op here)
-source "$SCRIPT_DIR/../../../../scripts/lib/demo_permissions.sh"
+source "$SCRIPT_DIR/../../../../../scripts/lib/demo_permissions.sh"
 restore_helpful_permissions "$SCRIPT_DIR/scenario.yaml" 2>/dev/null || true
 
 # Re-assert admin creds (library sourcing does not change them, but be explicit)

@@ -15,7 +15,7 @@ NC='\033[0m' # No Color
 
 # Source demo permissions library for safety restore
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-source "$SCRIPT_DIR/../../../../../../scripts/lib/demo_permissions.sh"
+source "$SCRIPT_DIR/../../../../../../../scripts/lib/demo_permissions.sh"
 
 # Safety: remove any orphaned restriction policies
 restore_helpful_permissions "$SCRIPT_DIR/scenario.yaml" 2>/dev/null || true
@@ -103,7 +103,7 @@ else
     echo "Analyzing access keys..."
 
     # Get the module output to find the original Terraform-managed keys
-    cd ../../../../../..
+    cd ../../../../../../..
     MODULE_OUTPUT=$(terraform output -json 2>/dev/null | jq -r '.single_account_privesc_one_hop_to_admin_iam_003_iam_deleteaccesskey_createaccesskey.value // empty')
 
     if [ -n "$MODULE_OUTPUT" ]; then

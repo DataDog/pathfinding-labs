@@ -61,7 +61,7 @@ echo -e "${GREEN}========================================${NC}\n"
 echo -e "${YELLOW}Step 1: Retrieving scenario configuration from Terraform${NC}"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-TERRAFORM_ROOT="$(cd "$SCRIPT_DIR/../../../../../.." && pwd)"
+TERRAFORM_ROOT="$(cd "$SCRIPT_DIR/../../../../../../.." && pwd)"
 
 cd "$TERRAFORM_ROOT"
 
@@ -133,7 +133,7 @@ use_readonly_creds() {
 }
 
 # Source shared permission restriction library and activate deny policy
-source "$SCRIPT_DIR/../../../../../../scripts/lib/demo_permissions.sh"
+source "$SCRIPT_DIR/../../../../../../../scripts/lib/demo_permissions.sh"
 
 # Restrict helpful permissions during validation run
 restrict_helpful_permissions "$SCRIPT_DIR/scenario.yaml"

@@ -55,7 +55,7 @@ cd - > /dev/null
 # Safety restore: ensure the helpful-permissions deny policy is removed even if
 # the demo script exited early without calling restore_helpful_permissions.
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-source "$SCRIPT_DIR/../../../../../../scripts/lib/demo_permissions.sh"
+source "$SCRIPT_DIR/../../../../../../../scripts/lib/demo_permissions.sh"
 restore_helpful_permissions "$SCRIPT_DIR/scenario.yaml" 2>/dev/null || true
 
 # Get account ID

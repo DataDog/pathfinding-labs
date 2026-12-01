@@ -16,7 +16,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 TARGET_LAMBDA="pl-prod-ctf-002-acme-data-processor"
 
 # Source demo permissions library
-source "$SCRIPT_DIR/../../../../scripts/lib/demo_permissions.sh"
+source "$SCRIPT_DIR/../../../../../scripts/lib/demo_permissions.sh"
 restore_helpful_permissions "$SCRIPT_DIR/scenario.yaml" 2>/dev/null || true
 
 echo -e "${GREEN}========================================${NC}"
@@ -25,7 +25,7 @@ echo -e "${GREEN}========================================${NC}\n"
 
 # Step 1: Get admin credentials from Terraform
 echo -e "${YELLOW}Step 1: Getting admin cleanup credentials from Terraform${NC}"
-cd "../../../../" || exit 1
+cd "../../../../../" || exit 1
 
 ADMIN_ACCESS_KEY=$(terraform output -raw prod_admin_user_for_cleanup_access_key_id 2>/dev/null)
 ADMIN_SECRET_KEY=$(terraform output -raw prod_admin_user_for_cleanup_secret_access_key 2>/dev/null)

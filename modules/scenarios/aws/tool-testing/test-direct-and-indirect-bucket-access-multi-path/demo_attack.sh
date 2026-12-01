@@ -80,7 +80,7 @@ fi
 
 # Navigate to the Terraform root directory (4 levels up from a tool-testing scenario directory)
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-TERRAFORM_ROOT="$(cd "$SCRIPT_DIR/../../../.." && pwd)"
+TERRAFORM_ROOT="$(cd "$SCRIPT_DIR/../../../../.." && pwd)"
 
 # Step 1: Retrieve credentials and configuration from Terraform outputs
 echo -e "${YELLOW}Step 1: Retrieving scenario configuration from Terraform${NC}"
@@ -175,7 +175,7 @@ use_readonly_creds() {
 }
 
 # Source shared permission restriction library (tool-testing is 4 levels deep)
-source "$SCRIPT_DIR/../../../../scripts/lib/demo_permissions.sh"
+source "$SCRIPT_DIR/../../../../../scripts/lib/demo_permissions.sh"
 
 # Restrict helpful permissions during validation run
 restrict_helpful_permissions "$SCRIPT_DIR/scenario.yaml"

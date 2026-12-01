@@ -40,33 +40,38 @@ pathfinding-labs/
 │
 ├── modules/
 │   ├── environments/         # Base infrastructure (always deployed)
-│   │   ├── prod/             # Production environment base resources
-│   │   ├── dev/              # Development environment base resources (optional)
-│   │   └── operations/       # Operations environment base resources (optional)
+│   │   ├── aws/
+│   │   │   ├── prod/         # Production environment base resources
+│   │   │   ├── dev/          # Development environment base resources (optional)
+│   │   │   ├── ops/          # Operations environment base resources (optional)
+│   │   │   └── attacker/     # Attacker environment (bootstrap IAM user)
+│   │   └── gcp/              # GCP base resources (used by the gcp/ Terraform root)
 │   │
 │   └── scenarios/            # Attack scenarios (opt-in via boolean flags)
-│       ├── single-account/       # Single-account scenarios (PRIMARY)
-│       │   ├── privesc-self-escalation/
-│       │   │   ├── to-admin/    # Principal modifies itself to gain admin
-│       │   │   └── to-bucket/   # Principal modifies itself for S3 access
-│       │   ├── privesc-one-hop/
-│       │   │   ├── to-admin/    # Single principal traversal to admin
-│       │   │   └── to-bucket/   # Single principal traversal to S3 access
-│       │   ├── privesc-multi-hop/
-│       │   │   ├── to-admin/    # Multiple principal traversals to admin
-│       │   │   └── to-bucket/   # Multiple principal traversals to S3 access
-│       │   ├── cspm-misconfig/  # Single-condition security misconfigurations
-│       │   └── cspm-toxic-combo/ # Multiple compounding misconfigurations
-│       ├── tool-testing/         # Edge cases for testing detection engines
-│       ├── ctf/                  # Capture-the-flag challenges (no demo scripts)
-│       ├── attack-simulation/    # Recreations of real-world cloud breaches
-│       ├── end-of-life-privesc-paths/ # Deprecated paths (AWS services retired/changed)
-│       └── cross-account/
-│           ├── dev-to-prod/     # Dev → Prod attack paths
-│           │   ├── one-hop/
-│           │   └── multi-hop/
-│           └── ops-to-prod/     # Ops → Prod attack paths
-│               └── one-hop/
+│       ├── aws/                  # AWS scenarios (default cloud; Terraform root is the repo root)
+│       │   ├── single-account/       # Single-account scenarios (PRIMARY)
+│       │   │   ├── privesc-self-escalation/
+│       │   │   │   ├── to-admin/    # Principal modifies itself to gain admin
+│       │   │   │   └── to-bucket/   # Principal modifies itself for S3 access
+│       │   │   ├── privesc-one-hop/
+│       │   │   │   ├── to-admin/    # Single principal traversal to admin
+│       │   │   │   └── to-bucket/   # Single principal traversal to S3 access
+│       │   │   ├── privesc-multi-hop/
+│       │   │   │   ├── to-admin/    # Multiple principal traversals to admin
+│       │   │   │   └── to-bucket/   # Multiple principal traversals to S3 access
+│       │   │   ├── cspm-misconfig/  # Single-condition security misconfigurations
+│       │   │   └── cspm-toxic-combo/ # Multiple compounding misconfigurations
+│       │   ├── tool-testing/         # Edge cases for testing detection engines
+│       │   ├── ctf/                  # Capture-the-flag challenges (no demo scripts)
+│       │   ├── attack-simulation/    # Recreations of real-world cloud breaches
+│       │   ├── end-of-life-privesc-paths/ # Deprecated paths (AWS services retired/changed)
+│       │   └── cross-account/
+│       │       ├── dev-to-prod/     # Dev → Prod attack paths
+│       │       │   ├── one-hop/
+│       │       │   └── multi-hop/
+│       │       └── ops-to-prod/     # Ops → Prod attack paths
+│       │           └── one-hop/
+│       └── gcp/                  # GCP scenarios (same taxonomy; Terraform root is gcp/)
 │
 ├── main.tf                   # Root module with conditional instantiation
 ├── variables.tf              # Boolean flags for each scenario
@@ -627,7 +632,7 @@ CTF scenarios omit `demo_attack.sh` (finding the path is the challenge) and add 
    - Cross-account dev-to-prod: `modules/scenarios/aws/cross-account/dev-to-prod/[one-hop|multi-hop]/scenario-name/`
    - Cross-account ops-to-prod: `modules/scenarios/aws/cross-account/ops-to-prod/one-hop/scenario-name/`
 
-   **For GCP scenarios**: prefix any of the above with `gcp/`, e.g. `modules/scenarios/gcp/single-account/privesc-one-hop/to-admin/scenario-name/`. Cloud is derived from this path prefix — there is no `cloud:` field in `scenario.yaml`. GCP scenarios target a separate Terraform root (`gcp/main.tf`, `gcp/variables.tf`, `gcp/outputs.tf`, `gcp/terraform.tfvars`) rather than the root files described in steps 2-11 below, and use `google.prod`/`google.dev`/`google.operations` provider aliases in place of `aws.prod`/`aws.dev`/`aws.operations`. GCP has no equivalent of the AWS `force_destroy`/`force_detach_policies` mandatory flags — confirmed empirically on gcp-iam-001 (2026-09-21): `google_service_account` has no such argument and `terraform destroy` completes cleanly for impersonation-based scenarios. For scenarios where `demo_attack.sh` creates out-of-band IAM bindings via `gcloud`, `cleanup_attack.sh` is the only line of defense (same as AWS "cleanup first" principle, but without a safety-net flag). **GCP permission shape:** `permissions.required` holds only the raw-API minimum (including LRO-polling permissions like `cloudfunctions.operations.get`, which are required even with direct API requests); `permissions.helpful` holds both the gcloud-mechanic permissions (purposes worded "Required by gcloud ... only — not needed with the raw API" — never a separate schema field) and the recon permissions the starting SA needs to find the target itself. Terraform mirrors this with two custom role tiers: a project-level `_required` role and a project-level `_helpful` role (mechanics + recon) — except when the vulnerability is itself a resource-level grant, in which case the required permissions live in a minimal custom role bound on the target SA (e.g. actAs/getAccessToken) and the starting SA's only project-level role is the helpful one. The helpful role is not part of the modeled vulnerability but is granted, because the lab experience is a human (or the online-mode shell prepopulated as the starting SA) acting as the starting SA doing recon, then the exploit. GCP demos are dual-mode (`gcloud` default + `--api-only` raw-API proof) and read target names from Terraform outputs rather than performing recon. Enforced by `.claude/agents/scenario-validator-gcp.md`.
+   **For GCP scenarios**: replace `aws/` with `gcp/` in any of the above, e.g. `modules/scenarios/gcp/single-account/privesc-one-hop/to-admin/scenario-name/`. Cloud is derived from this path segment — there is no `cloud:` field in `scenario.yaml`. GCP scenarios target a separate Terraform root (`gcp/main.tf`, `gcp/variables.tf`, `gcp/outputs.tf`, `gcp/terraform.tfvars`) rather than the root files described in steps 2-11 below, and use `google.prod`/`google.dev`/`google.operations` provider aliases in place of `aws.prod`/`aws.dev`/`aws.operations`. GCP has no equivalent of the AWS `force_destroy`/`force_detach_policies` mandatory flags — confirmed empirically on gcp-iam-001 (2026-09-21): `google_service_account` has no such argument and `terraform destroy` completes cleanly for impersonation-based scenarios. For scenarios where `demo_attack.sh` creates out-of-band IAM bindings via `gcloud`, `cleanup_attack.sh` is the only line of defense (same as AWS "cleanup first" principle, but without a safety-net flag). **GCP permission shape:** `permissions.required` holds only the raw-API minimum (including LRO-polling permissions like `cloudfunctions.operations.get`, which are required even with direct API requests); `permissions.helpful` holds both the gcloud-mechanic permissions (purposes worded "Required by gcloud ... only — not needed with the raw API" — never a separate schema field) and the recon permissions the starting SA needs to find the target itself. Terraform mirrors this with two custom role tiers: a project-level `_required` role and a project-level `_helpful` role (mechanics + recon) — except when the vulnerability is itself a resource-level grant, in which case the required permissions live in a minimal custom role bound on the target SA (e.g. actAs/getAccessToken) and the starting SA's only project-level role is the helpful one. The helpful role is not part of the modeled vulnerability but is granted, because the lab experience is a human (or the online-mode shell prepopulated as the starting SA) acting as the starting SA doing recon, then the exploit. GCP demos are dual-mode (`gcloud` default + `--api-only` raw-API proof) and read target names from Terraform outputs rather than performing recon. Enforced by `.claude/agents/scenario-validator-gcp.md`.
 
 See `.claude/agents/scenario-validator-gcp.md` for the full guidance. Use the `/create-scenario` orchestrator (`.claude/commands/workflows/scenario-orchestrator.md`), which asks for the target cloud up front and routes to the `-gcp` agent variants automatically, rather than following steps 2-11 by hand.
 
@@ -741,7 +746,7 @@ Demo scripts should:
 - Include AWS CLI commands with comments
 - **Read credentials from grouped Terraform outputs** using this pattern:
   ```bash
-  cd ../../../../../..  # Navigate to project root
+  cd ../../../../../../..  # Navigate to project root
   MODULE_OUTPUT=$(terraform output -json 2>/dev/null | jq -r '.single_account_privesc_CATEGORY_SCENARIO.value // empty')
   ACCESS_KEY=$(echo "$MODULE_OUTPUT" | jq -r '.starting_user_access_key_id')
   SECRET_KEY=$(echo "$MODULE_OUTPUT" | jq -r '.starting_user_secret_access_key')
@@ -755,7 +760,7 @@ Demo scripts should:
 Cleanup scripts should:
 - **Use admin credentials from Terraform outputs** for cleanup operations:
   ```bash
-  cd ../../../../../..  # Navigate to project root
+  cd ../../../../../../..  # Navigate to project root
   ADMIN_ACCESS_KEY=$(terraform output -raw prod_admin_user_for_cleanup_access_key_id 2>/dev/null)
   ADMIN_SECRET_KEY=$(terraform output -raw prod_admin_user_for_cleanup_secret_access_key 2>/dev/null)
   export AWS_ACCESS_KEY_ID="$ADMIN_ACCESS_KEY"

@@ -15,7 +15,7 @@ NC='\033[0m' # No Color
 
 # Source demo permissions library for safety restore
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-source "$SCRIPT_DIR/../../../../../../scripts/lib/demo_permissions.sh"
+source "$SCRIPT_DIR/../../../../../../../scripts/lib/demo_permissions.sh"
 
 # Safety: remove any orphaned restriction policies
 restore_helpful_permissions "$SCRIPT_DIR/scenario.yaml" 2>/dev/null || true
@@ -29,7 +29,7 @@ echo -e "${GREEN}========================================${NC}\n"
 
 # Extract admin cleanup user credentials from Terraform outputs
 echo -e "${YELLOW}Extracting admin cleanup user credentials from Terraform outputs${NC}"
-TERRAFORM_DIR="../../../../../.."
+TERRAFORM_DIR="../../../../../../.."
 
 # Check if AWS credentials are already set in environment (and they're admin credentials)
 if [ -n "$AWS_ACCESS_KEY_ID" ] && [ -n "$CLEANUP_USER_CREDENTIALS" ]; then

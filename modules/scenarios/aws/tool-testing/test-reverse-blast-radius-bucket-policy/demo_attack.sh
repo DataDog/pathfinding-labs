@@ -167,7 +167,7 @@ use_denied_admin_creds() {
 
 # Source demo permissions library for validation restriction
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-source "$SCRIPT_DIR/../../../../scripts/lib/demo_permissions.sh"
+source "$SCRIPT_DIR/../../../../../scripts/lib/demo_permissions.sh"
 
 # Restrict helpful permissions during validation run (helpful: [] here, so no-op)
 restrict_helpful_permissions "$SCRIPT_DIR/scenario.yaml"

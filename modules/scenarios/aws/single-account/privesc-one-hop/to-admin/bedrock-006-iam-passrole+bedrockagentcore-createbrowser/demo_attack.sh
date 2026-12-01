@@ -121,7 +121,7 @@ use_readonly_creds() {
 
 # Source demo permissions library
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-source "$SCRIPT_DIR/../../../../../../scripts/lib/demo_permissions.sh"
+source "$SCRIPT_DIR/../../../../../../../scripts/lib/demo_permissions.sh"
 
 # Track browser ID for the exit trap.
 # Set BROWSER_ID to "pending" immediately before the CreateBrowser API call so the

@@ -49,7 +49,7 @@ echo -e "${YELLOW}job definition whose jobRoleArn has admin permissions.${NC}\n"
 
 # Step 1: Retrieve credentials and region from Terraform grouped outputs
 echo -e "${YELLOW}Step 1: Retrieving scenario configuration from Terraform${NC}"
-cd "$(dirname "$0")/../../../../../.."
+cd "$(dirname "$0")/../../../../../../.."
 
 MODULE_OUTPUT=$(terraform output -json 2>/dev/null | jq -r '.single_account_privesc_one_hop_to_admin_batch_002_batch_submitjob.value // empty')
 
@@ -141,7 +141,7 @@ use_admin_creds() {
 
 # Source shared permission restriction library and activate deny policy
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-source "$SCRIPT_DIR/../../../../../../scripts/lib/demo_permissions.sh"
+source "$SCRIPT_DIR/../../../../../../../scripts/lib/demo_permissions.sh"
 
 # Restrict helpful permissions during validation run
 restrict_helpful_permissions "$SCRIPT_DIR/scenario.yaml"

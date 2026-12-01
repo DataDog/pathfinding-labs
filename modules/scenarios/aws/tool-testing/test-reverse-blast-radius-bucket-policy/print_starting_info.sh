@@ -17,7 +17,7 @@ echo -e "${GREEN}Starting Information${NC}"
 echo -e "${GREEN}========================================${NC}\n"
 
 # Navigate to root of terraform project (scenario dir is 4 levels deep)
-cd "$(dirname "${BASH_SOURCE[0]}")/../../../.."
+cd "$(dirname "${BASH_SOURCE[0]}")/../../../../.."
 
 MODULE_OUTPUT=$(terraform output -json 2>/dev/null | jq -r '.tool_testing_test_reverse_blast_radius_bucket_policy.value // empty')
 

@@ -94,7 +94,7 @@ resource "random_string" "resource_suffix" {
 # Prod environment (enabled by default)
 module "prod_environment" {
   count  = var.enable_prod_environment ? 1 : 0
-  source = "./modules/environments/prod"
+  source = "./modules/environments/aws/prod"
   providers = {
     aws = aws.prod
   }
@@ -121,7 +121,7 @@ module "prod_environment" {
 # Dev environment is optional (for cross-account scenarios)
 module "dev_environment" {
   count  = var.enable_dev_environment ? 1 : 0
-  source = "./modules/environments/dev"
+  source = "./modules/environments/aws/dev"
   providers = {
     aws = aws.dev
   }
@@ -139,7 +139,7 @@ module "dev_environment" {
 # Ops environment is optional (for cross-account scenarios)
 module "ops_environment" {
   count  = var.enable_ops_environment ? 1 : 0
-  source = "./modules/environments/ops"
+  source = "./modules/environments/aws/ops"
   providers = {
     aws = aws.operations
   }
@@ -157,7 +157,7 @@ module "ops_environment" {
 # Attacker environment is optional (for adversary-controlled resources)
 module "attacker_environment" {
   count  = var.enable_attacker_environment ? 1 : 0
-  source = "./modules/environments/attacker"
+  source = "./modules/environments/aws/attacker"
   providers = {
     aws = aws.attacker
   }

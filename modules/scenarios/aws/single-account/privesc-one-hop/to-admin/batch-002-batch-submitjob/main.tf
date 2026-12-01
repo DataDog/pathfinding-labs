@@ -173,7 +173,7 @@ resource "aws_iam_role_policy_attachment" "exec_role_ecs_policy" {
 # =============================================================================
 # The Batch SLR (batch.amazonaws.com) is NOT created here. It is an
 # account-wide singleton created once by the prod environment module (see
-# modules/environments/prod/main.tf) — ordering with this scenario's module is
+# modules/environments/aws/prod/main.tf) — ordering with this scenario's module is
 # enforced via the module-level depends_on in the root main.tf, independent of
 # whether batch-001 is enabled.
 

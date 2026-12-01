@@ -17,7 +17,7 @@ NC='\033[0m' # No Color
 
 # Source demo permissions library for safety restore
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-source "$SCRIPT_DIR/../../../../../scripts/lib/demo_permissions.sh"
+source "$SCRIPT_DIR/../../../../../../scripts/lib/demo_permissions.sh"
 
 # Safety: remove any orphaned restriction policies
 restore_helpful_permissions "$SCRIPT_DIR/scenario.yaml" 2>/dev/null || true
@@ -38,7 +38,7 @@ echo "  - SSM Session Manager logs (if configured)"
 echo "  - IMDS access logs on the instance (if CloudWatch agent configured)"
 echo ""
 echo -e "${YELLOW}To remove the infrastructure:${NC}"
-echo "  cd ../../../../.."
+echo "  cd ../../../../../.."
 echo "  terraform destroy"
 echo ""
 echo -e "${YELLOW}Or disable this scenario:${NC}"

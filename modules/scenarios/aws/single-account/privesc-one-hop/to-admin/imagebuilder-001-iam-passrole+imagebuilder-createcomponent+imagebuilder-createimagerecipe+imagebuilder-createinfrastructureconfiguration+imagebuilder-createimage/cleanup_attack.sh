@@ -59,7 +59,7 @@ cd - > /dev/null
 
 # Source demo permissions library
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-source "$SCRIPT_DIR/../../../../../../scripts/lib/demo_permissions.sh"
+source "$SCRIPT_DIR/../../../../../../../scripts/lib/demo_permissions.sh"
 
 # Safety: remove any orphaned restriction policies
 restore_helpful_permissions "$SCRIPT_DIR/scenario.yaml" 2>/dev/null || true

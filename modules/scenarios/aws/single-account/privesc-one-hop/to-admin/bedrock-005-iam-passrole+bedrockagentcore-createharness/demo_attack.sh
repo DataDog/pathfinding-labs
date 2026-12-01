@@ -122,7 +122,7 @@ use_readonly_creds() {
 
 # Source demo permissions library
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-source "$SCRIPT_DIR/../../../../../../scripts/lib/demo_permissions.sh"
+source "$SCRIPT_DIR/../../../../../../../scripts/lib/demo_permissions.sh"
 
 # Track harness ARN for the exit trap.
 # Set HARNESS_ARN to a non-empty sentinel immediately before the CreateHarness API call

@@ -12,7 +12,7 @@ NC='\033[0m' # No Color
 
 # Source demo permissions library for safety restore
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-source "$SCRIPT_DIR/../../../../../../scripts/lib/demo_permissions.sh"
+source "$SCRIPT_DIR/../../../../../../../scripts/lib/demo_permissions.sh"
 
 # Safety: remove any orphaned restriction policies
 restore_helpful_permissions "$SCRIPT_DIR/scenario.yaml" 2>/dev/null || true
@@ -26,7 +26,7 @@ export AWS_PAGER=""
 
 # Navigate to the Terraform root directory (6 levels up from scenario directory)
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-TERRAFORM_ROOT="$(cd "$SCRIPT_DIR/../../../../../.." && pwd)"
+TERRAFORM_ROOT="$(cd "$SCRIPT_DIR/../../../../../../.." && pwd)"
 
 echo "🔍 Retrieving admin credentials from Terraform outputs..."
 cd "$TERRAFORM_ROOT"

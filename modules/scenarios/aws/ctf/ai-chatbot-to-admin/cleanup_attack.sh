@@ -16,7 +16,7 @@ NC='\033[0m'
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
 # Source demo permissions library (restores any temporary restriction policies)
-source "$SCRIPT_DIR/../../../../scripts/lib/demo_permissions.sh"
+source "$SCRIPT_DIR/../../../../../scripts/lib/demo_permissions.sh"
 restore_helpful_permissions "$SCRIPT_DIR/scenario.yaml" 2>/dev/null || true
 
 echo -e "${GREEN}========================================${NC}"
@@ -48,7 +48,7 @@ echo ""
 
 echo -e "${YELLOW}Step 2: Verifying chatbot infrastructure is intact${NC}"
 
-cd "../../../../" || exit 1
+cd "../../../../../" || exit 1
 
 CURRENT_REGION=$(terraform output -raw aws_region 2>/dev/null || echo "us-east-1")
 ADMIN_ACCESS_KEY=$(terraform output -raw prod_admin_user_for_cleanup_access_key_id 2>/dev/null)

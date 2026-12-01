@@ -14,7 +14,7 @@ YELLOW='\033[1;33m'
 NC='\033[0m' # No Color
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-TERRAFORM_ROOT="$(cd "$SCRIPT_DIR/../../../.." && pwd)"
+TERRAFORM_ROOT="$(cd "$SCRIPT_DIR/../../../../.." && pwd)"
 
 echo -e "${GREEN}========================================${NC}"
 echo -e "${GREEN}Cleanup: Reverse Blast Radius Hop Depth${NC}"
@@ -35,7 +35,7 @@ if [ -n "$ADMIN_ACCESS_KEY" ] && [ "$ADMIN_ACCESS_KEY" != "null" ]; then
     export AWS_ACCESS_KEY_ID="$ADMIN_ACCESS_KEY"
     export AWS_SECRET_ACCESS_KEY="$ADMIN_SECRET_KEY"
     export AWS_REGION="$CURRENT_REGION"
-    source "$SCRIPT_DIR/../../../../scripts/lib/demo_permissions.sh"
+    source "$SCRIPT_DIR/../../../../../scripts/lib/demo_permissions.sh"
     restore_helpful_permissions "$SCRIPT_DIR/scenario.yaml" 2>/dev/null || true
     echo -e "${GREEN}✓ Restriction policy check complete${NC}"
 else

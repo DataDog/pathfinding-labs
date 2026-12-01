@@ -26,7 +26,7 @@ CRITICAL: Credential and Region Retrieval Pattern - ALL demo scripts MUST retrie
 ```bash
 # Step 1: Retrieve credentials and region from Terraform outputs
 echo -e "${YELLOW}Step 1: Retrieving scenario configuration from Terraform${NC}"
-cd ../../../../../..  # Navigate to root of terraform project
+cd ../../../../../../..  # Navigate to root of terraform project
 
 # Get the module output using the grouped output pattern
 MODULE_OUTPUT=$(terraform output -json 2>/dev/null | jq -r '.{module_output_name}.value // empty')
@@ -85,7 +85,7 @@ use_readonly_creds() {
 
 # Source shared permission restriction library and activate deny policy
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-source "$SCRIPT_DIR/../../../../../../scripts/lib/demo_permissions.sh"
+source "$SCRIPT_DIR/../../../../../../../scripts/lib/demo_permissions.sh"
 
 # Restrict helpful permissions during validation run
 restrict_helpful_permissions "$SCRIPT_DIR/scenario.yaml"
@@ -119,7 +119,7 @@ Demo scripts source a shared library (`scripts/lib/demo_permissions.sh`) that te
 - **Before the success summary**: call `restore_helpful_permissions`
 - **In cleanup scripts**: call `restore_helpful_permissions` as a safety fallback (with error suppression)
 
-**Source path depth varies by scenario category.** Single-account and cross-account scenarios are 6 directory levels deep, so use `../../../../../../scripts/lib/demo_permissions.sh`. CTF and attack-simulation scenarios are 4 levels deep (`modules/scenarios/aws/ctf/name/` and `modules/scenarios/aws/attack-simulation/name/`), so use `../../../../scripts/lib/demo_permissions.sh`. The canonical template above shows the 6-level path; adjust to 4 levels for CTF and attack-simulation.
+**Source path depth varies by scenario category.** The number of `../` equals the number of directory levels between the repo root and the scenario directory. Under `modules/scenarios/aws/`: privesc (self-escalation, one-hop, multi-hop) and cross-account scenarios are 7 levels deep (`modules/scenarios/aws/single-account/privesc-one-hop/to-admin/name/`), so use `../../../../../../../scripts/lib/demo_permissions.sh`. CSPM scenarios (`aws/single-account/cspm-*/name/`) are 6 levels deep. tool-testing, CTF, attack-simulation and end-of-life scenarios (`aws/<category>/name/`) are 5 levels deep, so use `../../../../../scripts/lib/demo_permissions.sh`. The canonical template above shows the 7-level path; adjust it for the shallower categories. The same count applies to the `cd ... # Navigate to root of terraform project` line.
 
 The existing credential switching pattern (`use_starting_creds`, `use_readonly_creds`) stays the same.
 
@@ -236,7 +236,7 @@ AMI_ID=$(aws ec2 describe-images \
 ```bash
 # Step 0: Get region from Terraform (in cleanup_attack.sh)
 echo -e "${YELLOW}Retrieving region from Terraform configuration${NC}"
-cd ../../../../../..  # Navigate to root of terraform project
+cd ../../../../../../..  # Navigate to root of terraform project
 
 CURRENT_REGION=$(terraform output -raw aws_region 2>/dev/null || echo "")
 
@@ -363,7 +363,7 @@ echo -e "${GREEN}========================================${NC}\n"
 
 # Step 1: Retrieve credentials and region from Terraform grouped outputs
 echo -e "${YELLOW}Step 1: Retrieving scenario configuration from Terraform${NC}"
-cd ../../../../../..  # Navigate to root of terraform project
+cd ../../../../../../..  # Navigate to root of terraform project
 
 # Get the module output using the grouped output pattern
 MODULE_OUTPUT=$(terraform output -json 2>/dev/null | jq -r '.{module_output_name}.value // empty')
@@ -422,7 +422,7 @@ use_readonly_creds() {
 
 # Source shared permission restriction library and activate deny policy
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-source "$SCRIPT_DIR/../../../../../../scripts/lib/demo_permissions.sh"
+source "$SCRIPT_DIR/../../../../../../../scripts/lib/demo_permissions.sh"
 
 # Restrict helpful permissions during validation run
 restrict_helpful_permissions "$SCRIPT_DIR/scenario.yaml"
@@ -779,7 +779,7 @@ echo -e "${GREEN}========================================${NC}\n"
 
 # Step 0: Get admin credentials and region from Terraform
 echo -e "${YELLOW}Step 1: Getting admin cleanup credentials from Terraform${NC}"
-cd ../../../../../..  # Navigate to root of terraform project
+cd ../../../../../../..  # Navigate to root of terraform project
 
 # Get admin cleanup user credentials from root terraform output
 ADMIN_ACCESS_KEY=$(terraform output -raw prod_admin_user_for_cleanup_access_key_id 2>/dev/null)
@@ -811,7 +811,7 @@ cd - > /dev/null
 
 # Safety restore: ensure helpful permissions deny policy is removed
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-source "$SCRIPT_DIR/../../../../../../scripts/lib/demo_permissions.sh"
+source "$SCRIPT_DIR/../../../../../../../scripts/lib/demo_permissions.sh"
 restore_helpful_permissions "$SCRIPT_DIR/scenario.yaml" 2>/dev/null || true
 
 # Get account ID

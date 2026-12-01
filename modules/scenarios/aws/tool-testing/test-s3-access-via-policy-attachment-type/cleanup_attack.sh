@@ -24,7 +24,7 @@ echo -e "${GREEN}Cleanup: S3 Access via Policy Attachment Type${NC}"
 echo -e "${GREEN}========================================${NC}\n"
 
 # Navigate to the Terraform root directory (4 levels up from scenario directory)
-TERRAFORM_ROOT="$(cd "$SCRIPT_DIR/../../../.." && pwd)"
+TERRAFORM_ROOT="$(cd "$SCRIPT_DIR/../../../../.." && pwd)"
 
 # Step 1: Get admin credentials and region from Terraform
 echo -e "${YELLOW}Step 1: Getting admin cleanup credentials from Terraform${NC}"
@@ -65,7 +65,7 @@ echo -e "${GREEN}✓ Retrieved admin credentials${NC}\n"
 cd - > /dev/null
 
 # Source demo permissions library for safety restore
-source "$SCRIPT_DIR/../../../../scripts/lib/demo_permissions.sh"
+source "$SCRIPT_DIR/../../../../../scripts/lib/demo_permissions.sh"
 
 # Safety: remove any orphaned restriction policies
 restore_helpful_permissions "$SCRIPT_DIR/scenario.yaml" 2>/dev/null || true

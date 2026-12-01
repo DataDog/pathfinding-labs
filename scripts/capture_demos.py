@@ -75,7 +75,7 @@ def get_plabs_terraform_dir() -> Path:
       - default workspace, no dev mode → ~/.plabs/pathfinding-labs/
       - named workspace, no dev mode → ~/.plabs/workspaces/{name}/pathfinding-labs/
 
-    Demo scripts use `cd ../../../../../..` to reach the terraform root, so they
+    Demo scripts use a `cd` up to the repo root to reach the terraform root, so they
     must be executed from within this directory tree.
     """
     if _yaml is not None and PLABS_CONFIG_PATH.exists():

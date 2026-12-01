@@ -42,7 +42,7 @@ locals {
 # GCP ADMIN CLEANUP SERVICE ACCOUNT
 ##############################################################################
 # Used by scenario cleanup scripts to revert attack artifacts after a demo,
-# mirroring the AWS admin_user_for_cleanup pattern (modules/environments/prod).
+# mirroring the AWS admin_user_for_cleanup pattern (modules/environments/aws/prod).
 # Cleanup scripts impersonate this SA using the deployer's ADC — no static key.
 
 resource "google_service_account" "admin_cleanup" {

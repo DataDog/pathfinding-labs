@@ -183,7 +183,7 @@ Delegate to `scenario-demo-creator-aws` via the Task tool. Provide it the follow
 
 **Explicit instructions for the demo-creator:**
 
-- Use labs credential boilerplate: `cd ../../../../../..` then `terraform output -json | jq -r '.<module_name>.value'` to get starting-user creds; `terraform output -raw prod_readonly_user_access_key_id` / `prod_readonly_user_secret_access_key` for readonly creds.
+- Use labs credential boilerplate: `cd ../../../../../../..` then `terraform output -json | jq -r '.<module_name>.value'` to get starting-user creds; `terraform output -raw prod_readonly_user_access_key_id` / `prod_readonly_user_secret_access_key` for readonly creds.
 - Use labs helpers: `show_cmd`, `show_attack_cmd`, color codes, `use_starting_creds`, `use_readonly_creds`. No `pra_use_principal`, no `STEP N:` markers, no `=== STEP 1: SETUP_CREDS ===` lines.
 - **Carry over every `sleep N` from the research script whose value differs from the labs default of 15s.** Annotate inline with a one-line comment explaining why (e.g., `# 45s required for Amplify build-container policy attachment to propagate`).
 - **Carry over** any region re-export pattern after credential switches — labs scripts must also re-export `AWS_REGION` after `use_starting_creds` / `use_readonly_creds` if the original needed it.

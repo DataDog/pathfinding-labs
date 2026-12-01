@@ -381,31 +381,36 @@ Privilege escalation paths that span multiple AWS accounts (dev, ops, prod). The
 pathfinding-labs/
 ├── modules/
 │   ├── environments/          # Base infrastructure (always deployed)
-│   │   ├── prod/             # Production environment base resources
-│   │   ├── dev/              # Development environment base resources
-│   │   └── operations/       # Operations environment base resources
+│   │   ├── aws/
+│   │   │   ├── prod/         # Production environment base resources
+│   │   │   ├── dev/          # Development environment base resources
+│   │   │   ├── ops/          # Operations environment base resources
+│   │   │   └── attacker/     # Attacker environment (bootstrap IAM user)
+│   │   └── gcp/              # GCP base resources
 │   │
 │   └── scenarios/            # Attack labs (opt-in via flags)
-│       ├── single-account/
-│       │   ├── privesc-self-escalation/
-│       │   │   ├── to-admin/    # Principal modifies itself to gain admin
-│       │   │   └── to-bucket/   # Principal modifies itself for S3 access
-│       │   ├── privesc-one-hop/
-│       │   │   ├── to-admin/    # Single principal traversal to admin
-│       │   │   └── to-bucket/   # Single principal traversal to S3 access
-│       │   ├── privesc-multi-hop/
-│       │   │   ├── to-admin/    # Multiple principal traversals to admin
-│       │   │   └── to-bucket/   # Multiple principal traversals to S3 access
-│       │   ├── cspm-misconfig/  # Single-condition security misconfigurations
-│       │   └── cspm-toxic-combo/ # Multiple compounding misconfigurations
-│       ├── tool-testing/         # Edge cases for testing detection engines
-│       ├── ctf/                  # Capture-the-flag challenges (no demo scripts)
-│       ├── attack-simulation/    # Recreations of real-world cloud breaches
-│       └── cross-account/
-│           ├── dev-to-prod/     # Dev → Prod attack paths
-│           │   ├── one-hop/     # Single-hop cross-account escalation
-│           │   └── multi-hop/   # Multi-hop cross-account escalation
-│           └── ops-to-prod/     # Ops → Prod attack paths
+│       ├── aws/                  # AWS scenarios
+│       │   ├── single-account/
+│       │   │   ├── privesc-self-escalation/
+│       │   │   │   ├── to-admin/    # Principal modifies itself to gain admin
+│       │   │   │   └── to-bucket/   # Principal modifies itself for S3 access
+│       │   │   ├── privesc-one-hop/
+│       │   │   │   ├── to-admin/    # Single principal traversal to admin
+│       │   │   │   └── to-bucket/   # Single principal traversal to S3 access
+│       │   │   ├── privesc-multi-hop/
+│       │   │   │   ├── to-admin/    # Multiple principal traversals to admin
+│       │   │   │   └── to-bucket/   # Multiple principal traversals to S3 access
+│       │   │   ├── cspm-misconfig/  # Single-condition security misconfigurations
+│       │   │   └── cspm-toxic-combo/ # Multiple compounding misconfigurations
+│       │   ├── tool-testing/         # Edge cases for testing detection engines
+│       │   ├── ctf/                  # Capture-the-flag challenges (no demo scripts)
+│       │   ├── attack-simulation/    # Recreations of real-world cloud breaches
+│       │   └── cross-account/
+│       │       ├── dev-to-prod/     # Dev → Prod attack paths
+│       │       │   ├── one-hop/     # Single-hop cross-account escalation
+│       │       │   └── multi-hop/   # Multi-hop cross-account escalation
+│       │       └── ops-to-prod/     # Ops → Prod attack paths
+│       └── gcp/                  # GCP scenarios (same taxonomy)
 │               └── one-hop/     # Single-hop cross-account escalation
 │
 ├── main.tf                   # Root module with conditional instantiation

@@ -32,7 +32,7 @@ echo -e "${RED}PRIORITY: Terminating GPU instance first to stop billing charges.
 
 # Source demo permissions library for safety restore
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-source "$SCRIPT_DIR/../../../../scripts/lib/demo_permissions.sh"
+source "$SCRIPT_DIR/../../../../../scripts/lib/demo_permissions.sh"
 
 # Safety restore: remove any orphaned permission restriction policies from the demo
 restore_helpful_permissions "$SCRIPT_DIR/scenario.yaml" 2>/dev/null || true

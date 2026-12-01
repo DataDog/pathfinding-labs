@@ -124,7 +124,7 @@ use_readonly_creds() {
 
 # Source demo permissions library and activate deny policy
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-source "$SCRIPT_DIR/../../../../../../scripts/lib/demo_permissions.sh"
+source "$SCRIPT_DIR/../../../../../../../scripts/lib/demo_permissions.sh"
 
 # Track runtime ARN for the exit trap
 RUNTIME_ARN=""

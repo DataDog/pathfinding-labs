@@ -91,7 +91,7 @@ echo -e "${GREEN}========================================${NC}\n"
 
 # Step 1: Retrieve credentials and region from Terraform grouped outputs
 echo -e "${YELLOW}Step 1: Retrieving scenario configuration from Terraform${NC}"
-cd ../../../../../..  # Navigate to root of terraform project
+cd ../../../../../../..  # Navigate to root of terraform project
 
 # Get the module output using the grouped output pattern
 MODULE_OUTPUT=$(terraform output -json 2>/dev/null | jq -r '.single_account_privesc_one_hop_to_admin_omics_001_iam_passrole_omics_createworkflow_omics_startrun.value // empty')
@@ -156,7 +156,7 @@ use_readonly_creds() {
 
 # Source demo permissions library for validation restriction
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-source "$SCRIPT_DIR/../../../../../../scripts/lib/demo_permissions.sh"
+source "$SCRIPT_DIR/../../../../../../../scripts/lib/demo_permissions.sh"
 
 # Restrict helpful permissions during validation run
 restrict_helpful_permissions "$SCRIPT_DIR/scenario.yaml"

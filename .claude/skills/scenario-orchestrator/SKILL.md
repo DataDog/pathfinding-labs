@@ -39,14 +39,14 @@ Before anything else, ask which cloud this scenario targets:
 ```
 Which cloud provider is this scenario for?
 
-1. **AWS** - modules/scenarios/aws/single-account, aws/cross-account, aws/tool-testing, aws/ctf, aws/attack-simulation
+1. **AWS** - modules/scenarios/aws/single-account, cross-account, tool-testing, ctf, attack-simulation
 2. **GCP** - modules/scenarios/gcp/...
 ```
 
 The selected cloud is derived-and-fixed for the rest of the flow — it is never a field in `scenario.yaml`, exactly like pathfinding.cloud infers cloud from a path's directory rather than a redundant schema field. Every directory path, resource-naming template, and sub-agent delegated to below branches on this single choice:
 
 - **AWS** → everything in this document that doesn't explicitly say "GCP" applies as-is (this is the original, default behavior — nothing about the AWS path changes).
-- **GCP** → target directory is `modules/scenarios/gcp/...` (mirroring the AWS taxonomy one level deeper), root Terraform files are `gcp/main.tf`/`gcp/variables.tf`/`gcp/outputs.tf`, and delegation routes to the `-gcp` agent variants (`scenario-terraform-builder-gcp`, `scenario-demo-creator-gcp`, `scenario-validator-gcp`) instead of the `-aws` variants.
+- **GCP** → target directory is `modules/scenarios/gcp/...` (same taxonomy as `modules/scenarios/aws/`), root Terraform files are `gcp/main.tf`/`gcp/variables.tf`/`gcp/outputs.tf`, and delegation routes to the `-gcp` agent variants (`scenario-terraform-builder-gcp`, `scenario-demo-creator-gcp`, `scenario-validator-gcp`) instead of the `-aws` variants.
 
 **Research Hypothesis Input Mode is AWS-only** — `pathfinding-research-agent` only discovers AWS IAM privesc paths, so if the user selects GCP, skip straight past that mode's entry point.
 
@@ -424,8 +424,6 @@ environments:
 
 These values align with [pathfinding.cloud](https://pathfinding.cloud) categories:
 
-**AWS:**
-
 | Value | Description | Example Techniques |
 |-------|-------------|-------------------|
 | `"self-escalation"` | Principal modifies its own permissions | `iam:PutUserPolicy`, `iam:AttachUserPolicy` on self |
@@ -433,13 +431,6 @@ These values align with [pathfinding.cloud](https://pathfinding.cloud) categorie
 | `"new-passrole"` | Pass privileged role to AWS service (create new resource) | `iam:PassRole` + `lambda:CreateFunction` |
 | `"existing-passrole"` | Access/modify existing resources with privileged roles | `ssm:StartSession` to existing EC2 with admin role, `lambda:UpdateFunctionCode` to existing Lambda |
 | `"credential-access"` | Access to hardcoded credentials within a resource | `lambda:GetFunction` with creds in environment variables, `ssm:StartSession` to EC2 with hardcoded credentials |
-
-**GCP:** Use `actas` variants for GCP `one-hop` scenarios that pivot via service account delegation (`iam.serviceAccounts.actAs`):
-
-| Value | Description | Example Techniques |
-|-------|-------------|-------------------|
-| `"new-actas"` | actAs a privileged SA to deploy a new resource that exfiltrates the token | `iam.serviceAccounts.actAs` + `cloudfunctions.functions.create`, `run.services.create` |
-| `"existing-actas"` | Update an existing resource already running as a privileged SA | `cloudfunctions.functions.update`, `run.services.update` on an existing resource |
 
 **Not used for:**
 - `multi-hop` path_type - chains multiple techniques
@@ -544,7 +535,7 @@ Examples with path IDs:
 **For Attack Simulation scenarios:**
 - Attack Simulation: `modules/scenarios/aws/attack-simulation/{scenario-name}/`
 
-**For GCP (any category):** prefix every AWS path above with `gcp/`, e.g. `modules/scenarios/gcp/single-account/privesc-one-hop/to-admin/{path-id}-{scenario-name}/`. Same taxonomy, one directory level deeper. Use `gcp-{service}-{NNN}` path IDs (e.g. `gcp-iam-002`) instead of bare AWS IDs.
+**For GCP (any category):** replace `aws/` with `gcp/` in every AWS path above, e.g. `modules/scenarios/gcp/single-account/privesc-one-hop/to-admin/{path-id}-{scenario-name}/`. Same taxonomy and the same depth as AWS. Use `gcp-{service}-{NNN}` path IDs (e.g. `gcp-iam-002`) instead of bare AWS IDs.
 
 ### 2. Resource Naming Convention
 

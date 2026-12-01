@@ -26,7 +26,7 @@ echo -e "${GREEN}========================================${NC}\n"
 
 # Navigate to the Terraform root directory (4 levels up from a tool-testing scenario directory)
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-TERRAFORM_ROOT="$(cd "$SCRIPT_DIR/../../../.." && pwd)"
+TERRAFORM_ROOT="$(cd "$SCRIPT_DIR/../../../../.." && pwd)"
 
 # Step 1: Get admin credentials, region, and scenario configuration from Terraform
 echo -e "${YELLOW}Step 1: Getting admin cleanup credentials from Terraform${NC}"
@@ -72,7 +72,7 @@ echo -e "${GREEN}✓ Retrieved admin credentials and scenario configuration${NC}
 cd - > /dev/null
 
 # Safety restore: ensure helpful permissions deny policy is removed
-source "$SCRIPT_DIR/../../../../scripts/lib/demo_permissions.sh"
+source "$SCRIPT_DIR/../../../../../scripts/lib/demo_permissions.sh"
 restore_helpful_permissions "$SCRIPT_DIR/scenario.yaml" 2>/dev/null || true
 
 # Get account ID

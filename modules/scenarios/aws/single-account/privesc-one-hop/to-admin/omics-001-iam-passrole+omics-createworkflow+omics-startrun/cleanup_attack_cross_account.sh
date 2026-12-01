@@ -23,7 +23,7 @@ ATTACKER_ECR_REPO_NAME="pl-attacker-omics-001-aws-cli"
 
 # Source demo permissions library
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-source "$SCRIPT_DIR/../../../../../../scripts/lib/demo_permissions.sh"
+source "$SCRIPT_DIR/../../../../../../../scripts/lib/demo_permissions.sh"
 
 # Safety: remove any orphaned restriction policies
 restore_helpful_permissions "$SCRIPT_DIR/scenario.yaml" 2>/dev/null || true
@@ -35,7 +35,7 @@ echo -e "${GREEN}========================================${NC}\n"
 
 # Step 1: Get admin credentials and region from Terraform
 echo -e "${YELLOW}Step 1: Getting admin cleanup credentials from Terraform${NC}"
-cd ../../../../../..  # Navigate to root of terraform project
+cd ../../../../../../..  # Navigate to root of terraform project
 
 # Get admin cleanup user credentials from root terraform output
 ADMIN_ACCESS_KEY=$(terraform output -raw prod_admin_user_for_cleanup_access_key_id 2>/dev/null)

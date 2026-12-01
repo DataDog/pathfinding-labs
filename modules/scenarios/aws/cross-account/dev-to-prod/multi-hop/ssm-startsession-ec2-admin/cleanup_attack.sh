@@ -25,7 +25,7 @@ echo -e "${GREEN}========================================${NC}\n"
 echo -e "${YELLOW}Step 1: Getting admin cleanup credentials from Terraform${NC}"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-TERRAFORM_ROOT="$(cd "$SCRIPT_DIR/../../../../../.." && pwd)"
+TERRAFORM_ROOT="$(cd "$SCRIPT_DIR/../../../../../../.." && pwd)"
 
 cd "$TERRAFORM_ROOT"
 
@@ -56,7 +56,7 @@ cd "$SCRIPT_DIR"
 
 # Safety restore: ensure helpful permissions deny policy is removed if a previous
 # demo run exited early without calling restore_helpful_permissions.
-source "$SCRIPT_DIR/../../../../../../scripts/lib/demo_permissions.sh"
+source "$SCRIPT_DIR/../../../../../../../scripts/lib/demo_permissions.sh"
 restore_helpful_permissions "$SCRIPT_DIR/scenario.yaml" 2>/dev/null || true
 
 # Step 2: Confirm no persistent artifacts exist

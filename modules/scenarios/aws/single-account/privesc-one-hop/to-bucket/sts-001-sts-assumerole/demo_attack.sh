@@ -42,7 +42,7 @@ echo -e "${GREEN}========================================${NC}\n"
 
 # Navigate to the Terraform root directory (6 levels up from scenario directory)
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-TERRAFORM_ROOT="$(cd "$SCRIPT_DIR/../../../../../.." && pwd)"
+TERRAFORM_ROOT="$(cd "$SCRIPT_DIR/../../../../../../.." && pwd)"
 
 echo -e "${YELLOW}Step 1: Retrieving credentials from Terraform outputs${NC}"
 cd "$TERRAFORM_ROOT"
@@ -99,7 +99,7 @@ use_readonly_creds() {
 
 # Source demo permissions library for validation restriction
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-source "$SCRIPT_DIR/../../../../../../scripts/lib/demo_permissions.sh"
+source "$SCRIPT_DIR/../../../../../../../scripts/lib/demo_permissions.sh"
 
 # Restrict helpful permissions during validation run
 restrict_helpful_permissions "$SCRIPT_DIR/scenario.yaml"
