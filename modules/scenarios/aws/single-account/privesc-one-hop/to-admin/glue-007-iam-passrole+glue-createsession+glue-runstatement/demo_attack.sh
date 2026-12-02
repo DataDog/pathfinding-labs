@@ -140,15 +140,22 @@ ACCOUNT_ID=$(aws sts get-caller-identity --query 'Account' --output text)
 echo "Account ID: $ACCOUNT_ID"
 echo -e "${GREEN}✓ Retrieved account ID${NC}\n"
 
-# [EXPLOIT] Step 4: Verify lack of admin permissions
-echo -e "${YELLOW}Step 4: Verifying we don't have admin permissions yet${NC}"
+# [EXPLOIT] Step 4: Confirm starting principal cannot read the SSM flag
+# Negative test: the starting principal has no ssm:GetParameter. This replaces
+# the old iam list-users check, which no longer fails once the
+# situational-awareness recon baseline (iam:ListUsers) is attached.
+echo -e "${YELLOW}Step 4: Confirming starting principal cannot read SSM flag (expect AccessDenied)${NC}"
+FLAG_PARAM_NAME="/pathfinding-labs/flags/glue-007-to-admin"
 use_starting_creds
-echo "Attempting to list IAM users (should fail)..."
-show_cmd "Attacker" "aws iam list-users --max-items 1"
-if aws iam list-users --max-items 1 &> /dev/null; then
-    echo -e "${RED}⚠ Unexpectedly have admin permissions already${NC}"
+show_cmd "Attacker" "aws ssm get-parameter --name $FLAG_PARAM_NAME --region $AWS_REGION"
+PROVE_CANT_OUTPUT=$(aws ssm get-parameter --name "$FLAG_PARAM_NAME" --region "$AWS_REGION" 2>&1 || true)
+echo "$PROVE_CANT_OUTPUT"
+if echo "$PROVE_CANT_OUTPUT" | grep -q "AccessDenied\|is not authorized"; then
+    echo -e "${GREEN}✓ Confirmed: Cannot read the CTF flag without escalating (as expected)${NC}"
 else
-    echo -e "${GREEN}✓ Confirmed: Cannot list IAM users (as expected)${NC}"
+    echo -e "${RED}ERROR: Starting principal read the SSM flag without escalating.${NC}"
+    echo -e "${RED}Remove ssm:GetParameter from the starting principal's Terraform IAM policy.${NC}"
+    exit 1
 fi
 echo ""
 
@@ -321,19 +328,9 @@ echo "IAM changes can take up to 15 seconds to be effective..."
 sleep 15
 echo -e "${GREEN}✓ Policy propagation complete${NC}\n"
 
-# [OBSERVATION] Step 10: Verify admin access
-echo -e "${YELLOW}Step 10: Verifying administrator access${NC}"
+# [OBSERVATION] Step 10: Escalation is proven by the CTF flag capture step
+echo -e "${YELLOW}Step 10: Escalation proven by CTF flag capture${NC}"
 use_readonly_creds
-echo "Attempting to list IAM users..."
-
-show_cmd "ReadOnly" "aws iam list-users --max-items 3 --output table"
-if aws iam list-users --max-items 3 --output table; then
-    echo -e "${GREEN}✓ Successfully listed IAM users!${NC}"
-    echo -e "${GREEN}✓ ADMIN ACCESS CONFIRMED${NC}"
-else
-    echo -e "${RED}✗ Failed to list users${NC}"
-    exit 1
-fi
 echo ""
 
 # [EXPLOIT] Step 11: Capture the CTF flag

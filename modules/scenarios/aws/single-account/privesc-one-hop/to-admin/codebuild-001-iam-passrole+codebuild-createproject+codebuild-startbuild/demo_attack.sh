@@ -137,15 +137,22 @@ ACCOUNT_ID=$(aws sts get-caller-identity --query 'Account' --output text)
 echo "Account ID: $ACCOUNT_ID"
 echo -e "${GREEN}✓ Retrieved account ID${NC}\n"
 
-# [EXPLOIT] Step 4: Verify we don't have admin permissions yet
-echo -e "${YELLOW}Step 4: Verifying we don't have admin permissions yet${NC}"
+# [EXPLOIT] Step 4: Confirm starting principal cannot read the SSM flag
+# Negative test: the starting principal has no ssm:GetParameter. This replaces
+# the old iam list-users check, which no longer fails once the
+# situational-awareness recon baseline (iam:ListUsers) is attached.
+echo -e "${YELLOW}Step 4: Confirming starting principal cannot read SSM flag (expect AccessDenied)${NC}"
+FLAG_PARAM_NAME="/pathfinding-labs/flags/codebuild-001-to-admin"
 use_starting_creds
-echo "Attempting to list IAM users (should fail)..."
-show_cmd "Attacker" "aws iam list-users --max-items 1"
-if aws iam list-users --max-items 1 &> /dev/null; then
-    echo -e "${RED}⚠ Unexpectedly have admin permissions already${NC}"
+show_cmd "Attacker" "aws ssm get-parameter --name $FLAG_PARAM_NAME --region $AWS_REGION"
+PROVE_CANT_OUTPUT=$(aws ssm get-parameter --name "$FLAG_PARAM_NAME" --region "$AWS_REGION" 2>&1 || true)
+echo "$PROVE_CANT_OUTPUT"
+if echo "$PROVE_CANT_OUTPUT" | grep -q "AccessDenied\|is not authorized"; then
+    echo -e "${GREEN}✓ Confirmed: Cannot read the CTF flag without escalating (as expected)${NC}"
 else
-    echo -e "${GREEN}✓ Confirmed: Cannot list IAM users (as expected)${NC}"
+    echo -e "${RED}ERROR: Starting principal read the SSM flag without escalating.${NC}"
+    echo -e "${RED}Remove ssm:GetParameter from the starting principal's Terraform IAM policy.${NC}"
+    exit 1
 fi
 echo ""
 
@@ -260,21 +267,9 @@ echo -e "${YELLOW}Waiting additional 15 seconds for IAM policy propagation...${N
 sleep 15
 echo -e "${GREEN}✓ Policy should be propagated${NC}\n"
 
-# [OBSERVATION] Step 9: Verify admin access
-echo -e "${YELLOW}Step 9: Verifying administrator access${NC}"
+# [OBSERVATION] Step 9: Escalation is proven by the CTF flag capture step
+echo -e "${YELLOW}Step 9: Escalation will be proven by the CTF flag capture step${NC}"
 use_starting_creds
-echo "Attempting to list IAM users with newly-granted admin credentials..."
-
-show_cmd "Attacker (now admin)" "aws iam list-users --max-items 3 --output table"
-if aws iam list-users --max-items 3 --output table; then
-    echo -e "${GREEN}✓ Successfully listed IAM users!${NC}"
-    echo -e "${GREEN}✓ ADMIN ACCESS CONFIRMED${NC}"
-else
-    echo -e "${RED}✗ Failed to list users${NC}"
-    echo "Note: IAM policy changes can take a few minutes to fully propagate"
-    echo "You may need to wait a bit longer and try again"
-    exit 1
-fi
 echo ""
 
 # [EXPLOIT] Step 10: Capture the CTF flag from SSM Parameter Store

@@ -146,16 +146,21 @@ else
 fi
 echo ""
 
-# [EXPLOIT] Step 4: Check current permissions (should be limited)
-echo -e "${YELLOW}Step 4: Checking current permissions (should be limited)${NC}"
+# [EXPLOIT] Step 4: Confirm starting principal cannot read the SSM flag
+echo -e "${YELLOW}Step 4: Confirming starting principal cannot read SSM flag (expect AccessDenied)${NC}"
 use_starting_creds
-echo "Attempting to list IAM users (should fail)..."
-show_cmd "Attacker" "aws iam list-users --max-items 1"
-if aws iam list-users --max-items 1 &> /dev/null; then
-    echo -e "${RED}⚠ Unexpectedly have admin permissions already${NC}"
-    echo "The group may already have an admin policy attached from a previous run"
+echo "Attempting to read the CTF flag (should fail — starting principal has no ssm:GetParameter)..."
+FLAG_PARAM_NAME="/pathfinding-labs/flags/iam-011-to-admin"
+show_cmd "Attacker" "aws ssm get-parameter --name $FLAG_PARAM_NAME --region $AWS_REGION"
+PROVE_CANT_OUTPUT=$(aws ssm get-parameter --name "$FLAG_PARAM_NAME" --region "$AWS_REGION" 2>&1 || true)
+echo "$PROVE_CANT_OUTPUT"
+if echo "$PROVE_CANT_OUTPUT" | grep -q "AccessDenied\|is not authorized"; then
+    echo -e "${GREEN}✓ Confirmed: Cannot read the CTF flag without escalating (as expected)${NC}"
 else
-    echo -e "${GREEN}✓ Confirmed: Cannot list IAM users (no admin access yet)${NC}"
+    echo -e "${RED}ERROR: Starting principal read the SSM flag without escalating.${NC}"
+    echo "The group may already have an admin policy attached from a previous run — run cleanup first"
+    echo -e "${RED}Remove ssm:GetParameter from the starting principal's Terraform IAM policy.${NC}"
+    exit 1
 fi
 echo ""
 
@@ -201,28 +206,9 @@ echo ""
 echo "Waiting 15 seconds for IAM policy to propagate..."
 sleep 15
 
-# Test admin permissions with retry
-echo "Testing admin permissions (listing IAM users)..."
-SUCCESS=false
-for i in {1..3}; do
-    show_cmd "ReadOnly" "aws iam list-users --max-items 3 --output table"
-    if aws iam list-users --max-items 3 --output table 2>/dev/null; then
-        echo -e "${GREEN}✓ Successfully listed IAM users!${NC}"
-        echo -e "${GREEN}✓ Confirmed administrator access through group policy!${NC}\n"
-        SUCCESS=true
-        break
-    else
-        if [ $i -lt 3 ]; then
-            echo "Waiting for permissions to propagate (attempt $i/3)..."
-            sleep 2
-        fi
-    fi
-done
-
-if [ "$SUCCESS" = false ]; then
-    echo -e "${YELLOW}Note: IAM policy propagation may still be in progress.${NC}"
-    echo "The privilege escalation was successful - permissions may take a moment to fully propagate."
-fi
+# Escalation is proven by the CTF flag capture step (the old list-users
+# retry-loop proof was removed; it no longer proves anything now that every
+# starting principal has read-only IAM visibility)
 
 # [EXPLOIT] Step 7: Capture the CTF flag
 echo -e "${YELLOW}Step 7: Capturing the CTF flag${NC}"

@@ -202,19 +202,9 @@ if [[ ! $ADMIN_IDENTITY == *"$ADMIN_USER"* ]]; then
 fi
 echo -e "${GREEN}✓ Now using admin credentials${NC}\n"
 
-# [OBSERVATION] Step 7: Verify administrator access
-echo -e "${YELLOW}Step 7: Verifying administrator access${NC}"
+# [OBSERVATION] Step 7: Escalation is proven by the CTF flag capture step
+echo -e "${YELLOW}Step 7: Escalation proven by CTF flag capture${NC}"
 use_readonly_creds
-echo "Attempting to list IAM users..."
-
-show_cmd "ReadOnly" "aws iam list-users --max-items 3 --output table"
-if aws iam list-users --max-items 3 --output table; then
-    echo -e "${GREEN}✓ Successfully listed IAM users!${NC}"
-    echo -e "${GREEN}✓ ADMIN ACCESS CONFIRMED${NC}"
-else
-    echo -e "${RED}✗ Failed to list users${NC}"
-    exit 1
-fi
 echo ""
 
 # [EXPLOIT] Step 8: Capture the CTF flag

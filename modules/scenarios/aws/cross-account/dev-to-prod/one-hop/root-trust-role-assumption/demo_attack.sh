@@ -169,17 +169,24 @@ echo "  • Use aws:PrincipalArn or aws:PrincipalOrgID conditions"
 echo ""
 echo -e "${GREEN}✓ Trust policy analyzed${NC}\n"
 
-# [EXPLOIT] Step 5: Verify lack of admin access in prod account
-echo -e "${YELLOW}Step 5: Verifying we don't have admin access in prod yet${NC}"
+# [EXPLOIT] Step 5: Confirm starting principal cannot read the SSM flag
+# Negative test: the starting principal has no ssm:GetParameter. This replaces
+# the old iam list-users check, which no longer fails once the
+# situational-awareness recon baseline (iam:ListUsers) is attached.
+echo -e "${YELLOW}Step 5: Confirming starting principal cannot read SSM flag (expect AccessDenied)${NC}"
+FLAG_PARAM_NAME="/pathfinding-labs/flags/root-trust-role-assumption-to-admin"
 use_starting_creds
 export AWS_REGION=$AWS_REGION
 export AWS_DEFAULT_REGION="$AWS_REGION"
-echo "Attempting to list IAM users in prod account (should fail)..."
-show_cmd "Attacker" "aws iam list-users --max-items 1"
-if aws iam list-users --max-items 1 &> /dev/null; then
-    echo -e "${RED}⚠ Unexpectedly have admin permissions already${NC}"
+show_cmd "Attacker" "aws ssm get-parameter --name $FLAG_PARAM_NAME --region $AWS_REGION"
+PROVE_CANT_OUTPUT=$(aws ssm get-parameter --name "$FLAG_PARAM_NAME" --region "$AWS_REGION" 2>&1 || true)
+echo "$PROVE_CANT_OUTPUT"
+if echo "$PROVE_CANT_OUTPUT" | grep -q "AccessDenied\|is not authorized"; then
+    echo -e "${GREEN}✓ Confirmed: Cannot read the CTF flag without escalating (as expected)${NC}"
 else
-    echo -e "${GREEN}✓ Confirmed: Cannot list IAM users (as expected)${NC}"
+    echo -e "${RED}ERROR: Starting principal read the SSM flag without escalating.${NC}"
+    echo -e "${RED}Remove ssm:GetParameter from the starting principal's Terraform IAM policy.${NC}"
+    exit 1
 fi
 echo ""
 
@@ -227,18 +234,8 @@ fi
 
 echo -e "${GREEN}✓ Successfully assumed role in prod account${NC}\n"
 
-# [OBSERVATION] Step 7: Verify administrator access in prod account
-echo -e "${YELLOW}Step 7: Verifying administrator access in prod account${NC}"
-echo "Attempting to list IAM users..."
-
-show_cmd "ReadOnly" "aws iam list-users --max-items 3 --output table"
-if aws iam list-users --max-items 3 --output table; then
-    echo -e "${GREEN}✓ Successfully listed IAM users!${NC}"
-    echo -e "${GREEN}✓ ADMIN ACCESS CONFIRMED IN PROD ACCOUNT${NC}"
-else
-    echo -e "${RED}✗ Failed to list users${NC}"
-    exit 1
-fi
+# [OBSERVATION] Step 7: Escalation is proven by the CTF flag capture step
+echo -e "${YELLOW}Step 7: Escalation to administrator access is proven by the CTF flag capture step${NC}"
 echo ""
 
 # [EXPLOIT] Step 8: Capture the CTF flag from SSM Parameter Store

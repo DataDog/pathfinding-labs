@@ -353,14 +353,7 @@ echo ""
 
 echo "Testing admin access as starting user..."
 
-show_cmd "Attacker" "aws iam list-users --max-items 3 --output table"
-if aws iam list-users --max-items 3 --output table; then
-    echo -e "${GREEN}✓ Successfully listed IAM users!${NC}"
-    echo -e "${GREEN}✓ STARTING USER NOW HAS ADMIN ACCESS!${NC}"
-else
-    echo -e "${RED}✗ Failed to list users${NC}"
-    exit 1
-fi
+echo -e "${YELLOW}Step 12: Escalation is proven by the CTF flag capture step (below)${NC}"
 echo ""
 
 # [EXPLOIT] Step 12: Capture the CTF flag

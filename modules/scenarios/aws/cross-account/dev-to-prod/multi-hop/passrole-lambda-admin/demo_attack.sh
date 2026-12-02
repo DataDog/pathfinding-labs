@@ -207,7 +207,7 @@ LAMBDA_ADMIN_ROLE_ARN="arn:aws:iam::${PROD_ACCOUNT_ID}:role/pl-Lambda-admin"
 echo "Using Lambda admin role: $LAMBDA_ADMIN_ROLE_ARN"
 
 # Create the Lambda function
-show_attack_cmd "Attacker" "aws lambda create-function --function-name "pl-privesc-demo-\$(date +%s)" --runtime "python3.9" --role "$LAMBDA_ADMIN_ROLE_ARN" --handler "lambda_function.lambda_handler" --zip-file "fileb://lambda_function.zip" --output json"
+show_attack_cmd "Attacker" "aws lambda create-function --function-name \"pl-privesc-demo-\$(date +%s)\" --runtime \"python3.9\" --role \"$LAMBDA_ADMIN_ROLE_ARN\" --handler \"lambda_function.lambda_handler\" --zip-file \"fileb://lambda_function.zip\" --output json"
 LAMBDA_RESULT=$(aws lambda create-function \
     --function-name "pl-privesc-demo-$(date +%s)" \
     --runtime "python3.9" \

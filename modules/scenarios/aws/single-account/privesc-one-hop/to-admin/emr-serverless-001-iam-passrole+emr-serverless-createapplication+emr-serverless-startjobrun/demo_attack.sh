@@ -144,15 +144,20 @@ echo "Account ID: $ACCOUNT_ID"
 echo -e "${GREEN}✓ Retrieved account ID${NC}\n"
 
 # [OBSERVATION]
-# Step 4: Verify we don't have admin permissions yet
+# Step 4: Confirm starting principal cannot read the SSM flag
 echo -e "${YELLOW}Step 4: Verifying starting user doesn't have admin permissions yet${NC}"
 use_starting_creds
-echo "Attempting to list IAM users (should fail)..."
-show_cmd "Attacker" "aws iam list-users --max-items 1"
-if aws iam list-users --max-items 1 &> /dev/null; then
-    echo -e "${RED}⚠ Unexpectedly have admin permissions already${NC}"
+echo "Attempting to read the CTF flag (should fail — starting principal has no ssm:GetParameter)..."
+FLAG_PARAM_NAME="/pathfinding-labs/flags/emr-serverless-001-to-admin"
+show_cmd "Attacker" "aws ssm get-parameter --name $FLAG_PARAM_NAME --region $AWS_REGION"
+PROVE_CANT_OUTPUT=$(aws ssm get-parameter --name "$FLAG_PARAM_NAME" --region "$AWS_REGION" 2>&1 || true)
+echo "$PROVE_CANT_OUTPUT"
+if echo "$PROVE_CANT_OUTPUT" | grep -q "AccessDenied\|is not authorized"; then
+    echo -e "${GREEN}✓ Confirmed: Cannot read the CTF flag without escalating (as expected)${NC}"
 else
-    echo -e "${GREEN}✓ Confirmed: Cannot list IAM users (as expected)${NC}"
+    echo -e "${RED}ERROR: Starting principal read the SSM flag without escalating.${NC}"
+    echo -e "${RED}Remove ssm:GetParameter from the starting principal's Terraform IAM policy.${NC}"
+    exit 1
 fi
 echo ""
 
@@ -396,18 +401,8 @@ echo ""
 # [EXPLOIT]
 # Step 14: Confirm admin access using the starting user's now-elevated credentials
 use_starting_creds
-echo -e "${YELLOW}Step 14: Confirming administrator access (as starting user)${NC}"
-echo "Attempting to list IAM users with the starting user's now-elevated credentials..."
-show_attack_cmd "Attacker (now admin)" "aws iam list-users --max-items 3 --output table"
-if aws iam list-users --max-items 3 --output table; then
-    echo -e "${GREEN}✓ Successfully listed IAM users!${NC}"
-    echo -e "${GREEN}✓ ADMIN ACCESS CONFIRMED${NC}"
-else
-    echo -e "${RED}✗ Failed to list users${NC}"
-    rm -f /tmp/stolen_creds.json
-    exit 1
-fi
-echo ""
+echo -e "${YELLOW}Step 14: Escalation is proven by the CTF flag capture step (below)${NC}"
+    echo ""
 
 # Clean up temporary files
 rm -f /tmp/stolen_creds.json

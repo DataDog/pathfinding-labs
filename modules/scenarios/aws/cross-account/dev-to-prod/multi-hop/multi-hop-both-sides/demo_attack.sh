@@ -193,24 +193,17 @@ if HELPDESK_CREDENTIALS=$(aws sts assume-role --role-arn "$HELPDESK_ROLE_ARN" --
                 echo -e "${GREEN}✓ Successfully updated login profile for pl-Jeremy!${NC}"
                 echo ""
 
-                # [OBSERVATION] Step 7: Verify Jeremy's admin access
-                echo -e "${YELLOW}Step 7: Verifying Jeremy's admin access${NC}"
+                # [OBSERVATION] Step 7: Verify Jeremy's user info (escalation is proven by the CTF flag capture step)
+                echo -e "${YELLOW}Step 7: Verifying Jeremy's user info (escalation proven by CTF flag capture)${NC}"
                 echo "Jeremy now has admin access in prod account..."
                 use_readonly_creds
 
                 # Verify Jeremy's access by checking his user info
                 if JEREMY_INFO=$(aws iam get-user --user-name "pl-Jeremy" 2>/dev/null); then
-                    echo -e "${GREEN}✓ Successfully verified Jeremy's admin access!${NC}"
+                    echo -e "${GREEN}✓ Successfully verified Jeremy's user info!${NC}"
                     echo "Jeremy user info:"
                     echo "$JEREMY_INFO" | jq '.'
                     echo ""
-
-                    # Test admin permissions
-                    echo "Testing admin permissions..."
-                    show_cmd "ReadOnly" "aws iam list-users --output json"
-                    if aws iam list-users --output json > /dev/null 2>&1; then
-                        echo -e "${GREEN}✓ Can list IAM users (admin permission confirmed)${NC}"
-                    fi
 
 
                 else

