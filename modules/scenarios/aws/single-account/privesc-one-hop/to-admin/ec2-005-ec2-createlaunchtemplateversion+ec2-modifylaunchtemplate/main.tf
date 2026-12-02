@@ -53,17 +53,7 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         Effect = "Allow"
         Action = [
           "ec2:CreateLaunchTemplateVersion",
-          "ec2:ModifyLaunchTemplate",
-          "ec2:DescribeLaunchTemplates",
-          "ec2:DescribeLaunchTemplateVersions"
-        ]
-        Resource = "*"
-      },
-      {
-        Sid    = "RequiredForExploitationTriggerLaunch"
-        Effect = "Allow"
-        Action = [
-          "autoscaling:SetDesiredCapacity"
+          "ec2:ModifyLaunchTemplate"
         ]
         Resource = "*"
       },
@@ -72,8 +62,11 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         Effect = "Allow"
         Action = [
           "iam:ListRoles",
-          "autoscaling:DescribeAutoScalingGroups"
-
+          "autoscaling:DescribeAutoScalingGroups",
+          "ec2:DescribeInstances",
+          "ec2:DescribeLaunchTemplates",
+          "ec2:DescribeLaunchTemplateVersions",
+          "autoscaling:SetDesiredCapacity"
         ]
         Resource = "*"
       }

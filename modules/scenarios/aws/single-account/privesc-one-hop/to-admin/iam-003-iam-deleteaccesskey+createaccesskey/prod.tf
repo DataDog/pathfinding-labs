@@ -65,6 +65,7 @@ resource "aws_iam_user_policy" "starting_user_policy" {
           "iam:GetUser",
           "iam:ListAttachedUserPolicies"
 
+
         ]
         Resource = "*"
       }

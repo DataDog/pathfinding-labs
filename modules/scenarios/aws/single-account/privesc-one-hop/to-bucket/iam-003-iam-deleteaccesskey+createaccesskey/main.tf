@@ -45,14 +45,6 @@ resource "aws_iam_user_policy" "starting_user_policy" {
     Version = "2012-10-17"
     Statement = [
       {
-        Sid    = "RequiredForExploitationListAccessKeys"
-        Effect = "Allow"
-        Action = [
-          "iam:ListAccessKeys"
-        ]
-        Resource = aws_iam_user.target_user.arn
-      },
-      {
         Sid    = "RequiredForExploitationDeleteAccessKey"
         Effect = "Allow"
         Action = [
@@ -72,6 +64,8 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         Sid    = "HelpfulForReconAndMonitoring"
         Effect = "Allow"
         Action = [
+          "s3:ListAllMyBuckets",
+          "iam:ListAccessKeys",
           "iam:ListUsers",
           "iam:GetUser",
           "iam:ListAttachedUserPolicies"

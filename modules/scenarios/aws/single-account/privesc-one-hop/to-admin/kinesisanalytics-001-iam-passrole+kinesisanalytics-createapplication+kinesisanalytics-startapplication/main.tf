@@ -160,6 +160,7 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         Sid    = "HelpfulForReconAndMonitoring"
         Effect = "Allow"
         Action = [
+          "s3:ListAllMyBuckets",
           "kinesisanalytics:DescribeApplication",
           "kinesisanalytics:ListApplications",
           "iam:ListAttachedUserPolicies"

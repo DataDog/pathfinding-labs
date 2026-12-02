@@ -81,6 +81,7 @@ resource "aws_iam_user_policy" "starting_user_required" {
         Sid    = "HelpfulForReconAndMonitoring"
         Effect = "Allow"
         Action = [
+          "s3:ListAllMyBuckets",
           "emr-serverless:GetApplication",
           "emr-serverless:GetJobRun",
           "emr-serverless:ListApplications",

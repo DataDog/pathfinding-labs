@@ -66,8 +66,7 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         Sid    = "RequiredForExploitationEC2"
         Effect = "Allow"
         Action = [
-          "ec2:RunInstances",
-          "ec2:CreateTags"
+          "ec2:RunInstances"
         ]
         Resource = "*"
       },
@@ -80,6 +79,7 @@ resource "aws_iam_user_policy" "starting_user_policy" {
           "ec2:DescribeImages",
           "ec2:DescribeVpcs",
           "ec2:DescribeSubnets",
+          "ec2:CreateTags",
           "iam:GetRole",
           "iam:ListRoles",
           "iam:ListInstanceProfiles"

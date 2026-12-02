@@ -58,6 +58,8 @@ permissions:
           purpose: "Identify which ASGs use the target launch template"
         - permission: "ec2:DescribeInstances"
           purpose: "Monitor instance launch and verify user data execution"
+        - permission: "autoscaling:SetDesiredCapacity"
+          purpose: "Scale the target group to trigger the launch template (support)"
 # =============================================================================
 # MITRE ATT&CK
 # =============================================================================

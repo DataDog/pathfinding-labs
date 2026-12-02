@@ -49,8 +49,11 @@ resource "aws_iam_user_policy" "starting_user_basic" {
         Sid    = "HelpfulForReconAndMonitoring"
         Effect = "Allow"
         Action = [
+          "s3:ListBucket",
+          "s3:ListAllMyBuckets",
           "iam:ListAttachedRolePolicies",
           "iam:ListPolicies"
+
         ]
         Resource = "*"
       }

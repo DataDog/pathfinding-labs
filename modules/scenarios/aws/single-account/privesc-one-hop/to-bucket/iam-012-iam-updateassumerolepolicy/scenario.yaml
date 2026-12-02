@@ -53,6 +53,8 @@ permissions:
           purpose: "Discover roles with S3 access"
         - permission: "iam:GetRole"
           purpose: "View current trust policy before modification"
+        - permission: "s3:ListAllMyBuckets"
+          purpose: "Discover S3 buckets in the account"
 # =============================================================================
 # MITRE ATT&CK
 # =============================================================================

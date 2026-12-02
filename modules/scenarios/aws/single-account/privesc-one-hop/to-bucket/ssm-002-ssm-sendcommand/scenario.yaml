@@ -45,6 +45,8 @@ permissions:
           purpose: "Verify SSM agent status on target instances"
         - permission: "ec2:DescribeInstances"
           purpose: "Discover EC2 instances with S3 access roles attached"
+        - permission: "s3:ListAllMyBuckets"
+          purpose: "Discover S3 buckets in the account"
 mitre_attack:
   tactics:
     - "TA0004 - Privilege Escalation"

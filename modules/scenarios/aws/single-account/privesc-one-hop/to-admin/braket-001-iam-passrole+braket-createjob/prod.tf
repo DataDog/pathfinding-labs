@@ -67,6 +67,7 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         Sid    = "HelpfulForReconAndMonitoring"
         Effect = "Allow"
         Action = [
+          "s3:ListAllMyBuckets",
           "braket:GetJob",
           "braket:SearchJobs",
           "s3:GetObject",

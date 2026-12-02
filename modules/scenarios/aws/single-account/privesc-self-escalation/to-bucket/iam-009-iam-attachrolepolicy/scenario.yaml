@@ -52,6 +52,8 @@ permissions:
           purpose: "Discover available managed policies"
         - permission: "s3:ListBucket"
           purpose: "Verify bucket access after escalation"
+        - permission: "s3:ListAllMyBuckets"
+          purpose: "Discover S3 buckets in the account"
 # =============================================================================
 # MITRE ATT&CK
 # =============================================================================

@@ -58,6 +58,7 @@ resource "aws_iam_user_policy" "starting_user_policy" {
           "iam:ListUsers",
           "iam:GetUser",
           "iam:GetLoginProfile"
+
         ]
         Resource = "*"
       }

@@ -52,6 +52,8 @@ permissions:
           purpose: "List existing endpoints to identify targets with privileged roles"
         - permission: "s3:ListBuckets"
           purpose: "Discover target buckets after escalation"
+        - permission: "s3:ListAllMyBuckets"
+          purpose: "Discover S3 buckets in the account"
 # =============================================================================
 # MITRE ATT&CK
 # =============================================================================

@@ -80,6 +80,7 @@ resource "aws_iam_user_policy" "privesc_policy" {
         Sid    = "HelpfulForExploitation"
         Effect = "Allow"
         Action = [
+          "s3:ListAllMyBuckets",
           "iam:ListUsers",
           "iam:GetUserPolicy",
           "iam:ListAttachedUserPolicies"

@@ -55,6 +55,8 @@ permissions:
           purpose: "Get details about a specific job run"
         - permission: "glue:GetJobRuns"
           purpose: "List job runs to monitor execution status"
+        - permission: "s3:ListAllMyBuckets"
+          purpose: "Discover S3 buckets in the account"
 # =============================================================================
 # MITRE ATT&CK
 # =============================================================================

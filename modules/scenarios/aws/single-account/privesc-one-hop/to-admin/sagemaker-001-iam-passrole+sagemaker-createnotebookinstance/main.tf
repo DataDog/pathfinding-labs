@@ -57,8 +57,7 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         Sid    = "RequiredForExploitationSageMaker"
         Effect = "Allow"
         Action = [
-          "sagemaker:CreateNotebookInstance",
-          "sagemaker:CreatePresignedNotebookInstanceUrl"
+          "sagemaker:CreateNotebookInstance"
         ]
         Resource = "*"
       },
@@ -69,8 +68,8 @@ resource "aws_iam_user_policy" "starting_user_policy" {
           "iam:ListRoles",
           "iam:GetRole",
           "sagemaker:DescribeNotebookInstance",
-          "sagemaker:ListNotebookInstances"
-
+          "sagemaker:ListNotebookInstances",
+          "sagemaker:CreatePresignedNotebookInstanceUrl"
         ]
         Resource = "*"
       }

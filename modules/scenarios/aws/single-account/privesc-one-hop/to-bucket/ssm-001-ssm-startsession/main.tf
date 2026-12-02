@@ -151,19 +151,14 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         ]
       },
       {
-        Sid    = "RequiredForExploitationTerminateSession"
-        Effect = "Allow"
-        Action = [
-          "ssm:TerminateSession"
-        ]
-        Resource = "arn:aws:ssm:*:*:session/*"
-      },
-      {
         Sid    = "HelpfulForReconAndMonitoring"
         Effect = "Allow"
         Action = [
+          "s3:ListBucket",
+          "s3:ListAllMyBuckets",
           "ec2:DescribeInstances",
-          "ssm:DescribeInstanceInformation"
+          "ssm:DescribeInstanceInformation",
+          "ssm:TerminateSession"
 
         ]
         Resource = "*"

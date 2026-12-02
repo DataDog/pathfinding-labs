@@ -86,14 +86,6 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         ]
       },
       {
-        Sid    = "RequiredForExploitationSSMRetrieveOutput"
-        Effect = "Allow"
-        Action = [
-          "ssm:ListCommandInvocations"
-        ]
-        Resource = "*"
-      },
-      {
         Sid    = "HelpfulForReconAndMonitoring"
         Effect = "Allow"
         Action = [

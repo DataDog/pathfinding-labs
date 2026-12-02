@@ -53,6 +53,10 @@ permissions:
           purpose: "Identify SSM-enabled instances"
         - permission: "s3:ListBucket"
           purpose: "List bucket contents after gaining access"
+        - permission: "ssm:TerminateSession"
+          purpose: "End sessions created during the attack (cleanup support)"
+        - permission: "s3:ListAllMyBuckets"
+          purpose: "Discover S3 buckets in the account"
 # =============================================================================
 # MITRE ATT&CK
 # =============================================================================

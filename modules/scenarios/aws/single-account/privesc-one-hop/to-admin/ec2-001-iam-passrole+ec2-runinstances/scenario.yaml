@@ -53,6 +53,8 @@ permissions:
           purpose: "Verify instance launch and get connection details"
         - permission: "iam:ListInstanceProfiles"
           purpose: "Find instance profiles with privileged roles"
+        - permission: "ec2:CreateTags"
+          purpose: "Tag resources created during the attack (support)"
 # =============================================================================
 # MITRE ATT&CK
 # =============================================================================

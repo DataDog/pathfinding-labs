@@ -52,6 +52,8 @@ permissions:
           purpose: "Discover available Lambda functions to target"
         - permission: "iam:GetRole"
           purpose: "View Lambda execution role permissions to identify S3 access"
+        - permission: "s3:ListAllMyBuckets"
+          purpose: "Discover S3 buckets in the account"
 
 mitre_attack:
   tactics:

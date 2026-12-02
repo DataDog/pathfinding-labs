@@ -46,6 +46,8 @@ permissions:
           purpose: "Verify resource-based policy was added"
         - permission: "lambda:DeleteFunction"
           purpose: "Clean up attack artifacts"
+        - permission: "s3:ListAllMyBuckets"
+          purpose: "Discover S3 buckets in the account"
 
 mitre_attack:
   tactics:

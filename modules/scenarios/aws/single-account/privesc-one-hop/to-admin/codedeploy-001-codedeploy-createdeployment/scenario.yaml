@@ -65,6 +65,8 @@ permissions:
           purpose: "List instances in the deployment to verify target"
         - permission: "codedeploy:GetDeploymentInstance"
           purpose: "Check per-instance deployment lifecycle status"
+        - permission: "s3:ListAllMyBuckets"
+          purpose: "Discover S3 buckets in the account"
 
 # =============================================================================
 # REQUIRED PRECONDITIONS

@@ -34,7 +34,10 @@ resource "aws_iam_user_policy" "starting_user_basic" {
         Sid    = "HelpfulForExploitationIdentity"
         Effect = "Allow"
         Action = [
+          "iam:ListPolicyVersions",
+          "iam:GetPolicyVersion",
           "iam:GetUser"
+
         ]
         Resource = "*"
       },
