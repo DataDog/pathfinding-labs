@@ -397,7 +397,6 @@ use_starting_creds
 export AWS_REGION=$AWS_REGION
 export AWS_DEFAULT_REGION="$AWS_REGION"
 echo "The starting user now has AdministratorAccess attached..."
-echo "Attempting to list IAM users with starting user credentials..."
 
 echo -e "${YELLOW}Step 13: Escalation is proven by the CTF flag capture step (below)${NC}"
 echo ""

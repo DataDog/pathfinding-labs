@@ -355,9 +355,7 @@ sleep 15
 echo -e "${GREEN}✓ Policy should be propagated${NC}\n"
 
 # [OBSERVATION] Step 13: Verify administrator access
-echo -e "${YELLOW}Step 13: Verifying administrator access${NC}"
 use_starting_creds
-echo "Attempting to list IAM users with newly-granted admin credentials..."
 
 echo -e "${YELLOW}Step 14: Escalation is proven by the CTF flag capture step (below)${NC}"
 echo ""

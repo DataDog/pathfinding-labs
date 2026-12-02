@@ -629,8 +629,6 @@ echo -e "${GREEN}✓ IAM policy propagation complete${NC}\n"
 
 # [OBSERVATION] Step 13: Verify admin access from the EC2
 use_admin_creds
-echo -e "${YELLOW}Step 13: Verifying administrator access from EC2${NC}"
-echo "Attempting to list IAM users from EC2 using instance role..."
 
 echo -e "${YELLOW}Step 14: Escalation is proven by the CTF flag capture step (below)${NC}"
 echo ""

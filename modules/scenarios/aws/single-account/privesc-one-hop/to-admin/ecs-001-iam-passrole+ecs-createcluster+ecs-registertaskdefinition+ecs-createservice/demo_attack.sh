@@ -409,7 +409,6 @@ echo -e "${YELLOW}Step 12: Verifying administrator access${NC}"
 use_readonly_creds
 export AWS_REGION=$AWS_REGION
 export AWS_DEFAULT_REGION="$AWS_REGION"
-echo "Attempting to list IAM users..."
 
 echo -e "${YELLOW}Step 13: Escalation is proven by the CTF flag capture step (below)${NC}"
 echo ""

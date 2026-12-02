@@ -189,17 +189,9 @@ sleep 15
 echo ""
 
 # [OBSERVATION] Step 6: Verify admin access
-echo -e "${YELLOW}Step 6: Verifying administrator access${NC}"
 use_readonly_creds
 export AWS_REGION=$AWS_REGION
 export AWS_DEFAULT_REGION="$AWS_REGION"
-echo "Testing admin permissions (listing IAM users)..."
-show_cmd "ReadOnly" "aws iam list-users --max-items 5 --query 'Users[*].UserName' --output text"
-IAM_USERS=$(aws iam list-users --max-items 5 --query 'Users[*].UserName' --output text)
-echo -e "${GREEN}✓ Successfully listed IAM users: $IAM_USERS${NC}"
-
-echo -e "${GREEN}✓ Confirmed administrator access!${NC}\n"
-
 # Clean up temp file
 rm -f /tmp/admin-policy.json
 

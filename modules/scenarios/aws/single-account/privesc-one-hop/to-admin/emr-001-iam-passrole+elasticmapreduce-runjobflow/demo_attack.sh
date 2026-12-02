@@ -297,8 +297,6 @@ echo ""
 # [EXPLOIT] Step 10: Verify admin access using the elevated starting user credentials
 # Must use starting creds here — using readonly creds would be a false positive
 # (readonly user has broad read permissions independently of the attack succeeding).
-echo -e "${YELLOW}Step 10: Verifying administrator access${NC}"
-echo "Attempting to list IAM users with the now-elevated starting user..."
 
 use_starting_creds
 echo -e "${YELLOW}Step 11: Escalation is proven by the CTF flag capture step (below)${NC}"

@@ -369,7 +369,6 @@ echo -e "${GREEN}✓ Policy should be propagated${NC}\n"
 
 # [EXPLOIT] Step 13: Verify administrator access
 echo -e "${YELLOW}Step 13: Verifying administrator access${NC}"
-echo "Attempting to list IAM users to confirm admin access..."
 echo ""
 use_starting_creds
 

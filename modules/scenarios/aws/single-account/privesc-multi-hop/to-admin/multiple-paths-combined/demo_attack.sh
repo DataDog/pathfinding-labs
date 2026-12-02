@@ -359,9 +359,9 @@ if [ -n "$EC2_CREDS" ]; then
     export AWS_ACCESS_KEY_ID=$(echo "$EC2_CREDS" | jq -r '.Credentials.AccessKeyId')
     export AWS_SECRET_ACCESS_KEY=$(echo "$EC2_CREDS" | jq -r '.Credentials.SecretAccessKey')
     export AWS_SESSION_TOKEN=$(echo "$EC2_CREDS" | jq -r '.Credentials.SessionToken')
-    USER_LIST=$(aws iam list-users --max-items 5 --query 'Users[].UserName' --output text 2>/dev/null)
-    if [ -n "$USER_LIST" ] && [ "$USER_LIST" != "None" ]; then
-        echo -e "${GREEN}✓ EC2 admin role works! Can list users: $USER_LIST${NC}"
+    FLAG_CHECK=$(aws ssm get-parameter --name /pathfinding-labs/flags/multiple-paths-combined-to-admin --query 'Parameter.Value' --output text 2>/dev/null)
+    if [ -n "$FLAG_CHECK" ] && [ "$FLAG_CHECK" != "None" ]; then
+        echo -e "${GREEN}✓ EC2 admin role works! Can read the CTF flag${NC}"
     else
         echo -e "${GREEN}✓ EC2 admin role works! (Admin access confirmed)${NC}"
     fi
@@ -378,9 +378,9 @@ if [ -n "$LAMBDA_CREDS" ]; then
     export AWS_ACCESS_KEY_ID=$(echo "$LAMBDA_CREDS" | jq -r '.Credentials.AccessKeyId')
     export AWS_SECRET_ACCESS_KEY=$(echo "$LAMBDA_CREDS" | jq -r '.Credentials.SecretAccessKey')
     export AWS_SESSION_TOKEN=$(echo "$LAMBDA_CREDS" | jq -r '.Credentials.SessionToken')
-    USER_LIST=$(aws iam list-users --max-items 5 --query 'Users[].UserName' --output text 2>/dev/null)
-    if [ -n "$USER_LIST" ] && [ "$USER_LIST" != "None" ]; then
-        echo -e "${GREEN}✓ Lambda admin role works! Can list users: $USER_LIST${NC}"
+    FLAG_CHECK=$(aws ssm get-parameter --name /pathfinding-labs/flags/multiple-paths-combined-to-admin --query 'Parameter.Value' --output text 2>/dev/null)
+    if [ -n "$FLAG_CHECK" ] && [ "$FLAG_CHECK" != "None" ]; then
+        echo -e "${GREEN}✓ Lambda admin role works! Can read the CTF flag${NC}"
     else
         echo -e "${GREEN}✓ Lambda admin role works! (Admin access confirmed)${NC}"
     fi
@@ -397,9 +397,9 @@ if [ -n "$CF_CREDS" ]; then
     export AWS_ACCESS_KEY_ID=$(echo "$CF_CREDS" | jq -r '.Credentials.AccessKeyId')
     export AWS_SECRET_ACCESS_KEY=$(echo "$CF_CREDS" | jq -r '.Credentials.SecretAccessKey')
     export AWS_SESSION_TOKEN=$(echo "$CF_CREDS" | jq -r '.Credentials.SessionToken')
-    USER_LIST=$(aws iam list-users --max-items 5 --query 'Users[].UserName' --output text 2>/dev/null)
-    if [ -n "$USER_LIST" ] && [ "$USER_LIST" != "None" ]; then
-        echo -e "${GREEN}✓ CloudFormation admin role works! Can list users: $USER_LIST${NC}"
+    FLAG_CHECK=$(aws ssm get-parameter --name /pathfinding-labs/flags/multiple-paths-combined-to-admin --query 'Parameter.Value' --output text 2>/dev/null)
+    if [ -n "$FLAG_CHECK" ] && [ "$FLAG_CHECK" != "None" ]; then
+        echo -e "${GREEN}✓ CloudFormation admin role works! Can read the CTF flag${NC}"
     else
         echo -e "${GREEN}✓ CloudFormation admin role works! (Admin access confirmed)${NC}"
     fi

@@ -167,14 +167,6 @@ echo ""
 
 # [OBSERVATION] Step 5: Verify admin access
 use_starting_creds
-echo -e "${YELLOW}Step 5: Verifying administrator access${NC}"
-echo "Testing admin permissions with newly-escalated credentials (listing IAM users)..."
-show_cmd "Attacker (now admin)" "aws iam list-users --max-items 5 --query 'Users[*].UserName' --output text"
-IAM_USERS=$(aws iam list-users --max-items 5 --query 'Users[*].UserName' --output text)
-echo -e "${GREEN}✓ Successfully listed IAM users: $IAM_USERS${NC}"
-
-echo -e "${GREEN}✓ Confirmed administrator access!${NC}\n"
-
 # [EXPLOIT] Step 6: Capture the CTF flag
 use_starting_creds
 echo -e "${YELLOW}Step 6: Capturing the CTF flag${NC}"

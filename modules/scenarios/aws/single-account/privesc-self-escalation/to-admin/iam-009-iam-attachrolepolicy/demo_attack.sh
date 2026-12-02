@@ -173,7 +173,6 @@ sleep 15
 echo ""
 
 # [OBSERVATION] Step 6: Verify admin access
-echo -e "${YELLOW}Step 6: Verifying administrator access${NC}"
 use_readonly_creds
 export AWS_REGION=$AWS_REGION
 export AWS_DEFAULT_REGION="$AWS_REGION"
@@ -191,13 +190,6 @@ else
     exit 1
 fi
 echo ""
-echo "Attempting to list IAM users..."
-show_cmd "ReadOnly" "aws iam list-users --max-items 5 --query 'Users[*].UserName' --output text"
-IAM_USERS=$(aws iam list-users --max-items 5 --query 'Users[*].UserName' --output text)
-echo -e "${GREEN}✓ Successfully listed IAM users: $IAM_USERS${NC}"
-
-echo -e "${GREEN}✓ Confirmed administrator access!${NC}\n"
-
 # [EXPLOIT] Step 7: Capture the CTF flag
 # The starting role now has AdministratorAccess attached, which grants ssm:GetParameter
 # implicitly. Re-assume the role with the escalated session, or simply switch to the

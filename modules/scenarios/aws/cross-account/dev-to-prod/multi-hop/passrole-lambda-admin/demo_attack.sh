@@ -252,7 +252,7 @@ if [ $? -eq 0 ]; then
         # Check if the function returned the success message (indicating admin access)
         elif cat /tmp/lambda_response.json | grep -q "Lambda function executed with admin privileges!"; then
             echo "✅ SUCCESS: Lambda function has admin access!"
-            echo "The function was able to list IAM users, proving admin privileges."
+            echo "The function executed with admin privileges."
             ATTACK_SUCCESS=true
 
             # [EXPLOIT] Step 5: Capture the CTF flag

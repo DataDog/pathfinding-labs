@@ -309,9 +309,7 @@ sleep 15
 echo -e "${GREEN}✓ Policy propagated${NC}\n"
 
 # [EXPLOIT] Step 9: Verify administrator access using attacker credentials
-echo -e "${YELLOW}Step 9: Verifying administrator access${NC}"
 use_starting_creds
-echo "Attempting to list IAM users with starting user credentials..."
 
 echo -e "${YELLOW}Step 10: Escalation is proven by the CTF flag capture step (below)${NC}"
 echo ""
@@ -342,7 +340,7 @@ echo -e "${GREEN}✅ CTF FLAG CAPTURED!${NC}"
 echo -e "${GREEN}========================================${NC}"
 echo -e "\n${YELLOW}Attack Summary:${NC}"
 echo "1. Started as: $STARTING_USER (limited permissions)"
-echo "2. Confirmed no admin access (cannot list IAM users)"
+echo "2. Confirmed no admin access (cannot read the CTF flag)"
 echo "3. Created SageMaker notebook: $NOTEBOOK_NAME with admin role via iam:PassRole"
 echo "4. Waited for notebook to reach InService status"
 echo "5. Generated presigned URL to access Jupyter terminal"

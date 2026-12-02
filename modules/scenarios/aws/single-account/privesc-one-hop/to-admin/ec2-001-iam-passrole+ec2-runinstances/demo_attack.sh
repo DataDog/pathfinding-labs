@@ -305,7 +305,6 @@ fi
 # [EXPLOIT] Step 9: Verify admin access with attacker credentials
 echo -e "${YELLOW}Step 9: Verifying administrator access${NC}"
 echo "The starting user now has AdministratorAccess attached..."
-echo "Attempting to list IAM users with the starting user's credentials (the attacker)..."
 use_starting_creds
 
 echo -e "${YELLOW}Step 10: Escalation is proven by the CTF flag capture step (below)${NC}"

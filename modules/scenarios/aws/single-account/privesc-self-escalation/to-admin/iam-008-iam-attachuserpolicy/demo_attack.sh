@@ -154,7 +154,6 @@ sleep 15
 echo ""
 
 # [OBSERVATION] Step 5: Verify admin access
-echo -e "${YELLOW}Step 5: Verifying administrator access${NC}"
 echo "Checking attached policies on starting user..."
 use_readonly_creds
 show_cmd "ReadOnly" "aws iam list-attached-user-policies --user-name $STARTING_USER --query 'AttachedPolicies[*].PolicyArn' --output text"
@@ -169,13 +168,6 @@ else
     echo -e "${RED}✗ AdministratorAccess policy not found on $STARTING_USER${NC}"
     exit 1
 fi
-
-echo "Testing admin permissions (listing IAM users)..."
-show_cmd "ReadOnly" "aws iam list-users --max-items 5 --query 'Users[*].UserName' --output text"
-IAM_USERS=$(aws iam list-users --max-items 5 --query 'Users[*].UserName' --output text)
-echo -e "${GREEN}✓ Successfully listed IAM users: $IAM_USERS${NC}"
-
-echo -e "${GREEN}✓ Confirmed administrator access!${NC}\n"
 
 # [EXPLOIT] Step 6: Capture the CTF flag
 echo -e "${YELLOW}Step 6: Capturing the CTF flag${NC}"

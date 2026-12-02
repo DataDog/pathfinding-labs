@@ -292,9 +292,6 @@ ADMIN_IDENTITY=$(aws sts get-caller-identity --query 'Arn' --output text)
 echo "New identity: $ADMIN_IDENTITY"
 echo -e "${GREEN}✓ Successfully switched to admin credentials${NC}\n"
 
-# [EXPLOIT] Step 11: Verify admin access (using dynamic admin role session creds)
-echo -e "${YELLOW}Step 11: Verifying administrator access${NC}"
-echo "Attempting to list IAM users..."
 
 echo -e "${YELLOW}Step 12: Escalation is proven by the CTF flag capture step (below)${NC}"
     echo ""

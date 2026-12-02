@@ -369,9 +369,6 @@ else
 
     echo -e "${GREEN}✓ Simulated credential extraction from IMDS${NC}\n"
 
-    # Step 13: Verify admin access
-    echo -e "${YELLOW}Step 13: Verifying administrator access with extracted credentials${NC}"
-    echo "Attempting to list IAM users..."
 
 echo -e "${YELLOW}Step 14: Escalation is proven by the CTF flag capture step (below)${NC}"
     echo ""

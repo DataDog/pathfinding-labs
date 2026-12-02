@@ -292,7 +292,6 @@ else
     exit 1
 fi
 echo ""
-echo "Attempting to list IAM users..."
 
 echo -e "${YELLOW}Step 11: Escalation is proven by the CTF flag capture step (below)${NC}"
 echo ""

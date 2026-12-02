@@ -351,8 +351,6 @@ echo -e "${GREEN}✓ IAM policy propagated${NC}\n"
 
 # [OBSERVATION] Step 11: Verify admin access
 use_starting_creds
-echo -e "${YELLOW}Step 11: Verifying administrator access${NC}"
-echo "Attempting to list IAM users with newly-granted admin credentials..."
 
 echo -e "${YELLOW}Step 12: Escalation is proven by the CTF flag capture step (below)${NC}"
 echo ""

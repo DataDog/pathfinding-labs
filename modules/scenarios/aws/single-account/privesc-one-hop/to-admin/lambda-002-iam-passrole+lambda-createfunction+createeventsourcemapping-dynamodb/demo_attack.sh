@@ -426,8 +426,6 @@ echo "Allowing time for AdministratorAccess policy to propagate..."
 sleep 15
 echo -e "${GREEN}✓ Policy propagated${NC}\n"
 
-# Step 13: Verify administrator access with starting user credentials
-echo -e "${YELLOW}Step 13: Verifying administrator access with starting user credentials${NC}"
 use_starting_user_creds
 
 echo -e "${YELLOW}Step 14: Escalation is proven by the CTF flag capture step (below)${NC}"

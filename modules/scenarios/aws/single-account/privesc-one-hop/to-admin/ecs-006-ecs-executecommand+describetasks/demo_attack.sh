@@ -401,9 +401,6 @@ if [ -n "$STOLEN_ACCESS_KEY" ] && [ -n "$STOLEN_SECRET_KEY" ] && [ -n "$STOLEN_S
     fi
     echo ""
 
-    # Step 10: Verify admin access by listing IAM users
-    echo -e "${YELLOW}Step 10: Verifying administrator access${NC}"
-    echo "Attempting to list IAM users..."
 
 echo -e "${YELLOW}Step 11: Escalation is proven by the CTF flag capture step (below)${NC}"
     echo ""
@@ -468,7 +465,7 @@ else
     echo "1. Use the execute-command shown above to shell into the ECS task"
     echo "2. Retrieve credentials from the metadata endpoint"
     echo "3. Export them as AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_SESSION_TOKEN"
-    echo "4. Verify admin access with: aws iam list-users"
+    echo "4. Escalation proven by reading the CTF flag from SSM"
 fi
 
 echo ""
