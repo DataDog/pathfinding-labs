@@ -77,7 +77,7 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         Resource = "arn:aws:ec2:*:*:instance/*"
       },
       {
-        Sid    = "RequiredForExploitationEC2Describe"
+        Sid    = "HelpfulForReconAndMonitoring"
         Effect = "Allow"
         Action = [
           "ec2:DescribeInstances",

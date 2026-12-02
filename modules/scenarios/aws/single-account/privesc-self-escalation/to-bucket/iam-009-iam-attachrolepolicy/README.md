@@ -28,16 +28,24 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 *Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
 
 **Required** (`pl-pathfinding-starting-user-prod`):
-- `sts:AssumeRole` -- required for the exploitation path
+- `iam:AttachRolePolicy` on `arn:aws:iam::*:role/pl-prod-iam-009-to-bucket-starting-role` -- allows the role to attach any managed policy to itself
 
 **Helpful** (`pl-pathfinding-starting-user-prod`):
 - `iam:ListAttachedRolePolicies` -- list managed policies already attached to the role
 - `iam:ListPolicies` -- discover available managed policies to identify candidate policies to attach
 - `s3:ListBucket` -- verify bucket access after escalation
+
+**Required** (`pl-prod-iam-009-to-bucket-starting-user`):
+- `sts:AssumeRole` -- required for the exploitation path
+
+**Helpful** (`pl-prod-iam-009-to-bucket-starting-user`):
+- `iam:ListAttachedRolePolicies` -- List managed policies attached to the role
+- `iam:ListPolicies` -- Discover available managed policies
 - `s3:ListAllMyBuckets` -- Discover S3 buckets in the account
+- `s3:ListBucket` -- Verify bucket access after escalation
 
 **Required** (`pl-prod-iam-009-to-bucket-starting-role`):
-- `iam:AttachRolePolicy` on `arn:aws:iam::*:role/pl-prod-iam-009-to-bucket-starting-role` -- allows the role to attach any managed policy to itself
+- `iam:AttachRolePolicy` -- required for the exploitation path
 
 ## Self-hosted Lab Setup
 

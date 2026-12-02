@@ -29,7 +29,6 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 **Required** (`pl-prod-iam-005-to-bucket-starting-user`):
 - `sts:AssumeRole` -- required for the exploitation path
-- `sts:AssumeRole` -- required for the exploitation path
 
 **Helpful** (`pl-prod-iam-005-to-bucket-starting-user`):
 - `iam:GetRolePolicy` -- view existing inline policies on the role
@@ -38,9 +37,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `s3:ListAllMyBuckets` -- Discover S3 buckets in the account
 
 **Required** (`pl-prod-iam-005-to-bucket-starting-role`):
-- `sts:AssumeRole` -- required for the exploitation path
-- `sts:AssumeRole` -- required for the exploitation path
 - `iam:PutRolePolicy` on `arn:aws:iam::*:role/pl-prod-iam-005-to-bucket-starting-role` -- allows the role to write an inline policy to itself, granting S3 bucket access
+- `sts:AssumeRole` -- required for the exploitation path
 
 ## Self-hosted Lab Setup
 

@@ -29,7 +29,6 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 **Required** (`pl-prod-iam-012-to-bucket-starting-user`):
 - `sts:AssumeRole` on `arn:aws:iam::*:role/pl-prod-iam-012-to-bucket-target-role` -- assume the target role once its trust policy has been updated
-- `sts:AssumeRole` on `arn:aws:iam::*:role/pl-prod-iam-012-to-bucket-target-role` -- assume the target role once its trust policy has been updated
 
 **Helpful** (`pl-prod-iam-012-to-bucket-starting-user`):
 - `iam:ListRoles` -- discover roles with S3 access
@@ -37,9 +36,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `s3:ListAllMyBuckets` -- Discover S3 buckets in the account
 
 **Required** (`pl-prod-iam-012-to-bucket-starting-role`):
-- `sts:AssumeRole` on `arn:aws:iam::*:role/pl-prod-iam-012-to-bucket-target-role` -- assume the target role once its trust policy has been updated
-- `sts:AssumeRole` on `arn:aws:iam::*:role/pl-prod-iam-012-to-bucket-target-role` -- assume the target role once its trust policy has been updated
 - `iam:UpdateAssumeRolePolicy` on `arn:aws:iam::*:role/pl-prod-iam-012-to-bucket-target-role` -- modify the target role's trust policy to allow assumption by the starting role
+- `sts:AssumeRole` on `arn:aws:iam::*:role/pl-prod-iam-012-to-bucket-target-role` -- assume the target role once its trust policy has been updated
 
 ## Self-hosted Lab Setup
 

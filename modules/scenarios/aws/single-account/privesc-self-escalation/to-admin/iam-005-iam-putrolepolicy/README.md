@@ -33,6 +33,10 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 **Helpful** (`pl-prod-iam-005-to-admin-starting-user`):
 - `iam:GetRolePolicy` -- view existing inline policies on the role
 - `iam:ListRolePolicies` -- list all inline policies attached to the role
+- `iam:GetUser` -- view user details
+
+**Required** (`pl-prod-iam-005-to-admin-starting-user`):
+- `sts:AssumeRole` -- required for the exploitation path
 
 ## Self-hosted Lab Setup
 

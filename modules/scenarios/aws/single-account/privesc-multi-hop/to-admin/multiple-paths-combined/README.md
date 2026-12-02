@@ -40,6 +40,14 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `ec2:DescribeInstances` -- verify the EC2 escalation path
 - `lambda:ListFunctions` -- verify the Lambda escalation path
 
+**Required** (`pl-prod-mpc-to-admin-starting-user`):
+- `sts:AssumeRole` -- required for the exploitation path
+
+**Helpful** (`pl-prod-mpc-to-admin-starting-user`):
+- `ec2:DescribeInstances` -- Verify EC2 escalation path
+- `iam:ListRoles` -- Discover available privileged roles
+- `lambda:ListFunctions` -- Verify Lambda escalation path
+
 ## Self-hosted Lab Setup
 
 ### Prerequisites
