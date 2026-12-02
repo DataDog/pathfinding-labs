@@ -209,7 +209,6 @@ fi
 
 echo -e "${GREEN}✓ Successfully assumed role in prod account${NC}\n"
 
-# [OBSERVATION] Step 6: Escalation is proven by the CTF flag capture step
 echo -e "${YELLOW}Step 6: Escalation to administrator access is proven by the CTF flag capture step${NC}"
 echo ""
 

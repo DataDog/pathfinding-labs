@@ -299,7 +299,6 @@ echo ""
 # (readonly user has broad read permissions independently of the attack succeeding).
 
 use_starting_creds
-echo -e "${YELLOW}Step 11: Escalation is proven by the CTF flag capture step (below)${NC}"
 echo ""
 
 # [EXPLOIT]

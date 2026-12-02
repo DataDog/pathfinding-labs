@@ -362,15 +362,13 @@ else
 fi
 echo ""
 
-# [EXPLOIT] Step 11: Escalation is proven by the CTF flag capture step
-echo -e "${YELLOW}Step 11: Escalation proven by CTF flag capture below${NC}"
 echo ""
 
 # Clean up temporary files
 rm -f $PYTHON_SCRIPT
 
-# [EXPLOIT] Step 12: Capture the CTF flag
-echo -e "${YELLOW}Step 12: Capturing the CTF flag${NC}"
+# [EXPLOIT] Step 11: Capture the CTF flag
+echo -e "${YELLOW}Step 11: Capturing the CTF flag${NC}"
 echo "Reading the flag from SSM Parameter Store using admin credentials..."
 FLAG_PARAM="/pathfinding-labs/flags/bedrock-001-to-admin"
 

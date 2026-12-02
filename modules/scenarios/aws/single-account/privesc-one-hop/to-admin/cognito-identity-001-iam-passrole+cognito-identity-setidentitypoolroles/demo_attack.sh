@@ -263,7 +263,6 @@ echo -e "${GREEN}✓ Obtained full STS credentials for admin role (no session po
 echo "  Access Key ID: ${ESCALATED_AKID:0:10}..."
 echo ""
 
-# [OBSERVATION] Step 8: Escalation is proven by the CTF flag capture step
 echo -e "${YELLOW}Step 8: Escalation will be proven by the CTF flag capture step${NC}"
 # Switch to escalated credentials
 export AWS_ACCESS_KEY_ID="$ESCALATED_AKID"

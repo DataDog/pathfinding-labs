@@ -603,7 +603,6 @@ echo ""
 
 # Switch to starting user credentials to confirm their new admin access works
 use_starting_creds
-echo -e "${YELLOW}Step 14: Escalation is proven by the CTF flag capture step (below)${NC}"
 export AWS_REGION=$AWS_REGION
     echo ""
 

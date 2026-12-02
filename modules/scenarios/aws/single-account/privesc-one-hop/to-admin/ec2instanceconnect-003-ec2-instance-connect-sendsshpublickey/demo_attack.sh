@@ -353,7 +353,6 @@ echo ""
 
 echo "Testing admin access as starting user..."
 
-echo -e "${YELLOW}Step 12: Escalation is proven by the CTF flag capture step (below)${NC}"
 echo ""
 
 # [EXPLOIT] Step 12: Capture the CTF flag

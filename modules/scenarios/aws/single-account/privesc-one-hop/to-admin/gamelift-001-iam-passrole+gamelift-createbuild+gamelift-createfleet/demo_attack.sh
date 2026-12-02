@@ -447,7 +447,6 @@ echo ""
 # [EXPLOIT]
 # Step 11: Confirm admin access using the starting user's now-elevated credentials
 use_starting_creds
-echo -e "${YELLOW}Step 11: Escalation is proven by the CTF flag capture step (below)${NC}"
 echo ""
 
 # [EXPLOIT]

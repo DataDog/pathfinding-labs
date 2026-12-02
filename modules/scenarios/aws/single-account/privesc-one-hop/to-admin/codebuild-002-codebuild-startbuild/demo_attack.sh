@@ -288,7 +288,6 @@ echo -e "${YELLOW}Waiting additional 15 seconds for IAM policy propagation...${N
 sleep 15
 echo -e "${GREEN}✓ Policy should be propagated${NC}\n"
 
-# [EXPLOIT] Step 10: Escalation is proven by the CTF flag capture step
 # Restore helpful permissions first — the deny policy overrides AdministratorAccess otherwise
 restore_helpful_permissions "$SCRIPT_DIR/scenario.yaml"
 echo -e "${YELLOW}Step 10: Escalation will be proven by the CTF flag capture step${NC}"

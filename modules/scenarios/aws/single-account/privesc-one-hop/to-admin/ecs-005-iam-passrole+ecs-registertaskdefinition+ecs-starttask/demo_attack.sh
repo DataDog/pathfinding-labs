@@ -358,7 +358,6 @@ echo ""
 # [EXPLOIT] Step 11: Verify admin access (using starting user creds - should now have admin)
 use_starting_user_creds
 
-echo -e "${YELLOW}Step 12: Escalation is proven by the CTF flag capture step (below)${NC}"
 echo ""
 
 # [EXPLOIT] Step 12: Capture the CTF flag

@@ -299,15 +299,13 @@ else
 fi
 echo ""
 
-# [EXPLOIT] Step 9: Escalation is proven by the CTF flag capture step
-echo -e "${YELLOW}Step 9: Escalation is proven by the CTF flag capture step${NC}"
 use_starting_creds
 echo ""
 
-# [EXPLOIT] Step 10: Capture the CTF flag
+# [EXPLOIT] Step 9: Capture the CTF flag
 # The starting user now has AdministratorAccess, which grants ssm:GetParameter implicitly.
 # Use those credentials to read the scenario flag from SSM Parameter Store.
-echo -e "${YELLOW}Step 10: Capturing CTF flag from SSM Parameter Store${NC}"
+echo -e "${YELLOW}Step 9: Capturing CTF flag from SSM Parameter Store${NC}"
 FLAG_PARAM_NAME="/pathfinding-labs/flags/stepfunctions-001-to-admin"
 use_starting_creds
 show_attack_cmd "Attacker (now admin)" "aws ssm get-parameter --name $FLAG_PARAM_NAME --query 'Parameter.Value' --output text"

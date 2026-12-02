@@ -193,8 +193,8 @@ echo ""
 # Clean up temp file
 rm -f /tmp/admin-policy-version.json
 
-# [EXPLOIT] Step 7: Capture the CTF flag
-echo -e "${YELLOW}Step 7: Capturing CTF flag from SSM Parameter Store${NC}"
+# [EXPLOIT] Step 6: Capture the CTF flag
+echo -e "${YELLOW}Step 6: Capturing CTF flag from SSM Parameter Store${NC}"
 FLAG_PARAM_NAME="/pathfinding-labs/flags/iam-001-to-admin"
 show_attack_cmd "Attacker (now admin)" "aws ssm get-parameter --name $FLAG_PARAM_NAME --query 'Parameter.Value' --output text"
 FLAG_VALUE=$(aws ssm get-parameter --name "$FLAG_PARAM_NAME" --query 'Parameter.Value' --output text 2>/dev/null)

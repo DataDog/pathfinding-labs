@@ -348,7 +348,6 @@ echo -e "${YELLOW}Step 11: Verifying administrator access${NC}"
 use_readonly_creds
 echo ""
 
-echo -e "${YELLOW}Step 12: Escalation is proven by the CTF flag capture step (below)${NC}"
 echo ""
 
 # [EXPLOIT] Step 12: Capture the CTF flag

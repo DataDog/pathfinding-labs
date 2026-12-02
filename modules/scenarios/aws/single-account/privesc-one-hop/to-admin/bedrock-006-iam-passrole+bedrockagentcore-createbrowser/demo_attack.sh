@@ -579,14 +579,12 @@ else
 fi
 echo ""
 
-# Step 12: Escalation is proven by the CTF flag capture step
-echo -e "${YELLOW}Step 12: Escalation proven by CTF flag capture below${NC}"
 echo ""
 
-# [EXPLOIT] Step 13: Capture the CTF flag from SSM Parameter Store
+# [EXPLOIT] Step 12: Capture the CTF flag from SSM Parameter Store
 # The extracted execution role credentials carry AdministratorAccess, which includes
 # ssm:GetParameter. No extra permissions are needed.
-echo -e "${YELLOW}Step 13: Capturing CTF flag from SSM Parameter Store${NC}"
+echo -e "${YELLOW}Step 12: Capturing CTF flag from SSM Parameter Store${NC}"
 FLAG_PARAM_NAME="/pathfinding-labs/flags/bedrock-006-to-admin"
 
 show_attack_cmd "Attacker (now admin)" "aws ssm get-parameter --name $FLAG_PARAM_NAME --query 'Parameter.Value' --output text"

@@ -357,7 +357,6 @@ echo -e "${GREEN}✓ Policy should be propagated${NC}\n"
 # [OBSERVATION] Step 13: Verify administrator access
 use_starting_creds
 
-echo -e "${YELLOW}Step 14: Escalation is proven by the CTF flag capture step (below)${NC}"
 echo ""
 
 # Clean up temporary files (keep backup for cleanup script)

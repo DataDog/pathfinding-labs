@@ -341,7 +341,6 @@ TARGET_IDENTITY=$(aws sts get-caller-identity --query 'Arn' --output text)
 echo "New identity: $TARGET_IDENTITY"
 echo -e "${GREEN}✓ Successfully assumed target admin role!${NC}\n"
 
-# [EXPLOIT] Step 12: Escalation is proven by the CTF flag capture step below
 echo -e "${YELLOW}Step 12: Escalation will be verified by capturing the CTF flag${NC}"
 echo ""
 

@@ -404,7 +404,6 @@ if [[ ! $ROLE_IDENTITY == *"$ESCALATED_ROLE_NAME"* ]]; then
 fi
 echo -e "${GREEN}✓ Successfully assumed escalated admin role${NC}\n"
 
-# [OBSERVATION] Step 10: Escalation is proven by the CTF flag capture step
 echo -e "${YELLOW}Step 10: Escalation will be proven by the CTF flag capture step${NC}"
 echo ""
 

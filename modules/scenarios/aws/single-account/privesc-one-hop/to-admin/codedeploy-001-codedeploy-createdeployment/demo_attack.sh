@@ -295,7 +295,6 @@ fi
 echo -e "${GREEN}✓ Deployment succeeded — lifecycle hook executed as instance profile (AdministratorAccess)${NC}"
 echo -e "${GREEN}✓ Hook attached AdministratorAccess to starting user${NC}\n"
 
-# [EXPLOIT] Step 7: Escalation is proven by the CTF flag capture step
 echo -e "${YELLOW}Step 7: Escalation will be proven by the CTF flag capture step${NC}"
 use_starting_creds
 export AWS_REGION=$AWS_REGION

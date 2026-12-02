@@ -415,7 +415,6 @@ fi
 echo -e "${GREEN}✓ AdministratorAccess policy confirmed on $STARTING_USER${NC}"
 echo ""
 
-# [OBSERVATION] Escalation is proven by the CTF flag capture step
 use_readonly_creds
 echo ""
 

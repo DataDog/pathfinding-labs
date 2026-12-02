@@ -307,7 +307,6 @@ echo -e "${YELLOW}Step 9: Verifying administrator access${NC}"
 echo "The starting user now has AdministratorAccess attached..."
 use_starting_creds
 
-echo -e "${YELLOW}Step 10: Escalation is proven by the CTF flag capture step (below)${NC}"
 echo ""
 
 # [EXPLOIT]

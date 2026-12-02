@@ -267,7 +267,6 @@ echo -e "${YELLOW}Waiting additional 15 seconds for IAM policy propagation...${N
 sleep 15
 echo -e "${GREEN}✓ Policy should be propagated${NC}\n"
 
-# [OBSERVATION] Step 9: Escalation is proven by the CTF flag capture step
 echo -e "${YELLOW}Step 9: Escalation will be proven by the CTF flag capture step${NC}"
 use_starting_creds
 echo ""

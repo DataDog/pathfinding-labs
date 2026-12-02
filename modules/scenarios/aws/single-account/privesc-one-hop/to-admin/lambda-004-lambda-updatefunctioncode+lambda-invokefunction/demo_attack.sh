@@ -372,7 +372,6 @@ echo -e "${YELLOW}Step 13: Verifying administrator access${NC}"
 echo ""
 use_starting_creds
 
-echo -e "${YELLOW}Step 14: Escalation is proven by the CTF flag capture step (below)${NC}"
 echo ""
 
 # Clean up temporary files (keep backup for cleanup script)

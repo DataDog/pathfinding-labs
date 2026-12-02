@@ -236,7 +236,6 @@ TARGET_IDENTITY=$(aws sts get-caller-identity --query 'Arn' --output text)
 echo "New identity: $TARGET_IDENTITY"
 echo -e "${GREEN}✓ Now using target user credentials${NC}\n"
 
-# [OBSERVATION] Step 9: Escalation is proven by the CTF flag capture step below
 echo -e "${YELLOW}Step 9: Escalation will be verified by capturing the CTF flag${NC}"
 echo ""
 

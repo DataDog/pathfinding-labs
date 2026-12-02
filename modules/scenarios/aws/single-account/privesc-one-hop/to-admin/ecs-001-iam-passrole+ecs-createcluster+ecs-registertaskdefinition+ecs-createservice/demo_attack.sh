@@ -410,7 +410,6 @@ use_readonly_creds
 export AWS_REGION=$AWS_REGION
 export AWS_DEFAULT_REGION="$AWS_REGION"
 
-echo -e "${YELLOW}Step 13: Escalation is proven by the CTF flag capture step (below)${NC}"
 echo ""
 
 # [EXPLOIT] Step 13: Capture the CTF flag

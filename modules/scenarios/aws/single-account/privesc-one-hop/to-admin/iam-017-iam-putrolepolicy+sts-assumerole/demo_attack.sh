@@ -269,7 +269,6 @@ ROLE_IDENTITY=$(aws sts get-caller-identity --query 'Arn' --output text)
 echo "Current identity: $ROLE_IDENTITY"
 echo -e "${GREEN}✓ Successfully assumed target role${NC}\n"
 
-# [OBSERVATION] Step 9: Escalation is proven by the CTF flag capture step below
 echo -e "${YELLOW}Step 9: Escalation will be verified by capturing the CTF flag${NC}"
 echo ""
 

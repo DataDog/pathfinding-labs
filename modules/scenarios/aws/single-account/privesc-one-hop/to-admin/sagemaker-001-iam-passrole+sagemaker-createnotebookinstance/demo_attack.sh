@@ -311,7 +311,6 @@ echo -e "${GREEN}✓ Policy propagated${NC}\n"
 # [EXPLOIT] Step 9: Verify administrator access using attacker credentials
 use_starting_creds
 
-echo -e "${YELLOW}Step 10: Escalation is proven by the CTF flag capture step (below)${NC}"
 echo ""
 
 # [EXPLOIT] Step 10: Capture the CTF flag

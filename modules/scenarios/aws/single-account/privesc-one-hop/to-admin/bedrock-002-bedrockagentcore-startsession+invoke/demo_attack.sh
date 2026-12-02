@@ -399,12 +399,10 @@ else
 fi
 echo ""
 
-# [OBSERVATION] Step 11: Escalation is proven by the CTF flag capture step
-echo -e "${YELLOW}Step 11: Escalation proven by CTF flag capture below${NC}"
 echo ""
 
-# [EXPLOIT] Step 12: Capture the flag
-echo -e "${YELLOW}Step 12: Capture the Flag${NC}"
+# [EXPLOIT] Step 11: Capture the flag
+echo -e "${YELLOW}Step 11: Capture the Flag${NC}"
 echo "Reading CTF flag from SSM Parameter Store using admin credentials..."
 
 show_attack_cmd "Attacker" "aws ssm get-parameter --name /pathfinding-labs/flags/bedrock-002-to-admin --query 'Parameter.Value' --output text"

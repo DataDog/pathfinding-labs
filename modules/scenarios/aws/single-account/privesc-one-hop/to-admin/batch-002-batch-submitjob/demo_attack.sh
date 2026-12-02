@@ -353,15 +353,13 @@ echo -e "${YELLOW}Sleeping 30 seconds for IAM policy propagation after attachmen
 sleep 30
 echo -e "${GREEN}✓ IAM policy propagation complete${NC}\n"
 
-# [EXPLOIT] Step 10: Escalation is proven by the CTF flag capture step
-echo -e "${YELLOW}Step 10: Escalation is proven by capturing the CTF flag in the next step${NC}"
 echo ""
 
-# [EXPLOIT] Step 11: Capture the CTF flag
+# [EXPLOIT] Step 10: Capture the CTF flag
 # The starting user now has AdministratorAccess attached (by the Batch container),
 # which grants ssm:GetParameter. SSM's auth cache can lag behind IAM policy
 # attachment; retry up to 5 times.
-echo -e "${YELLOW}Step 11: Capturing CTF flag from SSM Parameter Store${NC}"
+echo -e "${YELLOW}Step 10: Capturing CTF flag from SSM Parameter Store${NC}"
 FLAG_VALUE=""
 for attempt in 1 2 3 4 5; do
     show_attack_cmd "Attacker (now admin)" "aws ssm get-parameter --name $FLAG_PARAM --query 'Parameter.Value' --output text --region $AWS_REGION"

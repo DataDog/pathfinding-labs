@@ -301,16 +301,14 @@ echo -e "${YELLOW}Waiting 15 seconds for IAM policy propagation...${NC}"
 sleep 15
 echo -e "${GREEN}✓ Policy propagated${NC}\n"
 
-# [EXPLOIT] Step 8: Escalation is proven by the CTF flag capture step
-echo -e "${YELLOW}Step 8: Escalation is proven by the CTF flag capture step${NC}"
 use_starting_creds
 export AWS_REGION=$AWS_REGION
 echo ""
 
-# [EXPLOIT] Step 9: Capture the CTF flag
+# [EXPLOIT] Step 8: Capture the CTF flag
 # The starting user now carries AdministratorAccess, which grants ssm:GetParameter.
 # Use the same starting-user credentials already in the environment — no credential switch.
-echo -e "${YELLOW}Step 9: Capturing CTF flag from SSM Parameter Store${NC}"
+echo -e "${YELLOW}Step 8: Capturing CTF flag from SSM Parameter Store${NC}"
 echo "Reading flag with starting-user credentials (now carrying AdministratorAccess)..."
 echo ""
 

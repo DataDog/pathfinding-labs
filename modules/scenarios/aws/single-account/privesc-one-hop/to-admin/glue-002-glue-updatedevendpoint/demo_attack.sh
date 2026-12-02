@@ -265,12 +265,11 @@ fi
 echo "Endpoint Address: $ENDPOINT_ADDRESS"
 echo -e "${GREEN}✓ Retrieved endpoint connection details${NC}\n"
 
-echo -e "${YELLOW}Step 10: Escalation is proven by the CTF flag capture step (below)${NC}"
 SSH_OPTIONS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=30"
     echo ""
 
-# Step 11: Demonstrate credential extraction
-echo -e "${YELLOW}Step 11: Extracting AWS credentials from the endpoint${NC}"
+# Step 10: Demonstrate credential extraction
+echo -e "${YELLOW}Step 10: Extracting AWS credentials from the endpoint${NC}"
 echo "Retrieving the admin role credentials from the endpoint environment..."
 echo ""
 
@@ -292,8 +291,8 @@ else
 fi
 echo ""
 
-# [EXPLOIT] Step 12: Capture CTF flag via SSH on the Glue dev endpoint
-echo -e "${YELLOW}Step 12: Capturing CTF flag from SSM Parameter Store${NC}"
+# [EXPLOIT] Step 11: Capture CTF flag via SSH on the Glue dev endpoint
+echo -e "${YELLOW}Step 11: Capturing CTF flag from SSM Parameter Store${NC}"
 echo "The Glue dev endpoint runs as the admin role — using the SSH session to call ssm:GetParameter..."
 echo ""
 FLAG_PARAM_NAME="/pathfinding-labs/flags/glue-002-to-admin"

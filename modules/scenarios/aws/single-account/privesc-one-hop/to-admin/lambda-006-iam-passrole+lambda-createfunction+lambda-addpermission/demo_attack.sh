@@ -327,7 +327,6 @@ else
 fi
 echo ""
 
-echo -e "${YELLOW}Step 12: Escalation is proven by the CTF flag capture step (below)${NC}"
 echo ""
 
 # Clean up temporary files
