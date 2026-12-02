@@ -8,7 +8,7 @@ The danger is that a blanket `sts:AssumeRole` on `*` means the operations role i
 
 ## The Challenge
 
-You start as `pl-pathfinding-starting-user-operations` in the operations account — a user with minimal permissions of its own but with the ability to assume `pl-x-account-ops-role-with-assume-role-star`. Your goal is to gain access to the `pl-x-account-prod-target-role` in the production account, which carries admin-level permissions.
+You start as `pl-ops-simple-role-assumption-starting-user` in the operations account — a user with minimal permissions of its own but with the ability to assume `pl-x-account-ops-role-with-assume-role-star`. Your goal is to gain access to the `pl-x-account-prod-target-role` in the production account, which carries admin-level permissions.
 
 The path runs through two `sts:AssumeRole` calls: first hop is within the operations account (user → ops role), second hop crosses account boundaries (ops role → prod target role).
 
@@ -18,7 +18,7 @@ First, let's figure out what accounts we're working with. The demo retrieves the
 
 ```bash
 # Get the operations account ID from your AWS profile
-OPS_ACCOUNT_ID=$(aws sts get-caller-identity --profile pl-pathfinding-starting-user-operations --query Account --output text)
+OPS_ACCOUNT_ID=$(aws sts get-caller-identity --profile pl-ops-simple-role-assumption-starting-user --query Account --output text)
 
 # Get the prod account ID using read-only credentials
 PROD_ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
@@ -29,7 +29,7 @@ Now let's see what the operations role can do. If you have `iam:SimulatePrincipa
 ```bash
 aws iam list-role-policies \
   --role-name pl-x-account-ops-role-with-assume-role-star \
-  --profile pl-pathfinding-starting-user-operations
+  --profile pl-ops-simple-role-assumption-starting-user
 ```
 
 Once you hold credentials for the ops role, you can enumerate prod roles to find assumable targets:
@@ -54,7 +54,7 @@ OPS_ROLE_ARN="arn:aws:iam::${OPS_ACCOUNT_ID}:role/pl-x-account-ops-role-with-ass
 OPS_CREDS=$(aws sts assume-role \
   --role-arn "$OPS_ROLE_ARN" \
   --role-session-name ops-session \
-  --profile pl-pathfinding-starting-user-operations)
+  --profile pl-ops-simple-role-assumption-starting-user)
 
 export AWS_ACCESS_KEY_ID=$(echo "$OPS_CREDS" | jq -r '.Credentials.AccessKeyId')
 export AWS_SECRET_ACCESS_KEY=$(echo "$OPS_CREDS" | jq -r '.Credentials.SecretAccessKey')

@@ -24,14 +24,23 @@ if ! command -v aws &> /dev/null; then
     exit 1
 fi
 
-# Check if we have the required admin cleanup profile
-if ! aws sts get-caller-identity --profile pl-admin-cleanup-prod &> /dev/null; then
-    echo "❌ AWS profile 'pl-admin-cleanup-prod' not found"
-    echo "Please run: ./create_pathfinding_profiles.sh"
+# Per Pathfinding Labs convention: cleanup uses the admin-for-cleanup user's
+# Terraform output credentials, never CLI profiles.
+cd ../../../../../../..
+ADMIN_ACCESS_KEY=$(terraform output -raw prod_admin_user_for_cleanup_access_key_id 2>/dev/null)
+ADMIN_SECRET_KEY=$(terraform output -raw prod_admin_user_for_cleanup_secret_access_key 2>/dev/null)
+cd - > /dev/null
+
+if [ -z "$ADMIN_ACCESS_KEY" ] || [ "$ADMIN_ACCESS_KEY" == "null" ]; then
+    echo "❌ Could not find admin cleanup credentials in terraform output"
     exit 1
 fi
 
-echo "✅ AWS CLI and admin cleanup profile configured"
+export AWS_ACCESS_KEY_ID="$ADMIN_ACCESS_KEY"
+export AWS_SECRET_ACCESS_KEY="$ADMIN_SECRET_KEY"
+unset AWS_SESSION_TOKEN
+
+echo "✅ Retrieved admin cleanup credentials from Terraform outputs"
 
 # Step 1: Check for and remove demo Lambda functions using admin cleanup profile
 echo ""
@@ -39,7 +48,7 @@ echo "📋 Step 1: Checking for Lambda functions with 'pl-privesc-demo-' prefix.
 echo "Using admin cleanup profile to list and delete Lambda functions in prod account..."
 
 # List Lambda functions that might have been created during the demo using admin profile
-if LAMBDA_FUNCTIONS=$(aws lambda list-functions --profile pl-admin-cleanup-prod --output json 2>/dev/null); then
+if LAMBDA_FUNCTIONS=$(aws lambda list-functions --output json 2>/dev/null); then
     DEMO_FUNCTIONS=$(echo "$LAMBDA_FUNCTIONS" | jq -r '.Functions[] | select(.FunctionName | startswith("pl-privesc-demo-")) | .FunctionName')
     
     if [ -n "$DEMO_FUNCTIONS" ]; then
@@ -55,7 +64,7 @@ if LAMBDA_FUNCTIONS=$(aws lambda list-functions --profile pl-admin-cleanup-prod 
         # Delete each Lambda function using admin profile
         echo "$DEMO_FUNCTIONS" | while read -r function_name; do
             echo "Deleting Lambda function: $function_name"
-            if aws lambda delete-function --profile pl-admin-cleanup-prod --function-name "$function_name" 2>/dev/null; then
+            if aws lambda delete-function --function-name "$function_name" 2>/dev/null; then
                 echo "✅ Successfully deleted Lambda function: $function_name"
             else
                 echo "❌ Failed to delete Lambda function: $function_name"
@@ -66,7 +75,7 @@ if LAMBDA_FUNCTIONS=$(aws lambda list-functions --profile pl-admin-cleanup-prod 
         echo "📋 Step 3: Verifying cleanup..."
         
         # Verify that all Lambda functions have been removed using admin profile
-        if REMAINING_FUNCTIONS=$(aws lambda list-functions --profile pl-admin-cleanup-prod --output json 2>/dev/null); then
+        if REMAINING_FUNCTIONS=$(aws lambda list-functions --output json 2>/dev/null); then
             REMAINING_DEMO_FUNCTIONS=$(echo "$REMAINING_FUNCTIONS" | jq -r '.Functions[] | select(.FunctionName | startswith("pl-privesc-demo-")) | .FunctionName')
             if [ -z "$REMAINING_DEMO_FUNCTIONS" ]; then
                 echo "✅ All demo Lambda functions successfully removed"

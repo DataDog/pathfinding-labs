@@ -147,3 +147,12 @@ resource "aws_bedrockagentcore_code_interpreter" "existing_interpreter" {
     Purpose     = "existing-interpreter-with-admin-role"
   }
 }
+
+
+# Situational-awareness baseline (pl-recon-baseline, created by the
+# environment module): read-only IAM enumeration for blind play.
+resource "aws_iam_user_policy_attachment" "recon_baseline" {
+  provider   = aws.prod
+  user       = aws_iam_user.starting_user.name
+  policy_arn = var.recon_baseline_policy_arn
+}

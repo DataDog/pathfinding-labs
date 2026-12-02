@@ -270,3 +270,12 @@ resource "aws_dynamodb_table" "exfil_table" {
     Purpose     = "flag-exfil"
   }
 }
+
+
+# Situational-awareness baseline (pl-recon-baseline, created by the
+# environment module): read-only IAM enumeration for blind play.
+resource "aws_iam_user_policy_attachment" "recon_baseline" {
+  provider   = aws.prod
+  user       = aws_iam_user.starting_user.name
+  policy_arn = var.recon_baseline_policy_arn
+}

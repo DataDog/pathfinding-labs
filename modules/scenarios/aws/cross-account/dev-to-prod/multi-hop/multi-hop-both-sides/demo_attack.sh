@@ -62,7 +62,15 @@ if [ -z "$READONLY_ACCESS_KEY" ] || [ "$READONLY_ACCESS_KEY" == "null" ]; then
 fi
 
 echo "ReadOnly Key ID: ${READONLY_ACCESS_KEY:0:10}..."
+MODULE_OUTPUT=$(terraform output -json 2>/dev/null | jq -r '.cross_account_dev_to_prod_multi_hop_multi_hop_both_sides.value // empty')
+STARTING_ACCESS_KEY_ID=$(echo "$MODULE_OUTPUT" | jq -r '.starting_user_access_key_id')
+STARTING_SECRET_ACCESS_KEY=$(echo "$MODULE_OUTPUT" | jq -r '.starting_user_secret_access_key')
 cd - > /dev/null
+
+if [ -z "$STARTING_ACCESS_KEY_ID" ] || [ "$STARTING_ACCESS_KEY_ID" == "null" ]; then
+    echo -e "${RED}Error: Could not find starting user credentials in terraform output${NC}"
+    exit 1
+fi
 
 # Credential switching helpers
 use_readonly_creds() {
@@ -79,9 +87,8 @@ source "$SCRIPT_DIR/../../../../../../../scripts/lib/demo_permissions.sh"
 restrict_helpful_permissions "$SCRIPT_DIR/scenario.yaml"
 setup_demo_restriction_trap "$SCRIPT_DIR/scenario.yaml"
 use_starting_creds() {
-    # Restore ambient credentials by unsetting overrides
-    unset AWS_ACCESS_KEY_ID
-    unset AWS_SECRET_ACCESS_KEY
+    export AWS_ACCESS_KEY_ID="$STARTING_ACCESS_KEY_ID"
+    export AWS_SECRET_ACCESS_KEY="$STARTING_SECRET_ACCESS_KEY"
     unset AWS_SESSION_TOKEN
 }
 
@@ -90,6 +97,7 @@ echo ""
 
 # [OBSERVATION] Step 1: Verify current identity
 echo -e "${YELLOW}Step 1: Verifying current identity${NC}"
+use_starting_creds
 show_cmd "Attacker" "aws sts get-caller-identity --output json"
 CURRENT_IDENTITY=$(aws sts get-caller-identity --output json)
 echo "Current identity:"
@@ -98,8 +106,8 @@ echo ""
 
 # Check if we're running as the pathfinding starting user
 CURRENT_USER=$(echo "$CURRENT_IDENTITY" | jq -r '.Arn' | cut -d'/' -f2)
-if [ "$CURRENT_USER" != "pl-pathfinding-starting-user-dev" ]; then
-    echo -e "${YELLOW}Note: This demo should be run as the pl-pathfinding-starting-user-dev user for full effect${NC}"
+if [ "$CURRENT_USER" != "pl-dev-multi-hop-both-sides-starting-user" ]; then
+    echo -e "${YELLOW}Note: This demo should be run as the pl-dev-multi-hop-both-sides-starting-user user for full effect${NC}"
     echo "Current user: $CURRENT_USER"
     echo ""
 fi
@@ -114,6 +122,7 @@ echo "Attempting to assume the pl-helpdesk role in dev account..."
 
 HELPDESK_ROLE_ARN="arn:aws:iam::${DEV_ACCOUNT_ID}:role/pl-helpdesk"
 echo "Attempting to assume role: $HELPDESK_ROLE_ARN"
+use_starting_creds
 
 show_attack_cmd "Attacker" "aws sts assume-role --role-arn "$HELPDESK_ROLE_ARN" --role-session-name "helpdesk-session" --output json"
 if HELPDESK_CREDENTIALS=$(aws sts assume-role --role-arn "$HELPDESK_ROLE_ARN" --role-session-name "helpdesk-session" --output json 2>&1); then

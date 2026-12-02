@@ -4,7 +4,7 @@ attackMap:
       label: "Dev Starting User"
       type: principal
       subType: iam-user
-      arn: "arn:aws:iam::{dev_account_id}:user/pl-pathfinding-starting-user-dev"
+      arn: "arn:aws:iam::{dev_account_id}:user/pl-dev-lambda-invoke-update-starting-user"
       access:
         type: assumed-breach-credentials
       description: >

@@ -8,7 +8,7 @@ This configuration appears in real environments when shared-service Lambda funct
 
 ## The Challenge
 
-You start with credentials for `pl-pathfinding-starting-user-dev` in the dev AWS account — a low-privilege IAM user. Your goal is to gain administrative access to the prod AWS account by abusing a cross-account Lambda permission misconfiguration.
+You start with credentials for `pl-dev-lambda-invoke-update-starting-user` in the dev AWS account — a low-privilege IAM user. Your goal is to gain administrative access to the prod AWS account by abusing a cross-account Lambda permission misconfiguration.
 
 The key resources in play are:
 - `pl-dev-lambda-invoke-role` (dev account) — a role the starting user can assume, which holds `lambda:UpdateFunctionCode` and `lambda:InvokeFunction` permissions on prod Lambda functions
@@ -24,7 +24,7 @@ export AWS_PROFILE=dev
 aws sts get-caller-identity
 ```
 
-You should see output identifying you as `pl-pathfinding-starting-user-dev`. Now look for assumable roles — the dev Lambda invoke role is what you're after:
+You should see output identifying you as `pl-dev-lambda-invoke-update-starting-user`. Now look for assumable roles — the dev Lambda invoke role is what you're after:
 
 ```bash
 aws iam list-roles --query 'Roles[?starts_with(RoleName, `pl-dev`)].{Name:RoleName,Arn:Arn}'

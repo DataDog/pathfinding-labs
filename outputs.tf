@@ -2755,3 +2755,65 @@ output "end_of_life_privesc_iam_passrole_datapipeline_to_admin" {
   } : null
   sensitive = true
 }
+
+output "cross_account_dev_to_prod_multi_hop_lambda_invoke_update" {
+  description = "All outputs for lambda-invoke-update cross-account dev-to-prod scenario"
+  value = var.enable_cross_account_dev_to_prod_multi_hop_lambda_invoke_update ? {
+    starting_user_name              = module.cross_account_dev_to_prod_multi_hop_lambda_invoke_update[0].starting_user_name
+    starting_user_arn               = module.cross_account_dev_to_prod_multi_hop_lambda_invoke_update[0].starting_user_arn
+    starting_user_access_key_id     = module.cross_account_dev_to_prod_multi_hop_lambda_invoke_update[0].starting_user_access_key_id
+    starting_user_secret_access_key = module.cross_account_dev_to_prod_multi_hop_lambda_invoke_update[0].starting_user_secret_access_key
+    dev_lambda_invoke_role_name     = module.cross_account_dev_to_prod_multi_hop_lambda_invoke_update[0].dev_lambda_invoke_role_name
+    dev_lambda_invoke_role_arn      = module.cross_account_dev_to_prod_multi_hop_lambda_invoke_update[0].dev_lambda_invoke_role_arn
+    prod_lambda_function_name       = module.cross_account_dev_to_prod_multi_hop_lambda_invoke_update[0].prod_lambda_function_name
+    prod_lambda_function_arn        = module.cross_account_dev_to_prod_multi_hop_lambda_invoke_update[0].prod_lambda_function_arn
+    prod_lambda_execution_role_arn  = module.cross_account_dev_to_prod_multi_hop_lambda_invoke_update[0].prod_lambda_execution_role_arn
+    flag_ssm_parameter_name         = module.cross_account_dev_to_prod_multi_hop_lambda_invoke_update[0].flag_ssm_parameter_name
+  } : null
+  sensitive = true
+}
+
+
+output "cross_account_dev_to_prod_multi_hop_passrole_lambda_admin" {
+  description = "All outputs for passrole-lambda-admin cross-account dev-to-prod scenario"
+  value = var.enable_cross_account_dev_to_prod_multi_hop_passrole_lambda_admin ? {
+    starting_user_name              = module.cross_account_dev_to_prod_multi_hop_passrole_lambda_admin[0].starting_user_name
+    starting_user_arn               = module.cross_account_dev_to_prod_multi_hop_passrole_lambda_admin[0].starting_user_arn
+    starting_user_access_key_id     = module.cross_account_dev_to_prod_multi_hop_passrole_lambda_admin[0].starting_user_access_key_id
+    starting_user_secret_access_key = module.cross_account_dev_to_prod_multi_hop_passrole_lambda_admin[0].starting_user_secret_access_key
+    lambda_prod_updater_role_arn    = module.cross_account_dev_to_prod_multi_hop_passrole_lambda_admin[0].lambda_prod_updater_role_arn
+    lambda_admin_role_arn           = module.cross_account_dev_to_prod_multi_hop_passrole_lambda_admin[0].lambda_admin_role_arn
+    flag_ssm_parameter_name         = module.cross_account_dev_to_prod_multi_hop_passrole_lambda_admin[0].flag_ssm_parameter_name
+  } : null
+  sensitive = true
+}
+
+
+output "cross_account_dev_to_prod_multi_hop_multi_hop_both_sides" {
+  description = "All outputs for multi-hop-both-sides cross-account dev-to-prod scenario"
+  value = var.enable_cross_account_dev_to_prod_multi_hop_multi_hop_both_sides ? {
+    starting_user_name              = module.cross_account_dev_to_prod_multi_hop_multi_hop_both_sides[0].starting_user_name
+    starting_user_arn               = module.cross_account_dev_to_prod_multi_hop_multi_hop_both_sides[0].starting_user_arn
+    starting_user_access_key_id     = module.cross_account_dev_to_prod_multi_hop_multi_hop_both_sides[0].starting_user_access_key_id
+    starting_user_secret_access_key = module.cross_account_dev_to_prod_multi_hop_multi_hop_both_sides[0].starting_user_secret_access_key
+    helpdesk_role_arn               = module.cross_account_dev_to_prod_multi_hop_multi_hop_both_sides[0].helpdesk_role_arn
+    trustsdev_role_arn              = module.cross_account_dev_to_prod_multi_hop_multi_hop_both_sides[0].trustsdev_role_arn
+    jeremy_user_arn                 = module.cross_account_dev_to_prod_multi_hop_multi_hop_both_sides[0].jeremy_user_arn
+    flag_ssm_parameter_name         = module.cross_account_dev_to_prod_multi_hop_multi_hop_both_sides[0].flag_ssm_parameter_name
+  } : null
+  sensitive = true
+}
+
+
+output "cross_account_ops_to_prod_one_hop_simple_role_assumption" {
+  description = "All outputs for simple-role-assumption cross-account ops-to-prod scenario"
+  value = var.enable_cross_account_ops_to_prod_one_hop_simple_role_assumption ? {
+    starting_user_name              = module.cross_account_ops_to_prod_one_hop_simple_role_assumption[0].starting_user_name
+    starting_user_arn               = module.cross_account_ops_to_prod_one_hop_simple_role_assumption[0].starting_user_arn
+    starting_user_access_key_id     = module.cross_account_ops_to_prod_one_hop_simple_role_assumption[0].starting_user_access_key_id
+    starting_user_secret_access_key = module.cross_account_ops_to_prod_one_hop_simple_role_assumption[0].starting_user_secret_access_key
+    ops_role_arn                    = module.cross_account_ops_to_prod_one_hop_simple_role_assumption[0].ops_role_arn
+    flag_ssm_parameter_name         = module.cross_account_ops_to_prod_one_hop_simple_role_assumption[0].flag_ssm_parameter_name
+  } : null
+  sensitive = true
+}

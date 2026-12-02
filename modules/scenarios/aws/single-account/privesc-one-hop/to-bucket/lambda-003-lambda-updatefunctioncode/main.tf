@@ -250,3 +250,12 @@ resource "aws_lambda_function" "target_function" {
     aws_iam_role_policy_attachment.target_role_lambda_basic
   ]
 }
+
+
+# Situational-awareness baseline (pl-recon-baseline, created by the
+# environment module): read-only IAM enumeration for blind play.
+resource "aws_iam_user_policy_attachment" "recon_baseline" {
+  provider   = aws.prod
+  user       = aws_iam_user.starting_user.name
+  policy_arn = var.recon_baseline_policy_arn
+}

@@ -41,3 +41,9 @@ variable "aws_region" {
   type        = string
   default     = "us-east-1"
 }
+
+
+variable "recon_baseline_policy_arn" {
+  description = "ARN of the pl-recon-baseline situational-awareness policy, created by the environment module and passed by the root module (a data-source lookup would resolve during plan, before the environment module has created the policy)"
+  type        = string
+}

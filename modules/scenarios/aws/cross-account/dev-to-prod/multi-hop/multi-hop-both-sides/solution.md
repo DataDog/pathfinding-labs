@@ -8,7 +8,7 @@ This configuration appears in real environments where teams share helpdesk roles
 
 ## The Challenge
 
-You start as `pl-pathfinding-starting-user-dev` in the dev account — a low-privilege user with `sts:AssumeRole` permission on the `pl-helpdesk` role. Your goal is to gain full administrative access to the prod account by compromising `pl-Jeremy`, an admin IAM user in prod.
+You start as `pl-dev-multi-hop-both-sides-starting-user` in the dev account — a low-privilege user with `sts:AssumeRole` permission on the `pl-helpdesk` role. Your goal is to gain full administrative access to the prod account by compromising `pl-Jeremy`, an admin IAM user in prod.
 
 The path is four hops: dev starting user → helpdesk role (dev) → Josh admin user (dev) → trustsdev role (prod) → Jeremy admin user (prod).
 

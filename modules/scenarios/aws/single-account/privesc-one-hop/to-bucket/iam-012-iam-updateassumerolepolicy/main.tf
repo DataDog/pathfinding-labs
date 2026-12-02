@@ -178,3 +178,12 @@ resource "aws_s3_object" "sensitive_file" {
   etag     = md5("🎉 SUCCESS! You've accessed the S3 bucket via iam:UpdateAssumeRolePolicy privilege escalation.\n\nAttack Path:\n1. User: pl-prod-iam-012-to-bucket-starting-user\n2. Assumed role: pl-prod-iam-012-to-bucket-starting-role\n3. Used iam:UpdateAssumeRolePolicy to modify target role trust policy\n4. Assumed target role: pl-prod-iam-012-to-bucket-target-role\n5. Accessed this S3 bucket\n\nFlag: PATHFINDER-UPDATEASSUMEROLEPOLICY-TO-BUCKET-2024")
 }
 
+
+
+# Situational-awareness baseline (pl-recon-baseline, created by the
+# environment module): read-only IAM enumeration for blind play.
+resource "aws_iam_user_policy_attachment" "recon_baseline" {
+  provider   = aws.prod
+  user       = aws_iam_user.starting_user.name
+  policy_arn = var.recon_baseline_policy_arn
+}
