@@ -37,6 +37,7 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `iam:ListAttachedUserPolicies` -- list managed policies attached to target user
 - `iam:ListPolicies` -- discover available AWS-managed policies to attach
 - `iam:ListAccessKeys` -- list existing access keys for target user
+- `iam:GetLoginProfile` -- Check whether target users have console login profiles
 
 ## Self-hosted Lab Setup
 

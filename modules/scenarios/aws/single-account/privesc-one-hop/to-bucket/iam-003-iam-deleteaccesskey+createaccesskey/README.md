@@ -37,6 +37,7 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `iam:GetUser` -- View user details and attached policies
 - `iam:ListAttachedUserPolicies` -- Identify users with S3 permissions
 - `s3:ListAllMyBuckets` -- Discover S3 buckets in the account
+- `iam:GetLoginProfile` -- Check whether target users have console login profiles
 
 ## Self-hosted Lab Setup
 

@@ -37,6 +37,7 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `iam:ListUserPolicies` -- list inline policies on target user
 - `iam:GetUserPolicy` -- view target user's inline policies
 - `iam:ListAccessKeys` -- list existing access keys for target user
+- `iam:GetLoginProfile` -- Check whether target users have console login profiles
 
 ## Self-hosted Lab Setup
 

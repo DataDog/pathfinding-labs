@@ -159,12 +159,16 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         Effect = "Allow"
         Action = [
           "s3:ListAllMyBuckets",
+          "codedeploy:ListApplications",
+          "codedeploy:ListDeploymentGroups",
           "codedeploy:GetDeployment",
           "codedeploy:ListDeployments",
           "codedeploy:GetDeploymentGroup",
           "codedeploy:GetApplication",
           "codedeploy:ListDeploymentInstances",
-          "codedeploy:GetDeploymentInstance"
+          "codedeploy:GetDeploymentInstance",
+          "iam:GetLoginProfile",
+          "iam:ListAccessKeys"
         ]
         Resource = "*"
       }

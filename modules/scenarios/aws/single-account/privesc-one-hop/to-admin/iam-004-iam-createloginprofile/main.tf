@@ -57,7 +57,8 @@ resource "aws_iam_user_policy" "starting_user_basic" {
         Action = [
           "iam:ListUsers",
           "iam:GetUser",
-          "iam:GetLoginProfile"
+          "iam:GetLoginProfile",
+          "iam:ListAccessKeys"
         ]
         Resource = "*"
       }

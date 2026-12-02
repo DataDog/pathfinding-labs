@@ -54,6 +54,8 @@ permissions:
 # =============================================================================
 # MITRE ATT&CK
 # =============================================================================
+        - permission: iam:ListAccessKeys
+          purpose: List existing access keys for target users
 mitre_attack:
   tactics:
     - "TA0004 - Privilege Escalation"

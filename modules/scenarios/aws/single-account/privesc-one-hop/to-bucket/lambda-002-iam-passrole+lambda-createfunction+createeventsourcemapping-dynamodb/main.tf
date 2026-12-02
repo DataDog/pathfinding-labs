@@ -76,6 +76,7 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         Action = [
           "s3:ListAllMyBuckets",
           "dynamodb:ListStreams",
+          "dynamodb:ListTables",
           "dynamodb:DescribeStream",
           "dynamodb:DescribeTable",
           "lambda:ListFunctions",

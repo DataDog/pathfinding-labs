@@ -34,6 +34,7 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `iam:ListUsers` -- discover users with login profiles
 - `iam:GetUser` -- view user details
 - `iam:GetLoginProfile` -- verify the target user has an existing login profile
+- `iam:ListAccessKeys` -- List existing access keys for target users
 
 ## Self-hosted Lab Setup
 

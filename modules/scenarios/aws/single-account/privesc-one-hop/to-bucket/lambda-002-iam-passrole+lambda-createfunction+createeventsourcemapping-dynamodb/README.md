@@ -43,6 +43,7 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `dynamodb:PutItem` -- trigger Lambda execution by inserting a record into the trigger table
 - `dynamodb:GetItem` -- read the exfiltrated flag value from the exfil table after Lambda execution
 - `s3:ListAllMyBuckets` -- Discover S3 buckets in the account
+- `dynamodb:ListTables` -- Discover DynamoDB tables with streams to target
 
 ## Self-hosted Lab Setup
 

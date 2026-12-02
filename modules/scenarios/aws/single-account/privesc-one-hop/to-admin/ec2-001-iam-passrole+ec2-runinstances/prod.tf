@@ -79,6 +79,7 @@ resource "aws_iam_user_policy" "starting_user_policy" {
           "ec2:DescribeImages",
           "ec2:DescribeVpcs",
           "ec2:DescribeSubnets",
+          "ec2:DescribeSecurityGroups",
           "ec2:CreateTags",
           "iam:GetRole",
           "iam:ListRoles",

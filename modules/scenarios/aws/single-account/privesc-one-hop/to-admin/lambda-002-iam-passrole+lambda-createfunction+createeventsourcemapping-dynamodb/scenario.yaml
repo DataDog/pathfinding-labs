@@ -75,6 +75,8 @@ permissions:
 # =============================================================================
 # MITRE ATT&CK
 # =============================================================================
+        - permission: dynamodb:ListTables
+          purpose: Discover DynamoDB tables with streams to target
 mitre_attack:
   tactics:
     - "TA0004 - Privilege Escalation"

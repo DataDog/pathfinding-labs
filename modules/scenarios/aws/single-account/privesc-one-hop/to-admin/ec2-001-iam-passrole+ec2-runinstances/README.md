@@ -41,6 +41,7 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `ec2:DescribeSubnets` -- support permission for discovery or execution
 - `ec2:DescribeVpcs` -- support permission for discovery or execution
 - `iam:GetRole` -- support permission for discovery or execution
+- `ec2:DescribeSecurityGroups` -- Discover available security groups when launching an instance
 
 ## Self-hosted Lab Setup
 

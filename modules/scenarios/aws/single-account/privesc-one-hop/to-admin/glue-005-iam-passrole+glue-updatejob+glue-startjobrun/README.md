@@ -37,6 +37,7 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `glue:GetJobRun` -- get details about a specific job run
 - `glue:GetJobRuns` -- list job runs to monitor execution status
 - `s3:ListAllMyBuckets` -- Discover S3 buckets in the account
+- `glue:ListJobs` -- Discover Glue jobs to target
 
 ## Self-hosted Lab Setup
 

@@ -43,6 +43,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 **Helpful** (`pl-prod-imagebuilder-001-to-admin-starting-user`):
 - `imagebuilder:ListImages` -- list existing image builds to monitor build status
 - `iam:ListAttachedUserPolicies` -- verify privilege escalation success by listing attached policies on the starting user
+- `ec2:DescribeSecurityGroups` -- Discover security groups for the Image Builder infrastructure configuration
+- `ec2:DescribeSubnets` -- Discover subnets for the Image Builder infrastructure configuration
 
 ## Self-hosted Lab Setup
 

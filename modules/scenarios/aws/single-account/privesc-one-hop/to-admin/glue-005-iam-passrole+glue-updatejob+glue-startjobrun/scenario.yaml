@@ -60,6 +60,8 @@ permissions:
 # =============================================================================
 # MITRE ATT&CK
 # =============================================================================
+        - permission: glue:ListJobs
+          purpose: Discover Glue jobs to target
 mitre_attack:
   tactics:
     - "TA0004 - Privilege Escalation"

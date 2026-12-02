@@ -41,6 +41,7 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `lambda:GetEventSourceMapping` -- check event source mapping status and verify activation
 - `iam:ListRoles` -- discover privileged roles available for PassRole
 - `dynamodb:PutItem` -- trigger Lambda execution by inserting test record (demo only)
+- `dynamodb:ListTables` -- Discover DynamoDB tables with streams to target
 
 ## Self-hosted Lab Setup
 

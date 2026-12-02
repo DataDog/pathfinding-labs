@@ -57,6 +57,10 @@ permissions:
 # =============================================================================
 # MITRE ATT&CK
 # =============================================================================
+        - permission: iam:GetLoginProfile
+          purpose: Check whether target users have console login profiles
+        - permission: iam:ListAccessKeys
+          purpose: List existing access keys for target users
 mitre_attack:
   tactics:
     - "TA0004 - Privilege Escalation"

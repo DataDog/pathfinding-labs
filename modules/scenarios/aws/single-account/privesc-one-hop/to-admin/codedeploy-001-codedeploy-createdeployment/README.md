@@ -44,6 +44,10 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `codedeploy:ListDeploymentInstances` -- list which EC2 instances are targeted by a deployment
 - `codedeploy:GetDeploymentInstance` -- retrieve per-instance deployment lifecycle event status
 - `s3:ListAllMyBuckets` -- Discover S3 buckets in the account
+- `codedeploy:ListApplications` -- Discover CodeDeploy applications to target
+- `codedeploy:ListDeploymentGroups` -- Discover deployment groups in the target application
+- `iam:GetLoginProfile` -- Check whether target users have console login profiles
+- `iam:ListAccessKeys` -- List existing access keys for target users
 
 ## Self-hosted Lab Setup
 

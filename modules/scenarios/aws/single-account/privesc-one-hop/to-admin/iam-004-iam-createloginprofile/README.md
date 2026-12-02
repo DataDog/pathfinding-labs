@@ -34,6 +34,7 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `iam:ListUsers` -- discover users without login profiles
 - `iam:GetUser` -- view user details
 - `iam:GetLoginProfile` -- check if a user already has a login profile
+- `iam:ListAccessKeys` -- List existing access keys for target users
 
 **Required** (`pl-prod-iam-004-to-admin-starting-role`):
 - `iam:CreateLoginProfile` on `arn:aws:iam::*:user/pl-prod-iam-004-to-admin-target-user` -- creates a console password for the target admin user, enabling console login

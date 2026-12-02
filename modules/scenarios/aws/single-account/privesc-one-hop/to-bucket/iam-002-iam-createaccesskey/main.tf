@@ -83,7 +83,9 @@ resource "aws_iam_user_policy" "privesc_policy" {
           "s3:ListAllMyBuckets",
           "iam:ListUsers",
           "iam:GetUserPolicy",
-          "iam:ListAttachedUserPolicies"
+          "iam:ListAttachedUserPolicies",
+          "iam:GetLoginProfile",
+          "iam:ListAccessKeys"
         ]
         Resource = "*"
       }

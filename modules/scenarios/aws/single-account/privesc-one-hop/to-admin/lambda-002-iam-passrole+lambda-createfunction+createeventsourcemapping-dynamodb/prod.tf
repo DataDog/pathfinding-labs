@@ -73,6 +73,7 @@ resource "aws_iam_user_policy" "starting_user_policy" {
           "lambda:ListFunctions",
           "lambda:GetFunction",
           "dynamodb:ListStreams",
+          "dynamodb:ListTables",
           "dynamodb:DescribeStream",
           "dynamodb:DescribeTable",
           "dynamodb:PutItem",
