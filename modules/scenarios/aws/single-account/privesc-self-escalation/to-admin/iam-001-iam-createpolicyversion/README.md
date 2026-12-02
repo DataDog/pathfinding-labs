@@ -35,6 +35,9 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `iam:GetPolicyVersion` -- view content of existing policy versions for reconnaissance
 - `iam:GetUser` -- view user details
 
+**Required** (`pl-prod-iam-001-to-admin-starting-role`):
+- `iam:CreatePolicyVersion` on `arn:aws:iam::*:policy/*` -- creates a new version of the managed policy attached to the role, replacing it with an admin policy document
+
 ## Self-hosted Lab Setup
 
 ### Prerequisites

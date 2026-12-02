@@ -35,6 +35,9 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `iam:ListPolicies` -- discover available managed policies to attach
 - `iam:GetUser` -- view user details
 
+**Required** (`pl-prod-iam-009-to-admin-starting-role`):
+- `iam:AttachRolePolicy` on `arn:aws:iam::*:role/pl-prod-iam-009-to-admin-starting-role` -- allows the role to attach managed policies to itself
+
 ## Self-hosted Lab Setup
 
 ### Prerequisites

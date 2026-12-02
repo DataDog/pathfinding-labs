@@ -36,6 +36,9 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `s3:ListBucket` -- verify bucket access after escalation
 - `s3:ListAllMyBuckets` -- Discover S3 buckets in the account
 
+**Required** (`pl-prod-iam-009-to-bucket-starting-role`):
+- `iam:AttachRolePolicy` on `arn:aws:iam::*:role/pl-prod-iam-009-to-bucket-starting-role` -- allows the role to attach any managed policy to itself
+
 ## Self-hosted Lab Setup
 
 ### Prerequisites

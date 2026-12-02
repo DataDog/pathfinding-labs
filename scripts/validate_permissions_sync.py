@@ -129,6 +129,24 @@ def resource_blocks(txt, rtype_glob):
         yield hcl_block(txt, m.start())
 
 
+def principal_policy_blocks(txt, ptype, plabel):
+    """ALL brace-balanced inline policy resource blocks for the principal."""
+    refs = (f"{ptype}.{plabel}.name", f"{ptype}.{plabel}.id", f"{ptype}.{plabel}.arn")
+    out = []
+    for m in re.finditer(rf'resource "aws_iam_(?:user|role)_policy" "[^"]+" \{{', txt):
+        block = hcl_block(txt, m.start())
+        if any(r in block for r in refs):
+            out.append(block)
+    return out
+
+
+def principal_policy_block(txt, ptype, plabel):
+    """The FIRST brace-balanced inline policy resource block for the principal
+    (kept for compatibility; prefer principal_policy_blocks)."""
+    blocks = principal_policy_blocks(txt, ptype, plabel)
+    return (blocks[0], blocks[0]) if blocks else (None, None)
+
+
 def tf_grants(d, principal_type, principal_label):
     """Principal-scoped grants: {required: set, helpful: set, unclassified: set} + TF mtime."""
     ref = f"{principal_type}.{principal_label}.name"
@@ -138,10 +156,8 @@ def tf_grants(d, principal_type, principal_label):
         txt = tf.read_text()
         touched = False
 
-        # inline policies whose user/role is the starting principal
-        for block in resource_blocks(txt, r"aws_iam_(?:user|role)_policy"):
-            if ref not in block:
-                continue
+        # inline policies whose user/role is the starting principal (ALL of them)
+        for block in principal_policy_blocks(txt, principal_type, principal_label):
             touched = True
             for sid, actions in statements_of(block):
                 s = sid.lower()
@@ -159,7 +175,9 @@ def tf_grants(d, principal_type, principal_label):
             m = re.search(r'resource "aws_iam_policy" "([^"]+)"', block)
             policies[m.group(1)] = statements_of(block)
         for block in resource_blocks(txt, r"aws_iam_(?:policy_attachment|role_policy_attachment|user_policy_attachment)"):
-            if ref not in block or "recon_baseline" in block:
+            if "recon_baseline" in block:
+                continue
+            if not any(r in block for r in (ref, ref[:-5] + ".id", ref[:-5] + ".arn")):
                 continue
             pm = re.search(r'policy_arn\s*=\s*aws_iam_policy\.([A-Za-z0-9_\-]+)\.arn', block)
             if pm and pm.group(1) in policies:

@@ -142,60 +142,101 @@ def sync_readme(d):
     cmap = casing_map(d)
     grants = {k: {cmap.get(a, a) for a in v} for k, v in grants.items()}
 
-    # existing bullet text map keyed by lowercase action (starting principal only)
-    existing = {}   # lower(action) -> bullet body (original casing)
-    group_of = {}   # lower(action) -> 'required'|'helpful'
-    for i in own_bounds:
+    # classify every group header in the section: user / role (chain) / other
+    role_name_str = None
+    all_groups = []  # (line_index, grp, principal_kind)
+    for i, mm in headers:
+        pname = mm.group(2) or ""
         grp = "required" if "Required" in lines[i] else "helpful"
+        if pname == first_principal_key:
+            all_groups.append((i, grp, "user"))
+        else:
+            all_groups.append((i, grp, "other"))
+
+    # chain scenarios (see below) may reclassify 'other' groups as the role's
+    existing = {}   # lower(action) -> [bullet bodies, ...]
+    group_of = {}   # lower(action) -> 'required'|'helpful'
+    own_idx = [i for i, g, k in all_groups if k == "user"]
+
+    # chain scenarios: user's required includes sts:AssumeRole and the
+    # scenario has a starting_role carrying the exploit permissions —
+    # render the role as a second principal group (v4 multi-principal format).
+    chain_role = None
+    if ptype == "aws_iam_user" and "sts:assumerole" in {a.lower() for a in grants["required"]}:
+        for tf in d.glob("*.tf"):
+            if re.search(r'resource "aws_iam_role" "starting_role"\s*\{', tf.read_text()):
+                role_grants, _ = vps.tf_grants(d, "aws_iam_role", "starting_role")
+                if role_grants["required"]:
+                    nm = re.search(
+                        r'resource "aws_iam_role" "starting_role"[^}]*?name\s*=\s*"([^"]+)"',
+                        "".join(t.read_text() for t in d.glob("*.tf")), re.S)
+                    if nm:
+                        chain_role = (nm.group(1).replace("pl-${var.environment}-", "pl-prod-"),
+                                      {k: {cmap.get(a, a) for a in v} for k, v in role_grants.items()})
+                break
+    role_groups_existing = False
+    if chain_role:
+        role_name_str = chain_role[0]
+        for idx, (i, grp, kind) in enumerate(all_groups):
+            pname = headers_headers = re.search(r"\(`([^`]+)`\)", lines[i])
+            pname = pname.group(1) if pname else ""
+            if pname == role_name_str:
+                all_groups[idx] = (i, grp, "role")
+                role_groups_existing = True
+
+    for i, grp, kind in all_groups:
+        if kind == "other":
+            continue
         for j in range(i + 1, len(lines)):
             if HEADER_RE.match(lines[j].strip()):
                 break
             bm = BULLET_RE.match(lines[j].strip())
             if bm:
                 act, rest = bm.group(1), bm.group(2)
-                if act.lower() not in existing:
-                    existing[act.lower()] = f"`{act}`{rest}"
-                    group_of[act.lower()] = grp
+                existing.setdefault(act.lower(), []).append(f"`{act}`{rest}")
+                group_of.setdefault(act.lower(), grp)
 
     yp = yaml_purposes(d)
     changed = False
 
-    def build_bullets(grp_key, tf_actions):
+    def build_bullets(grp_key, tf_actions, allow_existing=True):
         nonlocal changed
         tf_lower = {a.lower() for a in tf_actions}
         out_lines, seen = [], set()
-        # keep existing order for actions still granted (case-insensitive match)
-        for low, body in existing.items():
-            if group_of[low] == grp_key and low in tf_lower and low not in seen:
-                out_lines.append(f"- {body.rstrip()}\n")
-                seen.add(low)
-        # new actions (granted in TF but no bullet)
+        # keep ALL existing bullets (including resource-scoped variants) for
+        # actions still granted
+        if allow_existing:
+            for low, bodies in existing.items():
+                if group_of[low] == grp_key and low in tf_lower and low not in seen:
+                    for b in bodies:
+                        out_lines.append(f"- {b.rstrip()}\n")
+                    seen.add(low)
         for act in sorted(tf_actions, key=str.lower):
             low = act.lower()
             if low in seen:
                 continue
             desc = yp.get(low) or PURPOSES.get(act) or PURPOSES.get(low) or next((v for k, v in PURPOSES.items() if k.lower() == low), None)
             if grp_key == "required":
-                if low in existing and group_of.get(low) == "helpful":
-                    out_lines.append(f"- {existing[low].rstrip()}\n")
+                if low in existing and group_of.get(low) == "helpful" and allow_existing:
+                    for b in existing[low]:
+                        out_lines.append(f"- {b.rstrip()}\n")
                 elif desc:
                     out_lines.append(f"- `{act}` -- {desc}\n")
                 else:
                     out_lines.append(f"- `{act}` -- required for the exploitation path\n")
             else:
-                if low in existing and group_of.get(low) == "required":
-                    body = existing[low]
-                    dm = re.match(r"`([^`]+)`(?:\s+on\s+`[^`]+`)?(?:\s+--\s+(.+))?", body)
-                    desc2 = dm.group(2) if dm and dm.group(2) else (desc or "support permission for discovery or execution")
-                    out_lines.append(f"- `{act}` -- {desc2}\n")
+                if low in existing and group_of.get(low) == "required" and allow_existing:
+                    for b in existing[low]:
+                        dm = re.match(r"`([^`]+)`(?:\s+on\s+`[^`]+`)?(?:\s+--\s+(.+))?", b)
+                        desc2 = dm.group(2) if dm and dm.group(2) else (desc or "support permission for discovery or execution")
+                        out_lines.append(f"- `{act}` -- {desc2}\n")
                 elif desc:
                     out_lines.append(f"- `{act}` -- {desc}\n")
                 else:
                     out_lines.append(f"- `{act}` -- support permission for discovery or execution\n")
             changed = True
-        # dropped actions
         for low in existing:
-            if group_of[low] == grp_key and low not in tf_lower:
+            if group_of[low] == grp_key and low not in tf_lower and allow_existing:
                 changed = True
         return out_lines
 
@@ -205,22 +246,33 @@ def sync_readme(d):
         new_lines.append("\n" + BASELINE_NOTE + "\n")
         changed = True
     cursor = 0
-    for i in own_bounds:
-        grp = "required" if "Required" in lines[i] else "helpful"
-        tf_actions = grants[grp]
-        # copy lines before this header
-        new_lines.extend(lines[cursor:i])
-        # keep the header line (+ any blank line directly after it stays with bullets)
-        new_lines.append(lines[i])
-        # find bullets span for this group
+    for i, grp, kind in all_groups:
         j = i + 1
         while j < len(lines) and not HEADER_RE.match(lines[j].strip()):
             j += 1
+        new_lines.extend(lines[cursor:i])
+        if kind == "other":
+            new_lines.extend(lines[i:j])  # copy header + bullets verbatim
+            cursor = j
+            continue
+        new_lines.append(lines[i])  # keep the header line
+        if kind == "user":
+            tf_actions = grants[grp]
+        else:
+            tf_actions = chain_role[1][grp]
         bullets = build_bullets(grp, tf_actions)
         if bullets:
             new_lines.extend(bullets)
         new_lines.append("\n")
         cursor = j
+    # chain scenarios with no existing role group: append one
+    if chain_role and not role_groups_existing:
+        role_name, role_grants = chain_role
+        new_lines.append(f"**Required** (`{role_name}`):\n")
+        role_bullets = build_bullets("required", role_grants["required"], allow_existing=True)
+        new_lines.extend(role_bullets or ["- *(see Terraform)\n"])
+        new_lines.append("\n")
+        changed = True
     new_lines.extend(lines[cursor:])
 
     new_section = "".join(new_lines)
