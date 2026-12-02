@@ -53,3 +53,8 @@ output "admin_user_for_cleanup_secret_access_key" {
   value       = aws_iam_access_key.admin_user_for_cleanup.secret
   sensitive   = true
 }
+
+output "recon_baseline_policy_arn" {
+  description = "ARN of the pl-recon-baseline situational-awareness policy (read-only IAM enumeration for blind lab play)"
+  value       = aws_iam_policy.recon_baseline.arn
+}

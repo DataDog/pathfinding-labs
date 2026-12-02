@@ -330,10 +330,11 @@ module "single_account_privesc_one_hop_to_admin_iam_002_iam_createaccesskey" {
   providers = {
     aws.prod = aws.prod
   }
-  account_id      = local.prod_account_id
-  environment     = "prod"
-  resource_suffix = random_string.resource_suffix.result
-  flag_value      = lookup(local.effective_flags, "iam-002-to-admin", "flag{MISSING}")
+  account_id                = local.prod_account_id
+  environment               = "prod"
+  resource_suffix           = random_string.resource_suffix.result
+  flag_value                = lookup(local.effective_flags, "iam-002-to-admin", "flag{MISSING}")
+  recon_baseline_policy_arn = module.prod_environment[0].recon_baseline_policy_arn
 }
 
 module "single_account_privesc_one_hop_to_admin_iam_003_iam_deleteaccesskey_createaccesskey" {
@@ -591,12 +592,13 @@ module "single_account_privesc_one_hop_to_admin_ecs_006_ecs_executecommand_descr
   providers = {
     aws.prod = aws.prod
   }
-  account_id      = local.prod_account_id
-  environment     = "prod"
-  resource_suffix = random_string.resource_suffix.result
-  vpc_id          = module.prod_environment[0].vpc_id
-  subnet_id       = module.prod_environment[0].subnet1_id
-  flag_value      = lookup(local.effective_flags, "ecs-006-to-admin", "flag{MISSING}")
+  account_id                = local.prod_account_id
+  environment               = "prod"
+  resource_suffix           = random_string.resource_suffix.result
+  vpc_id                    = module.prod_environment[0].vpc_id
+  subnet_id                 = module.prod_environment[0].subnet1_id
+  flag_value                = lookup(local.effective_flags, "ecs-006-to-admin", "flag{MISSING}")
+  recon_baseline_policy_arn = module.prod_environment[0].recon_baseline_policy_arn
 }
 
 module "single_account_privesc_one_hop_to_admin_ecs_007_iam_passrole_ecs_starttask_ecs_registercontainerinstance" {
@@ -645,10 +647,11 @@ module "single_account_privesc_one_hop_to_admin_sts_001_sts_assumerole" {
   providers = {
     aws.prod = aws.prod
   }
-  account_id      = local.prod_account_id
-  environment     = "prod"
-  resource_suffix = random_string.resource_suffix.result
-  flag_value      = lookup(local.effective_flags, "sts-001-to-admin", "flag{MISSING}")
+  account_id                = local.prod_account_id
+  environment               = "prod"
+  resource_suffix           = random_string.resource_suffix.result
+  flag_value                = lookup(local.effective_flags, "sts-001-to-admin", "flag{MISSING}")
+  recon_baseline_policy_arn = module.prod_environment[0].recon_baseline_policy_arn
 }
 
 module "single_account_privesc_one_hop_to_admin_iam_012_iam_updateassumerolepolicy" {
@@ -959,10 +962,11 @@ module "single_account_privesc_one_hop_to_admin_lambda_003_lambda_updatefunction
   providers = {
     aws.prod = aws.prod
   }
-  account_id      = local.prod_account_id
-  environment     = "prod"
-  resource_suffix = random_string.resource_suffix.result
-  flag_value      = lookup(local.effective_flags, "lambda-003-to-admin", "flag{MISSING}")
+  account_id                = local.prod_account_id
+  environment               = "prod"
+  resource_suffix           = random_string.resource_suffix.result
+  flag_value                = lookup(local.effective_flags, "lambda-003-to-admin", "flag{MISSING}")
+  recon_baseline_policy_arn = module.prod_environment[0].recon_baseline_policy_arn
 }
 
 module "single_account_privesc_one_hop_to_admin_lambda_005_lambda_updatefunctioncode_lambda_addpermission" {
@@ -995,12 +999,13 @@ module "single_account_privesc_one_hop_to_admin_ssm_002_ssm_sendcommand" {
   providers = {
     aws.prod = aws.prod
   }
-  account_id      = local.prod_account_id
-  environment     = "prod"
-  resource_suffix = random_string.resource_suffix.result
-  vpc_id          = module.prod_environment[0].vpc_id
-  subnet_id       = module.prod_environment[0].subnet1_id
-  flag_value      = lookup(local.effective_flags, "ssm-002-to-admin", "flag{MISSING}")
+  account_id                = local.prod_account_id
+  environment               = "prod"
+  resource_suffix           = random_string.resource_suffix.result
+  vpc_id                    = module.prod_environment[0].vpc_id
+  subnet_id                 = module.prod_environment[0].subnet1_id
+  flag_value                = lookup(local.effective_flags, "ssm-002-to-admin", "flag{MISSING}")
+  recon_baseline_policy_arn = module.prod_environment[0].recon_baseline_policy_arn
 }
 
 module "single_account_privesc_one_hop_to_admin_ssm_003_ssm_createdocument_ssm_startautomationexecution" {
@@ -1059,12 +1064,13 @@ module "single_account_privesc_one_hop_to_admin_ec2instanceconnect_003_ec2_insta
   providers = {
     aws.prod = aws.prod
   }
-  account_id      = local.prod_account_id
-  environment     = "prod"
-  resource_suffix = random_string.resource_suffix.result
-  vpc_id          = module.prod_environment[0].vpc_id
-  subnet_id       = module.prod_environment[0].subnet1_id
-  flag_value      = lookup(local.effective_flags, "ec2instanceconnect-003-to-admin", "flag{MISSING}")
+  account_id                = local.prod_account_id
+  environment               = "prod"
+  resource_suffix           = random_string.resource_suffix.result
+  vpc_id                    = module.prod_environment[0].vpc_id
+  subnet_id                 = module.prod_environment[0].subnet1_id
+  flag_value                = lookup(local.effective_flags, "ec2instanceconnect-003-to-admin", "flag{MISSING}")
+  recon_baseline_policy_arn = module.prod_environment[0].recon_baseline_policy_arn
 }
 
 module "single_account_privesc_one_hop_to_admin_ec2_002_ec2_modifyinstanceattribute_stopinstances_startinstances" {
@@ -1347,10 +1353,11 @@ module "single_account_privesc_one_hop_to_admin_scheduler_001" {
     aws.prod = aws.prod
   }
 
-  account_id      = local.prod_account_id
-  environment     = "prod"
-  resource_suffix = random_string.resource_suffix.result
-  flag_value      = lookup(local.effective_flags, "scheduler-001-to-admin", "flag{MISSING}")
+  account_id                = local.prod_account_id
+  environment               = "prod"
+  resource_suffix           = random_string.resource_suffix.result
+  flag_value                = lookup(local.effective_flags, "scheduler-001-to-admin", "flag{MISSING}")
+  recon_baseline_policy_arn = module.prod_environment[0].recon_baseline_policy_arn
 }
 
 ##############################################################################
