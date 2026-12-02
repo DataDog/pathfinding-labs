@@ -55,11 +55,12 @@ permissions:
           purpose: "Find instance profiles with privileged roles"
         - permission: "ec2:CreateTags"
           purpose: "Tag resources created during the attack (support)"
+        - permission: ec2:DescribeSecurityGroups
+          purpose: Discover available security groups when launching an instance
+
 # =============================================================================
 # MITRE ATT&CK
 # =============================================================================
-        - permission: ec2:DescribeSecurityGroups
-          purpose: Discover available security groups when launching an instance
 mitre_attack:
   tactics:
     - "TA0004 - Privilege Escalation"

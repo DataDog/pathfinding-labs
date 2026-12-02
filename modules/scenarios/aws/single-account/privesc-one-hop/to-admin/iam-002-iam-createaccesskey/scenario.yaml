@@ -53,14 +53,14 @@ permissions:
 
         - permission: "iam:ListAttachedUserPolicies"
           purpose: "Identify users with admin permissions"
-
-# =============================================================================
-# MITRE ATT&CK
-# =============================================================================
         - permission: iam:GetLoginProfile
           purpose: Check whether target users have console login profiles
         - permission: iam:ListAccessKeys
           purpose: List existing access keys for target users
+
+# =============================================================================
+# MITRE ATT&CK
+# =============================================================================
 mitre_attack:
   tactics:
     - "TA0004 - Privilege Escalation"

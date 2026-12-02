@@ -67,10 +67,6 @@ permissions:
           purpose: "Check per-instance deployment lifecycle status"
         - permission: "s3:ListAllMyBuckets"
           purpose: "Discover S3 buckets in the account"
-
-# =============================================================================
-# REQUIRED PRECONDITIONS
-# =============================================================================
         - permission: codedeploy:ListApplications
           purpose: Discover CodeDeploy applications to target
         - permission: codedeploy:ListDeploymentGroups
@@ -79,6 +75,10 @@ permissions:
           purpose: Check whether target users have console login profiles
         - permission: iam:ListAccessKeys
           purpose: List existing access keys for target users
+
+# =============================================================================
+# REQUIRED PRECONDITIONS
+# =============================================================================
 required_preconditions:
   - type: "aws-resource"
     resource: "aws_instance"

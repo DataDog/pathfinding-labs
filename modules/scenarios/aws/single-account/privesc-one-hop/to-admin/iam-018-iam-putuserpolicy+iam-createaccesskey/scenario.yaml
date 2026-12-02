@@ -57,11 +57,12 @@ permissions:
           purpose: "View target user's inline policies"
         - permission: "iam:ListAccessKeys"
           purpose: "List existing access keys for target user"
+        - permission: iam:GetLoginProfile
+          purpose: Check whether target users have console login profiles
+
 # =============================================================================
 # MITRE ATT&CK
 # =============================================================================
-        - permission: iam:GetLoginProfile
-          purpose: Check whether target users have console login profiles
 mitre_attack:
   tactics:
     - "TA0004 - Privilege Escalation"

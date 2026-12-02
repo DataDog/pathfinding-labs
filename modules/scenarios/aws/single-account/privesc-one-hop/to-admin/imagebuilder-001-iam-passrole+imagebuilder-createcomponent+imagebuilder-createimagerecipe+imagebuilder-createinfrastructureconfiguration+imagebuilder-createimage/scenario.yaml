@@ -84,6 +84,10 @@ permissions:
 
         - permission: "iam:ListAttachedUserPolicies"
           purpose: "Verify privilege escalation success by listing attached policies"
+        - permission: ec2:DescribeSubnets
+          purpose: Discover subnets for the Image Builder infrastructure configuration
+        - permission: ec2:DescribeSecurityGroups
+          purpose: Discover security groups for the Image Builder infrastructure configuration
 
 # =============================================================================
 # PREREQUISITES
@@ -97,10 +101,6 @@ permissions:
 # =============================================================================
 # MITRE ATT&CK
 # =============================================================================
-        - permission: ec2:DescribeSubnets
-          purpose: Discover subnets for the Image Builder infrastructure configuration
-        - permission: ec2:DescribeSecurityGroups
-          purpose: Discover security groups for the Image Builder infrastructure configuration
 mitre_attack:
   tactics:
     - "TA0004 - Privilege Escalation"

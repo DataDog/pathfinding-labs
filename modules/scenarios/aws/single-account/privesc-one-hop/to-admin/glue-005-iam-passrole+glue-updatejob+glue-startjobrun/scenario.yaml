@@ -57,11 +57,12 @@ permissions:
           purpose: "List job runs to monitor execution status"
         - permission: "s3:ListAllMyBuckets"
           purpose: "Discover S3 buckets in the account"
+        - permission: glue:ListJobs
+          purpose: Discover Glue jobs to target
+
 # =============================================================================
 # MITRE ATT&CK
 # =============================================================================
-        - permission: glue:ListJobs
-          purpose: Discover Glue jobs to target
 mitre_attack:
   tactics:
     - "TA0004 - Privilege Escalation"

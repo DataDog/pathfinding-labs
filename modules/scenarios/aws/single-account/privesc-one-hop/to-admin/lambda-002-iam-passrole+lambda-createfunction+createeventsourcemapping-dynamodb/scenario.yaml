@@ -72,11 +72,12 @@ permissions:
           purpose: "Discover privileged roles available for PassRole"
         - permission: "dynamodb:PutItem"
           purpose: "Trigger Lambda execution by inserting test record (demo only)"
+        - permission: dynamodb:ListTables
+          purpose: Discover DynamoDB tables with streams to target
+
 # =============================================================================
 # MITRE ATT&CK
 # =============================================================================
-        - permission: dynamodb:ListTables
-          purpose: Discover DynamoDB tables with streams to target
 mitre_attack:
   tactics:
     - "TA0004 - Privilege Escalation"
