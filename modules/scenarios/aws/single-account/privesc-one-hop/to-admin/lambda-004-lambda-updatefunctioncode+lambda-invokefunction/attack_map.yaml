@@ -99,7 +99,7 @@ attackMap:
         - description: "Verify administrator access was granted"
           command: "aws iam list-attached-user-policies --user-name pl-prod-lambda-004-to-admin-starting-user"
         - description: "Confirm admin access by listing IAM users"
-          command: "aws iam list-users --max-items 3 --output table"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/lambda-004-to-admin --query 'Parameter.Value' --output text"
 
     - from: target-role
       to: ctf-flag

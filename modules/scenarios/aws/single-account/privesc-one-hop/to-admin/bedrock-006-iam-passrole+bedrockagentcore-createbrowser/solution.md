@@ -8,7 +8,7 @@ This is the same PassRole attack surface as bedrock-003 (Runtime) and bedrock-00
 
 ## The Challenge
 
-You start as `pl-prod-bedrock-006-to-admin-starting-user`, an IAM user with a narrow set of permissions. You have `iam:PassRole` on the target admin role and the bedrock-agentcore permissions needed to create a Custom Browser and establish a CDP session against it. You cannot list IAM users, assume roles directly, or take any other privileged action in the account.
+You start as `pl-prod-bedrock-006-to-admin-starting-user`, an IAM user with a narrow set of permissions. You have `iam:PassRole` on the target admin role and the bedrock-agentcore permissions needed to create a Custom Browser and establish a CDP session against it. You cannot assume roles directly, or take any other privileged action in the account.
 
 Your goal is to obtain temporary credentials for `pl-prod-bedrock-006-to-admin-target-role`, an IAM role with `AdministratorAccess`. That role trusts `bedrock-agentcore.amazonaws.com` as a service principal, which means it can be passed to an AgentCore Custom Browser as its execution role.
 
@@ -26,7 +26,7 @@ aws sts get-caller-identity
 Confirm you don't have admin access yet:
 
 ```bash
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/bedrock-006-to-admin --query 'Parameter.Value' --output text
 # AccessDenied
 ```
 
@@ -208,7 +208,7 @@ aws sts get-caller-identity --query 'Arn' --output text
 Verify administrator access by performing an action your original user could not:
 
 ```bash
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/bedrock-006-to-admin --query 'Parameter.Value' --output text
 # Returns a table of IAM users -- you now have full admin access
 ```
 

@@ -20,7 +20,7 @@ First, let's confirm who we are and what we cannot do yet:
 aws sts get-caller-identity --query 'Arn' --output text
 # arn:aws:iam::<account_id>:user/pl-prod-ecs-003-to-admin-starting-user
 
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/ecs-003-to-admin --query 'Parameter.Value' --output text
 # AccessDenied -- we don't have admin permissions yet
 ```
 
@@ -159,7 +159,7 @@ aws iam list-attached-user-policies \
 Now try listing IAM users — an action that was blocked before:
 
 ```bash
-aws iam list-users --max-items 3
+aws ssm get-parameter --name /pathfinding-labs/flags/ecs-003-to-admin --query 'Parameter.Value' --output text
 # Returns a list of users -- you have admin access
 ```
 

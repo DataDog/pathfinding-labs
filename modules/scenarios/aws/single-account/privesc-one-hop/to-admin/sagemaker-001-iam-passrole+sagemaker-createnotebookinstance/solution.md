@@ -8,7 +8,7 @@ The attack was documented by Spencer Gietzen of Rhino Security Labs in 2019 as p
 
 ## The Challenge
 
-You have obtained credentials for the IAM user `pl-prod-sagemaker-001-to-admin-starting-user`. This user has limited permissions — they cannot list IAM users or perform any administrative actions directly. Your goal is to reach the `pl-prod-sagemaker-001-to-admin-passable-role`, which carries `AdministratorAccess`.
+You have obtained credentials for the IAM user `pl-prod-sagemaker-001-to-admin-starting-user`. This user has limited permissions — they cannot perform any administrative actions directly. Your goal is to reach the `pl-prod-sagemaker-001-to-admin-passable-role`, which carries `AdministratorAccess`.
 
 The key observation: this user can pass IAM roles to SageMaker (`iam:PassRole`) and create notebook instances (`sagemaker:CreateNotebookInstance`). There is an admin role in the account that trusts `sagemaker.amazonaws.com` as a service principal. That combination is all you need.
 
@@ -20,7 +20,7 @@ Start by confirming your identity and verifying that you don't already have admi
 aws sts get-caller-identity --query 'Arn' --output text
 # arn:aws:iam::{account_id}:user/pl-prod-sagemaker-001-to-admin-starting-user
 
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/sagemaker-001-to-admin --query 'Parameter.Value' --output text
 # AccessDenied -- good, confirms no admin yet
 ```
 
@@ -89,7 +89,7 @@ aws iam list-attached-user-policies \
   --query 'AttachedPolicies[*].PolicyArn' --output text
 # arn:aws:iam::aws:policy/AdministratorAccess
 
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/sagemaker-001-to-admin --query 'Parameter.Value' --output text
 # Success -- full IAM enumeration now works
 ```
 

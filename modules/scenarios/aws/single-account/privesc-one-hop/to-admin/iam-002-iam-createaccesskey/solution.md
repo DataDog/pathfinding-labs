@@ -27,14 +27,14 @@ aws sts get-caller-identity --query 'Arn' --output text
 Try something admin-level to confirm you're limited:
 
 ```bash
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-002-to-admin --query 'Parameter.Value' --output text
 # An error occurred (AccessDenied) ...
 ```
 
 Good — we're working with minimal permissions. Now let's look at what we can do. The helpful permissions (`iam:ListUsers`, `iam:GetUser`, `iam:ListAttachedUserPolicies`) let you discover the target:
 
 ```bash
-aws iam list-users --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-002-to-admin --query 'Parameter.Value' --output text
 ```
 
 You'll see `pl-prod-iam-002-to-admin-target-user` in the list. Checking its attached policies reveals `AdministratorAccess`. That's your target.
@@ -71,7 +71,7 @@ You are now operating as the admin user.
 With the admin user's credentials, the earlier `AccessDenied` call now succeeds:
 
 ```bash
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-002-to-admin --query 'Parameter.Value' --output text
 ```
 
 You should see the full list of IAM users in the account. From here you have `AdministratorAccess` — full control over the AWS account.

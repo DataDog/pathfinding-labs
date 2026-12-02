@@ -68,7 +68,7 @@ Now verify that you cannot yet perform admin-level actions:
 
 ```bash
 # This should fail with AccessDenied
-echo 'aws iam list-users --max-items 1' > step.sh
+echo 'aws ssm get-parameter --name /pathfinding-labs/flags/ecs-007-to-admin --query 'Parameter.Value' --output text' > step.sh
 on step.sh
 ```
 
@@ -211,7 +211,7 @@ Once the task stops with exit code 0, allow a few seconds for IAM propagation, t
 
 ```bash
 # This should now succeed
-echo 'aws iam list-users --max-items 3' > step.sh
+echo 'aws ssm get-parameter --name /pathfinding-labs/flags/ecs-007-to-admin --query 'Parameter.Value' --output text' > step.sh
 on step.sh
 ```
 

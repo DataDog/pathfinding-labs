@@ -34,7 +34,7 @@ aws iam get-group \
 Confirm the current permissions are limited by attempting a privileged call:
 
 ```bash
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-011-to-admin --query 'Parameter.Value' --output text
 # An error occurred (AccessDenied) -- no admin access yet
 ```
 
@@ -70,7 +70,7 @@ Wait a few seconds for IAM policy propagation, then verify that administrator ac
 # Allow up to 15 seconds for IAM propagation
 sleep 15
 
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-011-to-admin --query 'Parameter.Value' --output text
 # Returns a table of IAM users -- administrator access confirmed
 ```
 

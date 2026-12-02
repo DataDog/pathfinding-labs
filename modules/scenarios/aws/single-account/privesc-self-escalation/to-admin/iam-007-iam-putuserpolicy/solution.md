@@ -32,7 +32,7 @@ aws sts get-caller-identity --query 'Arn' --output text
 You should see your starting user ARN. Now test whether you have any meaningful permissions yet — try listing IAM users:
 
 ```bash
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-007-to-admin --query 'Parameter.Value' --output text
 ```
 
 This should return an `AccessDenied` error, confirming you currently have limited permissions. Check your inline and managed policies to understand exactly what you hold:
@@ -76,7 +76,7 @@ sleep 15
 Now test whether the escalation worked by exercising a permission you definitely did not have before:
 
 ```bash
-aws iam list-users --max-items 5 --query 'Users[*].UserName' --output text
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-007-to-admin --query 'Parameter.Value' --output text
 ```
 
 If you get a list of IAM usernames rather than an `AccessDenied` error, you have administrator access. You can also check S3:

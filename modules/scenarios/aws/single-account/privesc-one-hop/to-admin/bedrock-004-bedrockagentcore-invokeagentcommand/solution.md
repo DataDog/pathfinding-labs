@@ -37,7 +37,7 @@ aws sts get-caller-identity
 Before touching the runtime, confirm you're starting from nothing:
 
 ```bash
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/bedrock-004-to-admin --query 'Parameter.Value' --output text
 # AccessDenied — no admin access yet
 ```
 
@@ -110,7 +110,7 @@ aws sts get-caller-identity
 Prove admin access with something the starting user could never do:
 
 ```bash
-aws iam list-users --max-items 3
+aws ssm get-parameter --name /pathfinding-labs/flags/bedrock-004-to-admin --query 'Parameter.Value' --output text
 ```
 
 If you see a list of IAM users, the escalation worked. You went from one low-privilege API permission to full account administrator in a single API call.

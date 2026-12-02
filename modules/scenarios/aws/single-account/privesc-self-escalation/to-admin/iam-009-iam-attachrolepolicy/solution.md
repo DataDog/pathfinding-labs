@@ -70,7 +70,7 @@ aws sts get-caller-identity
 Try listing IAM users to confirm you don't yet have admin access:
 
 ```bash
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-009-to-admin --query 'Parameter.Value' --output text
 # Expected: AccessDenied
 ```
 
@@ -103,7 +103,7 @@ aws iam list-attached-role-policies \
 You should see `arn:aws:iam::aws:policy/AdministratorAccess` in the output. Now test admin access directly:
 
 ```bash
-aws iam list-users --max-items 5 --query 'Users[*].UserName' --output text
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-009-to-admin --query 'Parameter.Value' --output text
 ```
 
 This should succeed. You now have full administrator access operating as `pl-prod-iam-009-to-admin-starting-role`.

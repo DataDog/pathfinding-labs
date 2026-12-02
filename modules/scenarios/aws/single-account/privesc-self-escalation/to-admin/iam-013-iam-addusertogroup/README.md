@@ -86,7 +86,7 @@ For a narrative, step-by-step walkthrough of this attack (CTF writeup style), se
 The script will:
 1. Retrieve starting user credentials from Terraform outputs
 2. Verify identity as `pl-prod-iam-013-to-admin-user`
-3. Confirm the user currently lacks admin permissions (cannot list IAM users)
+3. Confirm the user currently lacks admin permissions (cannot read the CTF flag)
 4. Execute `iam:AddUserToGroup` to add the user to `pl-prod-iam-013-to-admin-group`
 5. Wait for IAM policy propagation and verify administrator access is granted
 6. Capture the CTF flag from SSM Parameter Store using the newly gained admin access

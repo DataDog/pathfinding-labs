@@ -56,7 +56,7 @@ attackMap:
         - description: "Assume the admin role to obtain elevated credentials"
           command: "aws sts assume-role --role-arn \"arn:aws:iam::{account_id}:role/pl-prod-sts-001-to-admin-target-role\" --role-session-name \"sts-001-demo-session\""
         - description: "Verify the new identity and confirm admin access"
-          command: "aws iam list-users --max-items 3 --output table"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/sts-001-to-admin --query 'Parameter.Value' --output text"
 
     - from: target-role
       to: ctf-flag

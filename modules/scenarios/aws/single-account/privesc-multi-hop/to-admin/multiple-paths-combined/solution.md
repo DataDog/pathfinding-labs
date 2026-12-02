@@ -24,7 +24,7 @@ unset AWS_SESSION_TOKEN
 aws sts get-caller-identity
 # You should see: pl-pathfinding-starting-user-prod
 
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/multiple-paths-combined-to-admin --query 'Parameter.Value' --output text
 # AccessDenied -- good, no admin access yet
 ```
 
@@ -254,7 +254,7 @@ export AWS_SECRET_ACCESS_KEY=$(echo "$ADMIN_CREDS" | jq -r '.Credentials.SecretA
 export AWS_SESSION_TOKEN=$(echo "$ADMIN_CREDS" | jq -r '.Credentials.SessionToken')
 
 aws sts get-caller-identity
-aws iam list-users --max-items 5 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/multiple-paths-combined-to-admin --query 'Parameter.Value' --output text --max-items 5 --output table
 ```
 
 If `iam:ListUsers` returns results, you have administrator access. The escalation is complete.

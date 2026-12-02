@@ -73,7 +73,7 @@ attackMap:
             --role-arn arn:aws:iam::{account_id}:role/pl-prod-iam-016-to-admin-target-role
             --role-session-name privesc-session
         - description: "Verify administrator access"
-          command: "aws iam list-users"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/iam-016-to-admin --query 'Parameter.Value' --output text"
 
     - from: target-role
       to: ctf-flag

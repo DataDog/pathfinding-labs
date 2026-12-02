@@ -28,7 +28,7 @@ First, confirm your identity and verify you don't already have admin access:
 aws sts get-caller-identity
 # Should show pl-prod-lambda-006-to-admin-starting-user
 
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/lambda-006-to-admin --query 'Parameter.Value' --output text
 # Should fail with AccessDenied
 ```
 
@@ -146,7 +146,7 @@ aws iam list-attached-user-policies \
   --query 'AttachedPolicies[*].PolicyArn'
 # Should show arn:aws:iam::aws:policy/AdministratorAccess
 
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/lambda-006-to-admin --query 'Parameter.Value' --output text
 # Should now succeed — you have admin access
 ```
 

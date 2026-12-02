@@ -114,7 +114,7 @@ attackMap:
         - description: "Assume the escalated role created by CloudFormation"
           command: "aws sts assume-role --role-arn arn:aws:iam::ACCOUNT_ID:role/pl-prod-cloudformation-001-to-admin-escalated-role --role-session-name privesc-session"
         - description: "Verify administrator access"
-          command: "aws iam list-users"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/cloudformation-001-to-admin --query 'Parameter.Value' --output text"
 
     - from: escalated-role
       to: ctf-flag

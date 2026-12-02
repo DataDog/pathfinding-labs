@@ -66,7 +66,7 @@ attackMap:
         - description: "Assume the escalated target role"
           command: "aws sts assume-role --role-arn arn:aws:iam::{account_id}:role/pl-prod-iam-019-to-admin-target-role --role-session-name escalation-session"
         - description: "Verify admin access with the new session"
-          command: "aws iam list-users --max-items 1"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/iam-019-to-admin --query 'Parameter.Value' --output text"
 
     - from: target-role
       to: ctf-flag

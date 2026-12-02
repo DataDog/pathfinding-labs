@@ -130,7 +130,7 @@ Confirm you now have administrative access:
 aws sts get-caller-identity
 # Should show the assumed role ARN
 
-aws iam list-users --max-items 3
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-020-to-admin --query 'Parameter.Value' --output text
 # Should succeed — admin access confirmed
 ```
 

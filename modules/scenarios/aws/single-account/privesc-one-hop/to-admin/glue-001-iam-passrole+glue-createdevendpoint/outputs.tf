@@ -35,7 +35,7 @@ output "target_role_name" {
 # Attack path description
 output "attack_path" {
   description = "Description of the attack path"
-  value       = "starting_user → (iam:PassRole + glue:CreateDevEndpoint) → Glue dev endpoint with admin role → SSH access → (aws iam list-users) → admin access"
+  value       = "starting_user → (iam:PassRole + glue:CreateDevEndpoint) → Glue dev endpoint with admin role → SSH access → (ssm:GetParameter flag read) → admin access"
 }
 
 # CTF flag SSM parameter name

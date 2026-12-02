@@ -27,7 +27,7 @@ First, let's confirm your current identity and verify you don't already have adm
 aws sts get-caller-identity
 # => arn:aws:iam::{account_id}:user/pl-prod-codebuild-004-to-admin-starting-user
 
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/codebuild-004-to-admin --query 'Parameter.Value' --output text
 # => AccessDenied — good, no admin yet
 ```
 
@@ -116,10 +116,10 @@ sleep 15
 
 ## Verification
 
-Now verify your escalated permissions by attempting to list IAM users — an operation that requires admin access:
+Now verify your escalated permissions by reading the CTF flag — an operation that requires `ssm:GetParameter`, which only the escalated principal has:
 
 ```bash
-aws iam list-users --max-items 3
+aws ssm get-parameter --name /pathfinding-labs/flags/codebuild-004-to-admin --query 'Parameter.Value' --output text
 ```
 
 Success means the buildspec ran as `pl-prod-codebuild-004-to-admin-target-role`, which called `iam:AttachUserPolicy` to attach `AdministratorAccess` to your starting user. Your starting user credentials now have full administrator access.

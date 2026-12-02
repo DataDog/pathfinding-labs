@@ -154,7 +154,7 @@ aws sts get-caller-identity
 You should see output identifying the session as `pl-prod-lambda-execution-role` in the prod account. Try a privileged action to confirm full admin access:
 
 ```bash
-aws iam list-users
+aws ssm get-parameter --name /pathfinding-labs/flags/lambda-invoke-update-to-admin --query 'Parameter.Value' --output text
 ```
 
 ## Capture the Flag

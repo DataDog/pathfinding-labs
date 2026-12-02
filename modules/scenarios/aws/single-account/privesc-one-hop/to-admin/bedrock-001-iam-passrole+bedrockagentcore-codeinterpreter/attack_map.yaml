@@ -80,7 +80,7 @@ attackMap:
         - description: "Start a code interpreter session and invoke credential extraction code (via Python/boto3)"
           command: "python3 /tmp/extract_bedrock_creds.py $INTERPRETER_ID $AWS_REGION"
         - description: "Verify admin access with extracted credentials"
-          command: "aws iam list-users --max-items 3 --output table"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/bedrock-001-to-admin --query 'Parameter.Value' --output text"
 
     - from: target-role
       to: ctf-flag

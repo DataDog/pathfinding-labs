@@ -8,7 +8,7 @@ This scenario is particularly dangerous in environments where development endpoi
 
 ## The Challenge
 
-You start as `pl-prod-glue-002-to-admin-starting-user`, an IAM user with `glue:UpdateDevEndpoint` (and the helpful permissions `glue:GetDevEndpoint` and `glue:GetDevEndpoints`). You have no administrative access — attempting `aws iam list-users` will fail immediately.
+You start as `pl-prod-glue-002-to-admin-starting-user`, an IAM user with `glue:UpdateDevEndpoint` (and the helpful permissions `glue:GetDevEndpoint` and `glue:GetDevEndpoints`). You have no administrative access — attempting `aws ssm get-parameter --name /pathfinding-labs/flags/glue-002-to-admin --query 'Parameter.Value' --output text` will fail immediately.
 
 Somewhere in this AWS account, a Glue development endpoint named `pl-prod-glue-002-to-admin-endpoint` is already running. That endpoint was provisioned with `pl-prod-glue-002-to-admin-target-role` attached — a role that carries `AdministratorAccess`. Your goal is to reach that role and prove you have admin access.
 
@@ -20,7 +20,7 @@ First, verify your identity and confirm what you cannot do yet:
 aws sts get-caller-identity --query 'Arn' --output text
 # arn:aws:iam::<account_id>:user/pl-prod-glue-002-to-admin-starting-user
 
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/glue-002-to-admin --query 'Parameter.Value' --output text
 # AccessDenied
 ```
 
@@ -91,7 +91,7 @@ ssh -i /tmp/glue_attack_key \
   -o StrictHostKeyChecking=no \
   -o UserKnownHostsFile=/dev/null \
   "glue@${ENDPOINT_ADDRESS}" \
-  "aws iam list-users --max-items 3 --output table"
+  "aws ssm get-parameter --name /pathfinding-labs/flags/glue-002-to-admin --query 'Parameter.Value' --output text"
 ```
 
 ## Verification
@@ -102,7 +102,7 @@ From inside the SSH session, confirm which identity is running:
 ssh -i /tmp/glue_attack_key "glue@${ENDPOINT_ADDRESS}" "aws sts get-caller-identity"
 ```
 
-The `Arn` field will contain `pl-prod-glue-002-to-admin-target-role`, confirming you are executing as the administrative role. Successful execution of `aws iam list-users` proves `AdministratorAccess` is in effect.
+The `Arn` field will contain `pl-prod-glue-002-to-admin-target-role`, confirming you are executing as the administrative role. Successful execution of `aws ssm get-parameter --name /pathfinding-labs/flags/glue-002-to-admin --query 'Parameter.Value' --output text` proves `AdministratorAccess` is in effect.
 
 ## Capture the Flag
 

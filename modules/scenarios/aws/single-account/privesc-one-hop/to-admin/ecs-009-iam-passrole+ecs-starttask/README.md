@@ -101,7 +101,7 @@ The script will:
 4. Launch the existing task definition via `ecs:StartTask` with `--overrides` substituting the admin task role and a malicious container command
 5. Wait for the ECS task to reach `STOPPED` status and confirm a zero exit code
 6. Wait for IAM policy changes to propagate, then verify `AdministratorAccess` is attached to the starting user
-7. Confirm admin access by successfully calling `aws iam list-users`
+7. Confirm admin access by reading the CTF flag from SSM
 8. Capture the CTF flag from SSM Parameter Store using the newly gained admin permissions
 
 #### Resources Created by Attack Script

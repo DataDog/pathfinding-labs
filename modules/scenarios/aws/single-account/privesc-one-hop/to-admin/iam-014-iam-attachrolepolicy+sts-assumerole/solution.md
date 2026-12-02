@@ -8,7 +8,7 @@ This pattern is particularly dangerous because it may appear safe at first glanc
 
 ## The Challenge
 
-You start as the IAM user `pl-prod-iam-014-to-admin-starting-user`. This user has no administrative permissions — attempting to list IAM users or perform any privileged action will fail. Your goal is to obtain full administrative access to the AWS account.
+You start as the IAM user `pl-prod-iam-014-to-admin-starting-user`. This user has no administrative permissions — attempting to read the CTF flag or perform any privileged action will fail. Your goal is to obtain full administrative access to the AWS account.
 
 You have been handed credentials for this user (available via Terraform outputs). Two permissions stand out in your policy: `iam:AttachRolePolicy` scoped to `pl-prod-iam-014-to-admin-target-role`, and `sts:AssumeRole` also scoped to that same role. The target role itself starts with minimal permissions. You need to connect those two capabilities to climb to admin.
 
@@ -28,7 +28,7 @@ aws sts get-caller-identity --query 'Arn' --output text
 Confirm you don't have admin access yet — this establishes your baseline:
 
 ```bash
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-014-to-admin --query 'Parameter.Value' --output text
 # An error occurred (AccessDenied) when calling the ListUsers operation: ...
 ```
 
@@ -79,7 +79,7 @@ export AWS_SESSION_TOKEN=$(echo $CREDENTIALS | jq -r '.SessionToken')
 With the assumed role credentials active, confirm you now have administrative access:
 
 ```bash
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-014-to-admin --query 'Parameter.Value' --output text
 ```
 
 This time the call succeeds. You are now operating as `pl-prod-iam-014-to-admin-target-role` with full `AdministratorAccess` permissions.

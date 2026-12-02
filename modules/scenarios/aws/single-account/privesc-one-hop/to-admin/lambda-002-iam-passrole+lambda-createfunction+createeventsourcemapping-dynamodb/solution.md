@@ -29,7 +29,7 @@ aws sts get-caller-identity --query 'Arn' --output text
 Verify you don't already have admin access:
 
 ```bash
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/lambda-002-to-admin --query 'Parameter.Value' --output text
 # AccessDenied -- as expected
 ```
 
@@ -154,7 +154,7 @@ aws iam list-attached-user-policies \
 Now confirm you have full admin access:
 
 ```bash
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/lambda-002-to-admin --query 'Parameter.Value' --output text
 # Successfully lists IAM users -- admin access confirmed
 ```
 

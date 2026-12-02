@@ -118,7 +118,7 @@ You should see `AdministratorAccess` in the results.
 Still using your original starting-user credentials (the same access key and secret you started with — no new credentials needed), verify admin access:
 
 ```bash
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/batch-002-to-admin --query 'Parameter.Value' --output text
 ```
 
 If that returns a list of users, you have administrator access. The starting user's IAM identity is unchanged, but its effective permissions now include everything in the account.

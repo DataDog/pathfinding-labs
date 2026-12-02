@@ -93,7 +93,7 @@ The script will:
 4. Create the Glue dev endpoint, passing the admin role via `iam:PassRole`
 5. Poll endpoint status every 30 seconds until it reaches `READY` (typically 5-10 minutes)
 6. Retrieve the endpoint's public address
-7. SSH into the endpoint and execute `aws iam list-users` to verify admin access
+7. SSH into the endpoint and read the CTF flag to verify admin access
 8. Extract and display the caller identity from the endpoint to confirm the admin role is in use
 9. Retrieve the CTF flag from SSM Parameter Store via the SSH session on the endpoint
 

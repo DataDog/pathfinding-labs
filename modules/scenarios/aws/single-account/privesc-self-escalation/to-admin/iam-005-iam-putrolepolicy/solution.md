@@ -86,7 +86,7 @@ IAM policy changes propagate within a few seconds. Wait briefly before proceedin
 Confirm that the role now has administrator access by calling an API that requires elevated permissions:
 
 ```bash
-aws iam list-users
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-005-to-admin --query 'Parameter.Value' --output text
 ```
 
 If the call returns a list of IAM users, escalation succeeded. The role now has effective administrator access within the account.

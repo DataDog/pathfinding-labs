@@ -31,7 +31,7 @@ First, confirm who you are and verify you don't already have admin access:
 aws sts get-caller-identity --query 'Arn' --output text
 # arn:aws:iam::<account_id>:user/pl-prod-ec2-002-to-admin-starting-user
 
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/ec2-002-to-admin --query 'Parameter.Value' --output text
 # AccessDenied -- good, as expected
 ```
 
@@ -160,7 +160,7 @@ export AWS_ACCESS_KEY_ID=<extracted_key>
 export AWS_SECRET_ACCESS_KEY=<extracted_secret>
 export AWS_SESSION_TOKEN=<extracted_token>
 
-aws iam list-users --max-items 3
+aws ssm get-parameter --name /pathfinding-labs/flags/ec2-002-to-admin --query 'Parameter.Value' --output text
 # Successfully lists IAM users -- admin access confirmed
 ```
 

@@ -20,7 +20,7 @@ First, confirm who you are and verify you don't already have elevated access:
 aws sts get-caller-identity --query 'Arn' --output text
 # Should return: arn:aws:iam::{account_id}:user/pl-prod-iam-003-to-admin-starting-user
 
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-003-to-admin --query 'Parameter.Value' --output text
 # Should fail with AccessDenied — you don't have admin permissions yet
 ```
 
@@ -77,7 +77,7 @@ Confirm you're now operating as the admin user and have full administrative acce
 aws sts get-caller-identity --query 'Arn' --output text
 # Returns: arn:aws:iam::{account_id}:user/pl-prod-iam-003-to-admin-target-user
 
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-003-to-admin --query 'Parameter.Value' --output text
 # Succeeds — you now have AdministratorAccess
 ```
 

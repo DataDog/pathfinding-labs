@@ -107,7 +107,7 @@ attackMap:
         - description: "Monitor job status until completion"
           command: "aws sagemaker describe-processing-job --processing-job-name pl-prod-sagemaker-003-exploit-job --query 'ProcessingJobStatus'"
         - description: "Verify admin access after job completes"
-          command: "aws iam list-users --max-items 1"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/sagemaker-003-to-admin --query 'Parameter.Value' --output text"
 
     - from: passable-role
       to: ctf-flag

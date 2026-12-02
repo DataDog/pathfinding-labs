@@ -18,7 +18,7 @@ First, confirm your identity and verify that you do not already have admin acces
 aws sts get-caller-identity --query 'Arn' --output text
 # arn:aws:iam::{account_id}:user/pl-prod-gamelift-001-to-admin-starting-user
 
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/gamelift-001-to-admin --query 'Parameter.Value' --output text
 # AccessDenied — good, you're not admin yet
 ```
 
@@ -133,7 +133,7 @@ Once `AdministratorAccess` appears in the attached policies list, the escalation
 Wait about 15 seconds for IAM policy changes to propagate, then verify using the starting user's credentials:
 
 ```bash
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/gamelift-001-to-admin --query 'Parameter.Value' --output text
 # Successfully returns user list — you have admin access
 ```
 

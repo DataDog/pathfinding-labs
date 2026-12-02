@@ -29,7 +29,7 @@ aws sts get-caller-identity --query 'Arn' --output text
 # -> arn:aws:iam::<account_id>:user/pl-prod-apprunner-001-to-admin-starting-user
 
 # Confirm no admin access yet
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/apprunner-001-to-admin --query 'Parameter.Value' --output text
 # -> AccessDenied
 ```
 
@@ -97,7 +97,7 @@ aws iam list-attached-user-policies \
 # -> AdministratorAccess should appear in the list
 
 # Confirm admin access with your original credentials
-aws iam list-users
+aws ssm get-parameter --name /pathfinding-labs/flags/apprunner-001-to-admin --query 'Parameter.Value' --output text
 # -> Full list of IAM users — you now have admin access
 ```
 

@@ -25,7 +25,7 @@ First, verify who you are and confirm you don't already have admin access:
 aws sts get-caller-identity --query 'Arn' --output text
 # arn:aws:iam::{account_id}:user/pl-prod-glue-006-to-admin-starting-user
 
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/glue-006-to-admin --query 'Parameter.Value' --output text
 # AccessDenied -- good, no admin access yet
 ```
 
@@ -94,7 +94,7 @@ aws iam list-attached-user-policies --user-name pl-prod-glue-006-to-admin-starti
 # Should show AdministratorAccess
 
 # Confirm admin access
-aws iam list-users --max-items 3
+aws ssm get-parameter --name /pathfinding-labs/flags/glue-006-to-admin --query 'Parameter.Value' --output text
 # Should succeed now
 ```
 

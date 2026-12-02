@@ -21,10 +21,10 @@ aws sts get-caller-identity --query 'Arn' --output text
 # arn:aws:iam::{account_id}:user/pl-prod-iam-018-to-admin-starting-user
 ```
 
-Verify that the starting user can't do anything privileged yet — trying to list IAM users should fail:
+Verify that the starting user can't do anything privileged yet — trying to read the CTF flag from SSM should fail:
 
 ```bash
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-018-to-admin --query 'Parameter.Value' --output text
 # An error occurred (AccessDenied) ...
 ```
 
@@ -101,7 +101,7 @@ Now verify that we're operating as the target user and that we have admin access
 aws sts get-caller-identity --query 'Arn' --output text
 # arn:aws:iam::{account_id}:user/pl-prod-iam-018-to-admin-target-user
 
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-018-to-admin --query 'Parameter.Value' --output text
 # Successfully lists IAM users — admin access confirmed
 ```
 

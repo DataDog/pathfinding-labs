@@ -8,7 +8,7 @@ This technique was discovered by Spencer Gietzen of Rhino Security Labs in 2019 
 
 ## The Challenge
 
-You start with credentials for `pl-prod-sagemaker-003-to-admin-starting-user`. This user has a limited, targeted permission set: `iam:PassRole` scoped to `pl-prod-sagemaker-003-to-admin-passable-role`, `sagemaker:CreateProcessingJob`, and `s3:PutObject`/`s3:GetObject` on the scenario's S3 staging bucket. At the start, this user cannot list IAM users, list policies, or call any admin-level APIs.
+You start with credentials for `pl-prod-sagemaker-003-to-admin-starting-user`. This user has a limited, targeted permission set: `iam:PassRole` scoped to `pl-prod-sagemaker-003-to-admin-passable-role`, `sagemaker:CreateProcessingJob`, and `s3:PutObject`/`s3:GetObject` on the scenario's S3 staging bucket. At the start, this user cannot list policies, or call any admin-level APIs.
 
 Your goal is to reach effective administrator access — specifically by causing `AdministratorAccess` to be attached to the starting user. The path runs through SageMaker: you'll use the legitimate processing job infrastructure as an execution platform, running your own Python code under the admin role's identity.
 
@@ -20,7 +20,7 @@ First, let's confirm who you are and verify that you don't yet have admin access
 aws sts get-caller-identity --query 'Arn' --output text
 # arn:aws:iam::{account_id}:user/pl-prod-sagemaker-003-to-admin-starting-user
 
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/sagemaker-003-to-admin --query 'Parameter.Value' --output text
 # AccessDenied -- good, we don't have admin yet
 ```
 
@@ -150,7 +150,7 @@ aws iam list-attached-user-policies \
   --output text
 # arn:aws:iam::aws:policy/AdministratorAccess
 
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/sagemaker-003-to-admin --query 'Parameter.Value' --output text
 # Successfully returns users -- admin access confirmed
 ```
 

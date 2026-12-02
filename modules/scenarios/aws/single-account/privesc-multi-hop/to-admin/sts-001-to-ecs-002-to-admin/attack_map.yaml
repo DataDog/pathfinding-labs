@@ -116,7 +116,7 @@ attackMap:
         - description: "Wait for the task to complete"
           command: "aws ecs describe-tasks --cluster pl-prod-sts001-ecs002-attack-cluster --tasks $TASK_ARN --query 'tasks[0].lastStatus' --output text"
         - description: "Verify administrative access"
-          command: "aws iam list-users"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/sts-001-to-ecs-002-to-admin-to-admin --query 'Parameter.Value' --output text"
 
     - from: admin-role
       to: ctf-flag

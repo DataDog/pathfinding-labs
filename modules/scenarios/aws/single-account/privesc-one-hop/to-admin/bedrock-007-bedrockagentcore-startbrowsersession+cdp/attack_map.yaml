@@ -126,7 +126,7 @@ attackMap:
         - description: "Verify you are operating as the admin role"
           command: "aws sts get-caller-identity --query 'Arn' --output text"
         - description: "Confirm admin access with an action the starting user could not perform"
-          command: "aws iam list-users --max-items 3 --output table"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/bedrock-007-to-admin --query 'Parameter.Value' --output text"
         - description: "Retrieve the CTF flag"
           command: "aws ssm get-parameter --name /pathfinding-labs/flags/bedrock-007-to-admin --query 'Parameter.Value' --output text"
       hints:

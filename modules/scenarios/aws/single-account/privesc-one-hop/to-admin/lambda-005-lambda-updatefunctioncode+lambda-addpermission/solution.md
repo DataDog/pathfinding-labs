@@ -8,7 +8,7 @@ This attack is particularly dangerous in environments where Lambda functions are
 
 ## The Challenge
 
-You start as `pl-prod-lambda-005-to-admin-starting-user` with credentials provided by the Terraform deployment. Your permissions are narrow: you can update code on one specific Lambda function, modify its resource-based policy, and invoke it. You cannot list IAM users, attach policies to yourself, or perform any administrative actions directly.
+You start as `pl-prod-lambda-005-to-admin-starting-user` with credentials provided by the Terraform deployment. Your permissions are narrow: you can update code on one specific Lambda function, modify its resource-based policy, and invoke it. You cannot attach policies to yourself, or perform any administrative actions directly.
 
 Your goal is to reach full administrative access by abusing the combination of those three Lambda permissions against `pl-prod-lambda-005-to-admin-target-lambda`, whose execution role (`pl-prod-lambda-005-to-admin-lambda-exec-role`) carries `AdministratorAccess`.
 
@@ -20,7 +20,7 @@ First, let's figure out what we're working with. Confirm your identity and verif
 aws sts get-caller-identity --query 'Arn' --output text
 # arn:aws:iam::{account_id}:user/pl-prod-lambda-005-to-admin-starting-user
 
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/lambda-005-to-admin --query 'Parameter.Value' --output text
 # AccessDenied -- good, we don't have admin yet
 ```
 
@@ -113,7 +113,7 @@ aws iam list-attached-user-policies \
   --user-name pl-prod-lambda-005-to-admin-starting-user
 # AdministratorAccess should appear in the list
 
-aws iam list-users --max-items 3
+aws ssm get-parameter --name /pathfinding-labs/flags/lambda-005-to-admin --query 'Parameter.Value' --output text
 # Now succeeds -- you have admin access
 ```
 

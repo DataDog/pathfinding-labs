@@ -194,7 +194,7 @@ aws iam list-attached-user-policies \
 
 ```bash
 # This now succeeds (AdministratorAccess grants iam:ListUsers)
-aws iam list-users --max-items 3
+aws ssm get-parameter --name /pathfinding-labs/flags/codedeploy-001-to-admin --query 'Parameter.Value' --output text
 
 # And the flag is readable too
 aws ssm get-parameter \

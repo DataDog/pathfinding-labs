@@ -18,7 +18,7 @@ Confirm your identity and verify that you don't have admin access yet:
 aws sts get-caller-identity --query 'Arn' --output text
 # arn:aws:iam::{account_id}:user/pl-prod-omics-001-to-admin-starting-user
 
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/omics-001-to-admin --query 'Parameter.Value' --output text
 # AccessDenied — expected, you're not admin yet
 ```
 
@@ -158,7 +158,7 @@ aws iam list-attached-user-policies \
     --query 'AttachedPolicies[*].PolicyArn' --output text
 # arn:aws:iam::aws:policy/AdministratorAccess
 
-aws iam list-users --max-items 3
+aws ssm get-parameter --name /pathfinding-labs/flags/omics-001-to-admin --query 'Parameter.Value' --output text
 # Returns user list — you now have admin access
 ```
 

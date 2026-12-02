@@ -62,7 +62,7 @@ attackMap:
         - description: "Create new access keys for the target user"
           command: "aws iam create-access-key --user-name pl-prod-iam-018-to-admin-target-user"
         - description: "Verify admin access using the new credentials"
-          command: "aws iam list-users"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/iam-018-to-admin --query 'Parameter.Value' --output text"
 
     - from: target-user
       to: ctf-flag

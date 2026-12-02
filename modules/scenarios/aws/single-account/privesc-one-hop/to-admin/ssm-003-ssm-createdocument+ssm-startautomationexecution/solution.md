@@ -135,7 +135,7 @@ aws iam list-attached-user-policies \
   --user-name pl-prod-ssm-003-to-admin-starting-user
 # Should show AdministratorAccess in the list
 
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/ssm-003-to-admin --query 'Parameter.Value' --output text
 # Succeeds — you now have full read access to IAM
 ```
 

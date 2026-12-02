@@ -30,7 +30,7 @@ First, confirm who you are and verify you lack admin permissions:
 aws sts get-caller-identity --query 'Arn' --output text
 # arn:aws:iam::<account_id>:user/pl-prod-codebuild-002-to-admin-starting-user
 
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/codebuild-002-to-admin --query 'Parameter.Value' --output text
 # AccessDenied — no admin permissions yet, as expected
 ```
 
@@ -99,7 +99,7 @@ sleep 15
 Now confirm you have administrator access with your original starting user credentials:
 
 ```bash
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/codebuild-002-to-admin --query 'Parameter.Value' --output text
 ```
 
 If the table returns successfully, the `AdministratorAccess` managed policy has been attached to your user. The privilege escalation is complete.

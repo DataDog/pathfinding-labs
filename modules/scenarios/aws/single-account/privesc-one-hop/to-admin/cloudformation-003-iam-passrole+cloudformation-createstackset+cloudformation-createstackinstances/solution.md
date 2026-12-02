@@ -119,11 +119,11 @@ export AWS_SESSION_TOKEN=<SessionToken>
 Confirm you now have administrative access:
 
 ```bash
-aws iam list-users
+aws ssm get-parameter --name /pathfinding-labs/flags/cloudformation-003-to-admin --query 'Parameter.Value' --output text
 aws sts get-caller-identity
 ```
 
-If `list-users` succeeds and `get-caller-identity` shows the escalated role ARN, you have full administrative access to the account.
+If `get-caller-identity` shows the escalated role ARN, you have full administrative access to the account.
 
 ## Capture the Flag
 

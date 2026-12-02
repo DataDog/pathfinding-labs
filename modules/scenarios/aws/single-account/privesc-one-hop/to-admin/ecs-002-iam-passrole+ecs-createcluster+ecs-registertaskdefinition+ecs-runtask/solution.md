@@ -8,7 +8,7 @@ This pattern appears in real environments when developers or CI/CD systems are g
 
 ## The Challenge
 
-You have obtained credentials for `pl-prod-ecs-002-to-admin-starting-user` — a low-privilege IAM user in the account. This user cannot list IAM users, create roles, or do anything directly administrative. But it does have four permissions that together form a complete escalation path: `ecs:CreateCluster`, `iam:PassRole` on the target role, `ecs:RegisterTaskDefinition`, and `ecs:RunTask`.
+You have obtained credentials for `pl-prod-ecs-002-to-admin-starting-user` — a low-privilege IAM user in the account. This user cannot create roles, or do anything directly administrative. But it does have four permissions that together form a complete escalation path: `ecs:CreateCluster`, `iam:PassRole` on the target role, `ecs:RegisterTaskDefinition`, and `ecs:RunTask`.
 
 Your goal is to achieve effective administrator access, specifically by getting `AdministratorAccess` attached to your starting user. The path runs through Fargate.
 
@@ -25,7 +25,7 @@ aws sts get-caller-identity
 You should see yourself as `pl-prod-ecs-002-to-admin-starting-user`. Confirm you have no admin access yet:
 
 ```bash
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/ecs-002-to-admin --query 'Parameter.Value' --output text
 # AccessDenied
 ```
 
@@ -187,7 +187,7 @@ aws iam list-attached-user-policies \
 You should see `AdministratorAccess` in the policy list. Now confirm with a privileged API call:
 
 ```bash
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/ecs-002-to-admin --query 'Parameter.Value' --output text
 ```
 
 It works. Your starting user — the same credentials you have been using throughout — now has full administrative access to the AWS account.

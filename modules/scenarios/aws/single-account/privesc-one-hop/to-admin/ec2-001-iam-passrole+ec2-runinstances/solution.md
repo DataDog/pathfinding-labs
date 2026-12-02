@@ -27,7 +27,7 @@ aws sts get-caller-identity
 That should return the ARN for `pl-prod-ec2-001-to-admin-starting-user`. Now confirm we don't already have admin access — listing IAM users should fail:
 
 ```bash
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/ec2-001-to-admin --query 'Parameter.Value' --output text
 # Expected: AccessDenied
 ```
 
@@ -159,7 +159,7 @@ Once the loop exits, verify you have admin access by listing IAM users with your
 
 ```bash
 # Still using starting user credentials
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/ec2-001-to-admin --query 'Parameter.Value' --output text
 ```
 
 If this returns a list of users, the escalation is complete. Your starting user now has `AdministratorAccess` attached as a managed policy, giving full admin access to the account.

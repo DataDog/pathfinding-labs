@@ -105,7 +105,7 @@ attackMap:
         - description: "Monitor task status until STOPPED"
           command: "aws ecs describe-tasks --cluster pl-prod-ecs-007-cluster --tasks \"$TASK_ARN\" --query 'tasks[0].{status:lastStatus,exitCode:containers[0].exitCode}'"
         - description: "Verify administrator access after IAM propagation"
-          command: "aws iam list-users --max-items 3"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/ecs-007-to-admin --query 'Parameter.Value' --output text"
 
     - from: target-role
       to: ctf-flag

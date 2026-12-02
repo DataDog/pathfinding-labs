@@ -24,7 +24,7 @@ aws sts get-caller-identity --query 'Arn' --output text
 Try something that requires elevated permissions to confirm you don't already have it:
 
 ```bash
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/ec2instanceconnect-003-to-admin --query 'Parameter.Value' --output text
 # An error occurred (AccessDenied) ...
 ```
 
@@ -115,10 +115,10 @@ unset AWS_SESSION_TOKEN
 
 sleep 15
 
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/ec2instanceconnect-003-to-admin --query 'Parameter.Value' --output text
 ```
 
-Success — you can now list IAM users, confirming the starting user has been elevated to administrator access.
+Success — you can now read the CTF flag, confirming the starting user has been elevated to administrator access.
 
 ## Capture the Flag
 

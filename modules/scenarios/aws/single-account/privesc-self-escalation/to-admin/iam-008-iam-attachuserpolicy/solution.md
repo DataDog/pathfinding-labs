@@ -24,7 +24,7 @@ aws sts get-caller-identity --query 'Arn' --output text
 Try something that requires admin access to confirm you don't have it yet:
 
 ```bash
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-008-to-admin --query 'Parameter.Value' --output text
 # AccessDenied: User: arn:aws:iam::... is not authorized to perform: iam:ListUsers
 ```
 
@@ -70,7 +70,7 @@ Now test that admin-level operations succeed:
 
 ```bash
 # List all IAM users in the account
-aws iam list-users --max-items 5 --query 'Users[*].UserName' --output text
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-008-to-admin --query 'Parameter.Value' --output text
 
 # List all S3 buckets
 aws s3 ls

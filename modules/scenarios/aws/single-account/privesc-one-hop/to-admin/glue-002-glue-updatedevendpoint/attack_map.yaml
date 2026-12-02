@@ -87,7 +87,7 @@ attackMap:
         - description: "SSH into the Glue dev endpoint"
           command: "ssh -i /tmp/glue_attack_key livy@<endpoint-public-address>"
         - description: "Verify administrative access from within the endpoint"
-          command: "aws iam list-users"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/glue-002-to-admin --query 'Parameter.Value' --output text"
 
     - from: target-role
       to: ctf-flag

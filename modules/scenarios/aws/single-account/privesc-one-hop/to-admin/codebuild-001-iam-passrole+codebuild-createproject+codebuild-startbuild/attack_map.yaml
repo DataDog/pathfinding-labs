@@ -91,7 +91,7 @@ attackMap:
         - description: "Poll until the build completes"
           command: "aws codebuild batch-get-builds --ids <build-id> --query 'builds[0].buildStatus' --output text"
         - description: "Verify administrator access"
-          command: "aws iam list-users --max-items 1"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/codebuild-001-to-admin --query 'Parameter.Value' --output text"
 
     - from: target-role
       to: ctf-flag

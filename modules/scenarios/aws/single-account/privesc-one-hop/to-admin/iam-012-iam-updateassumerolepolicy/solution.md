@@ -102,10 +102,10 @@ aws sts get-caller-identity
 The `Arn` in the response should show `assumed-role/pl-prod-iam-012-to-admin-target-role/admin-escalation-session`. Now verify the role's administrative access:
 
 ```bash
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-012-to-admin --query 'Parameter.Value' --output text
 ```
 
-If you can list IAM users, you have `AdministratorAccess`. Privilege escalation is complete.
+If you can read the CTF flag, you have `AdministratorAccess`. Privilege escalation is complete.
 
 ## Capture the Flag
 

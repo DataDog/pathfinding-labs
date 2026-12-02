@@ -52,7 +52,7 @@ Because you are already a member of the group, this single API call is all that 
 Confirm the escalation worked by calling an API that requires administrator access:
 
 ```bash
-aws iam list-users
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-010-to-admin --query 'Parameter.Value' --output text
 ```
 
 If the call succeeds and returns a list of IAM users, you now have administrator access. You can also verify the policy is attached to the group:

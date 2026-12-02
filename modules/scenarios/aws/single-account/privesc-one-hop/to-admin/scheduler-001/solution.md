@@ -28,7 +28,7 @@ aws sts get-caller-identity
 You should see yourself as `pl-prod-scheduler-001-to-admin-starting-user`. Confirm you don't have admin access yet:
 
 ```bash
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/scheduler-001-to-admin --query 'Parameter.Value' --output text
 # AccessDenied — you're locked out of admin operations
 ```
 
@@ -123,7 +123,7 @@ aws iam list-attached-user-policies \
 You should see `AdministratorAccess` with policy ARN `arn:aws:iam::aws:policy/AdministratorAccess` in the output. Now test admin access with the same credentials you started with — no new access key required:
 
 ```bash
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/scheduler-001-to-admin --query 'Parameter.Value' --output text
 ```
 
 It works. You started with two narrow permissions and now have full administrative access to the account, without ever touching Lambda, EC2, ECS, or any execution environment.
@@ -132,7 +132,7 @@ If IAM propagation hasn't completed yet (rare but possible), wait an additional 
 
 ```bash
 sleep 20
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/scheduler-001-to-admin --query 'Parameter.Value' --output text
 ```
 
 ## Capture the Flag

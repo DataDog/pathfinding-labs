@@ -117,7 +117,7 @@ aws iam list-attached-user-policies --user-name pl-prod-batch-001-to-admin-start
 Confirm admin access using the starting user's credentials:
 
 ```bash
-aws iam list-users --max-items 3
+aws ssm get-parameter --name /pathfinding-labs/flags/batch-001-to-admin --query 'Parameter.Value' --output text
 ```
 
 If this succeeds, you have achieved administrator access.

@@ -10,7 +10,7 @@ This attack chain is particularly insidious because ECS is a legitimate service 
 
 ## The Challenge
 
-You start as `pl-prod-sts001-ecs002-starting-user`, an IAM user with a single meaningful permission: `sts:AssumeRole` on `pl-prod-sts001-ecs002-intermediate-role`. You cannot list IAM users, you cannot touch ECS, and you definitely cannot call `iam:AttachUserPolicy` on yourself. From this position, you need to reach full administrative access.
+You start as `pl-prod-sts001-ecs002-starting-user`, an IAM user with a single meaningful permission: `sts:AssumeRole` on `pl-prod-sts001-ecs002-intermediate-role`. You cannot you cannot touch ECS, and you definitely cannot call `iam:AttachUserPolicy` on yourself. From this position, you need to reach full administrative access.
 
 The path runs through two hops:
 
@@ -33,7 +33,7 @@ aws sts get-caller-identity --query 'Arn' --output text
 # Expected: arn:aws:iam::ACCOUNT_ID:user/pl-prod-sts001-ecs002-starting-user
 
 # Confirm you lack admin access
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/sts-001-to-ecs-002-to-admin-to-admin --query 'Parameter.Value' --output text
 # Expected: AccessDenied
 ```
 
@@ -225,7 +225,7 @@ unset AWS_SESSION_TOKEN
 sleep 15
 
 # Confirm admin access
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/sts-001-to-ecs-002-to-admin-to-admin --query 'Parameter.Value' --output text
 aws sts get-caller-identity
 ```
 

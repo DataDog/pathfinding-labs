@@ -23,7 +23,7 @@ aws sts get-caller-identity
 You should see yourself operating as `pl-prod-ec2-003-to-admin-starting-user`. Confirm that admin-level calls are blocked:
 
 ```bash
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/ec2-003-to-admin --query 'Parameter.Value' --output text
 # AccessDenied
 ```
 
@@ -174,7 +174,7 @@ Keep polling until `AdministratorAccess` appears in the output.
 Confirm that your original starting user credentials now have admin access -- no role assumption, no session token exchange:
 
 ```bash
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/ec2-003-to-admin --query 'Parameter.Value' --output text
 ```
 
 It works. You did not need to assume a role, grab temporary credentials, or interact with the running instance. Your original IAM user now has `AdministratorAccess` attached directly, and it persists until explicitly removed.

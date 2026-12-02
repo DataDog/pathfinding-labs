@@ -81,7 +81,7 @@ attackMap:
               --actions '[{"JobName": "pl-prod-glue-004-privesc-job"}]' \
               --start-on-creation
         - description: "Verify admin access after the trigger fires and the job runs"
-          command: "aws iam list-users --max-items 5"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/glue-004-to-admin --query 'Parameter.Value' --output text"
       hints:
         - "Create a Glue Python shell job passing the admin role as its execution role with an inline boto3 script that calls iam:AttachUserPolicy. Then create a SCHEDULED trigger with --start-on-creation so the job fires automatically without needing glue:StartJobRun."
         - "Poll glue:GetJobRuns until the job shows SUCCEEDED, then wait ~15 seconds for IAM policy propagation before verifying with iam:ListAttachedUserPolicies."

@@ -20,7 +20,7 @@ Confirm your identity and verify you don't already have admin access:
 aws sts get-caller-identity --query 'Arn' --output text
 # arn:aws:iam::{account_id}:user/pl-prod-imagebuilder-001-to-admin-starting-user
 
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/imagebuilder-001-to-admin --query 'Parameter.Value' --output text
 # AccessDenied — good, you're not admin yet
 ```
 
@@ -141,7 +141,7 @@ aws iam list-attached-user-policies \
     --query 'AttachedPolicies[*].PolicyArn' --output text
 # arn:aws:iam::aws:policy/AdministratorAccess
 
-aws iam list-users --max-items 3
+aws ssm get-parameter --name /pathfinding-labs/flags/imagebuilder-001-to-admin --query 'Parameter.Value' --output text
 # Returns user list — you have admin access
 ```
 

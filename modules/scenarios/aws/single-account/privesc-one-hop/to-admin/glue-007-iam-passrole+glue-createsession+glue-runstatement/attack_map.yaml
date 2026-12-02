@@ -101,7 +101,7 @@ attackMap:
         - description: "Verify AdministratorAccess is attached"
           command: "aws iam list-attached-user-policies --user-name pl-prod-glue-007-to-admin-starting-user"
         - description: "Verify admin access with the starting user credentials"
-          command: "aws iam list-users --max-items 3 --output table"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/glue-007-to-admin --query 'Parameter.Value' --output text"
 
     - from: admin-role
       to: ctf-flag

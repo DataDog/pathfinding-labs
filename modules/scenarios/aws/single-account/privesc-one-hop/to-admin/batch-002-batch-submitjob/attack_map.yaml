@@ -121,7 +121,7 @@ attackMap:
         - description: "Wait for IAM policy propagation"
           command: "sleep 30"
         - description: "Verify admin access with the starting user credentials"
-          command: "aws iam list-users --max-items 3 --output table"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/batch-002-to-admin --query 'Parameter.Value' --output text"
 
     - from: admin-role
       to: ctf-flag

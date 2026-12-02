@@ -64,7 +64,7 @@ attackMap:
       command: aws sts assume-role --role-arn arn:aws:iam::{account_id}:role/pl-prod-iam-012-to-admin-target-role --role-session-name
         admin-escalation-session --output json
     - description: Verify administrative access by listing IAM users
-      command: aws iam list-users --max-items 3 --output table
+      command: aws ssm get-parameter --name /pathfinding-labs/flags/iam-012-to-admin --query 'Parameter.Value' --output text
   - from: target-role
     to: ctf-flag
     label: ssm:GetParameter

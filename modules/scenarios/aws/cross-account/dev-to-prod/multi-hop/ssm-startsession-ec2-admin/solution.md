@@ -25,7 +25,7 @@ aws sts get-caller-identity
 You should see `pl-dev-ssm-ec2-starting-user` in the dev account. Now confirm you have no admin access yet:
 
 ```bash
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/ssm-startsession-ec2-admin-to-admin --query 'Parameter.Value' --output text
 # AccessDenied
 ```
 
@@ -153,7 +153,7 @@ export AWS_ACCESS_KEY_ID=<AccessKeyId from IMDS response>
 export AWS_SECRET_ACCESS_KEY=<SecretAccessKey from IMDS response>
 export AWS_SESSION_TOKEN=<Token from IMDS response>
 
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/ssm-startsession-ec2-admin-to-admin --query 'Parameter.Value' --output text
 ```
 
 If you see IAM users listed without an AccessDenied error, you hold admin credentials. The escalation is complete.

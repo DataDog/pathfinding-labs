@@ -153,12 +153,18 @@ echo -e "${GREEN}✓ Authenticated as user with SSM access${NC}\n"
 # [EXPLOIT] Step 3: Show the user does NOT have admin permissions
 echo -e "${YELLOW}Step 3: Verifying demo user has limited permissions${NC}"
 use_demo_creds
-echo "Attempting to list IAM users (should fail)..."
-show_cmd "Attacker" "aws iam list-users --max-items 1"
-if aws iam list-users --max-items 1 &> /dev/null; then
-    echo -e "${RED}⚠ User unexpectedly has IAM permissions${NC}"
+# Negative test: the demo user must not be able to read the CTF flag (no ssm:GetParameter).
+# Replaces the old iam list-users check, which no longer fails once the
+# situational-awareness recon baseline (iam:ListUsers) is attached.
+echo "Attempting to read the CTF flag (should fail)..."
+show_cmd "Attacker" "aws ssm get-parameter --name /pathfinding-labs/flags/cspm-ec2-001-to-admin --region $AWS_REGION"
+PROVE_CANT_OUTPUT=$(aws ssm get-parameter --name /pathfinding-labs/flags/cspm-ec2-001-to-admin --region "$AWS_REGION" 2>&1 || true)
+echo "$PROVE_CANT_OUTPUT"
+if echo "$PROVE_CANT_OUTPUT" | grep -q "AccessDenied\|is not authorized"; then
+    echo -e "${GREEN}✓ Confirmed: Demo user cannot read the CTF flag${NC}"
 else
-    echo -e "${GREEN}✓ Confirmed: Demo user cannot list IAM users${NC}"
+    echo -e "${RED}ERROR: Demo user read the SSM flag without escalating.${NC}"
+    exit 1
 fi
 echo ""
 

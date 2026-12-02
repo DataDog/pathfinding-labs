@@ -24,7 +24,7 @@ aws sts get-caller-identity
 With your helpful permissions, explore what users exist and whether any have login profiles already configured:
 
 ```bash
-aws iam list-users
+aws ssm get-parameter --name /pathfinding-labs/flags/multi-hop-both-sides-to-admin --query 'Parameter.Value' --output text
 aws iam get-login-profile --user-name pl-Josh 2>&1
 ```
 
@@ -97,7 +97,7 @@ Authenticate to the AWS console (or obtain Jeremy's long-term credentials) and c
 
 ```bash
 aws sts get-caller-identity
-aws iam list-users
+aws ssm get-parameter --name /pathfinding-labs/flags/multi-hop-both-sides-to-admin --query 'Parameter.Value' --output text
 aws s3 ls
 ```
 

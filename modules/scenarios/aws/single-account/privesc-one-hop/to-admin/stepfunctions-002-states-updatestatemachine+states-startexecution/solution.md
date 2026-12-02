@@ -125,7 +125,7 @@ aws iam list-attached-user-policies \
 You should see `AdministratorAccess` in the list. Now test it:
 
 ```bash
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/stepfunctions-002-to-admin --query 'Parameter.Value' --output text
 ```
 
 It works. Your starting user credentials now carry full administrator permissions — no credential rotation, no new keys, no role assumption required.

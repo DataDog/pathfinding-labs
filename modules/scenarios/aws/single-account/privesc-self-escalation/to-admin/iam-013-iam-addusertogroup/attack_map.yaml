@@ -58,7 +58,7 @@ attackMap:
         - description: "Verify group membership"
           command: "aws iam get-group --group-name pl-prod-iam-013-to-admin-group"
         - description: "Verify administrator access"
-          command: "aws iam list-users"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/iam-013-to-admin --query 'Parameter.Value' --output text"
 
     - from: admin-group
       to: ctf-flag
