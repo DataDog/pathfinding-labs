@@ -100,10 +100,20 @@ def readme_perms_at(ref, scenario_rel):
     return out
 
 
-def fmt_set(s):
-    if not s:
-        return "(none)"
-    return ", ".join(f"`{a}`" for a in sorted(s, key=str.lower))
+def fmt_block(label, added, removed):
+    """Render one principal+group change as indented sub-bullets."""
+    out = [f"- **{label}**"]
+    if added:
+        out.append("  - added:")
+        for a in sorted(added, key=str.lower):
+            out.append(f"    - `{a}`")
+    if removed:
+        out.append("  - removed:")
+        for a in sorted(removed, key=str.lower):
+            out.append(f"    - `{a}`")
+    if not added and not removed:
+        out.append("  - (unchanged)")
+    return out
 
 
 def main():
@@ -176,7 +186,7 @@ def main():
         lines.append("")
         if tf_changes:
             for label, added, removed in tf_changes:
-                lines.append(f"- {label}: added {fmt_set(added)}; removed {fmt_set(removed)}")
+                lines.extend(fmt_block(label, added, removed))
         else:
             lines.append("- (no permission statement changes)")
         lines.append("")
@@ -184,7 +194,7 @@ def main():
         lines.append("")
         if rd_changes:
             for label, added, removed in rd_changes:
-                lines.append(f"- {label}: added {fmt_set(added)}; removed {fmt_set(removed)}")
+                lines.extend(fmt_block(label, added, removed))
         else:
             lines.append("- (no Starting Permissions changes)")
         lines.append("")
