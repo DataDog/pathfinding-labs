@@ -45,8 +45,6 @@ permissions:
     - principal: "pl-dev-xsare-to-admin-starting-user"
       principal_type: "user"
       permissions:
-        - permission: "sts:GetCallerIdentity"
-          purpose: "Verify current identity before and after role assumption"
         - permission: "iam:ListRoles"
           purpose: "Discover assumable roles in the target account"
 # =============================================================================

@@ -231,7 +231,7 @@ resource "google_project_iam_custom_role" "cr_deploy_helpful" {
     "run.routes.invoke",
     "iam.serviceAccounts.list",
     "iam.serviceAccounts.getIamPolicy",
-    "run.services.list",
+    "run.services.list"
   ]
 }
 

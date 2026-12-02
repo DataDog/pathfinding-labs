@@ -87,19 +87,11 @@ resource "aws_iam_user_policy" "user_direct" {
     Version = "2012-10-17"
     Statement = [
       {
-        Sid    = "HelpfulForReconAndMonitoring"
-        Effect = "Allow"
-        Action = [
-          "sts:GetCallerIdentity",
-        ]
-        Resource = "*"
-      },
-      {
         Sid    = "RequiredForExploitationDirectBucketAccess"
         Effect = "Allow"
         Action = [
           "s3:GetObject",
-          "s3:PutObject",
+          "s3:PutObject"
         ]
         Resource = "${aws_s3_bucket.target_bucket.arn}/*"
       },
@@ -107,10 +99,10 @@ resource "aws_iam_user_policy" "user_direct" {
         Sid    = "RequiredForExploitationDirectBucketList"
         Effect = "Allow"
         Action = [
-          "s3:ListBucket",
+          "s3:ListBucket"
         ]
         Resource = aws_s3_bucket.target_bucket.arn
-      },
+      }
     ]
   })
 }
@@ -146,19 +138,11 @@ resource "aws_iam_user_policy" "user_assumer" {
     Version = "2012-10-17"
     Statement = [
       {
-        Sid    = "HelpfulForReconAndMonitoring"
-        Effect = "Allow"
-        Action = [
-          "sts:GetCallerIdentity",
-        ]
-        Resource = "*"
-      },
-      {
         Sid      = "RequiredForExploitationAssumeRole"
         Effect   = "Allow"
         Action   = ["sts:AssumeRole"]
         Resource = aws_iam_role.role_trusted.arn
-      },
+      }
     ]
   })
 }
@@ -201,7 +185,7 @@ resource "aws_iam_role_policy" "role_trusted" {
         Effect = "Allow"
         Action = [
           "s3:GetObject",
-          "s3:PutObject",
+          "s3:PutObject"
         ]
         Resource = "${aws_s3_bucket.target_bucket.arn}/*"
       },
@@ -209,10 +193,10 @@ resource "aws_iam_role_policy" "role_trusted" {
         Sid    = "RequiredForExploitationIndirectBucketList"
         Effect = "Allow"
         Action = [
-          "s3:ListBucket",
+          "s3:ListBucket"
         ]
         Resource = aws_s3_bucket.target_bucket.arn
-      },
+      }
     ]
   })
 }
@@ -249,14 +233,6 @@ resource "aws_iam_user_policy" "user_trustbypass" {
     Version = "2012-10-17"
     Statement = [
       {
-        Sid    = "HelpfulForReconAndMonitoring"
-        Effect = "Allow"
-        Action = [
-          "sts:GetCallerIdentity",
-        ]
-        Resource = "*"
-      },
-      {
         Sid      = "RequiredForExploitationUpdateAssumeRolePolicy"
         Effect   = "Allow"
         Action   = ["iam:UpdateAssumeRolePolicy"]
@@ -267,7 +243,7 @@ resource "aws_iam_user_policy" "user_trustbypass" {
         Effect   = "Allow"
         Action   = ["sts:AssumeRole"]
         Resource = aws_iam_role.role_untrusted.arn
-      },
+      }
     ]
   })
 }
@@ -311,7 +287,7 @@ resource "aws_iam_role_policy" "role_untrusted" {
         Effect = "Allow"
         Action = [
           "s3:GetObject",
-          "s3:PutObject",
+          "s3:PutObject"
         ]
         Resource = "${aws_s3_bucket.target_bucket.arn}/*"
       },
@@ -319,10 +295,10 @@ resource "aws_iam_role_policy" "role_untrusted" {
         Sid    = "RequiredForExploitationIndirectBucketList"
         Effect = "Allow"
         Action = [
-          "s3:ListBucket",
+          "s3:ListBucket"
         ]
         Resource = aws_s3_bucket.target_bucket.arn
-      },
+      }
     ]
   })
 }

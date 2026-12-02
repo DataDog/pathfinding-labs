@@ -75,7 +75,6 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         Sid    = "HelpfulForExploitation"
         Effect = "Allow"
         Action = [
-          "sts:GetCallerIdentity",
           "ec2:DescribeInstances",
           "ec2:DescribeInstanceStatus",
           "ec2:DescribeImages",

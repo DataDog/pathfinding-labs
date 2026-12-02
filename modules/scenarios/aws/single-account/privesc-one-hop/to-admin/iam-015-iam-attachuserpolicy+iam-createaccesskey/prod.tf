@@ -62,8 +62,8 @@ resource "aws_iam_user_policy" "starting_user_policy" {
           "iam:GetUser",
           "iam:ListAttachedUserPolicies",
           "iam:ListPolicies",
-          "iam:ListAccessKeys",
-          "sts:GetCallerIdentity"
+          "iam:ListAccessKeys"
+
         ]
         Resource = "*"
       }
@@ -117,7 +117,6 @@ resource "aws_iam_user_policy" "target_user_initial_policy" {
       {
         Effect = "Allow"
         Action = [
-          "sts:GetCallerIdentity",
           "iam:GetUser"
         ]
         Resource = "*"

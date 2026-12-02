@@ -222,14 +222,6 @@ resource "aws_iam_user_policy" "compromised_user_policy" {
         Resource = "*"
       },
       # Helpful: verify current identity at each stage
-      {
-        Sid    = "HelpfulForExploitationIdentity"
-        Effect = "Allow"
-        Action = [
-          "sts:GetCallerIdentity"
-        ]
-        Resource = "*"
-      }
     ]
   })
 }
@@ -335,8 +327,8 @@ resource "aws_iam_user_policy" "azureadmanager_policy" {
         "iam:ListUsers",
         "iam:ListRoles",
         "iam:GetUser",
-        "iam:GetRole",
-        "sts:GetCallerIdentity"
+        "iam:GetRole"
+
       ]
       Resource = "*"
     }]
@@ -374,8 +366,8 @@ resource "aws_iam_user_policy" "deploy_svc_policy" {
       Action = [
         "codedeploy:ListApplications",
         "codedeploy:GetDeployment",
-        "s3:ListAllMyBuckets",
-        "sts:GetCallerIdentity"
+        "s3:ListAllMyBuckets"
+
       ]
       Resource = "*"
     }]
@@ -413,8 +405,8 @@ resource "aws_iam_user_policy" "monitoring_policy" {
       Action = [
         "cloudwatch:GetMetricData",
         "cloudwatch:ListMetrics",
-        "logs:DescribeLogGroups",
-        "sts:GetCallerIdentity"
+        "logs:DescribeLogGroups"
+
       ]
       Resource = "*"
     }]
@@ -452,8 +444,8 @@ resource "aws_iam_user_policy" "ci_runner_policy" {
       Action = [
         "ecr:GetAuthorizationToken",
         "ecr:BatchGetImage",
-        "codebuild:ListProjects",
-        "sts:GetCallerIdentity"
+        "codebuild:ListProjects"
+
       ]
       Resource = "*"
     }]
@@ -500,7 +492,6 @@ resource "aws_iam_role_policy" "sysadmin_role_policy" {
       Sid    = "LowPrivRecon"
       Effect = "Allow"
       Action = [
-        "sts:GetCallerIdentity",
         "ec2:DescribeInstances",
         "s3:ListAllMyBuckets"
       ]
@@ -545,7 +536,6 @@ resource "aws_iam_role_policy" "developer_role_policy" {
       Sid    = "LowPrivRecon"
       Effect = "Allow"
       Action = [
-        "sts:GetCallerIdentity",
         "ec2:DescribeInstances",
         "s3:ListAllMyBuckets"
       ]
@@ -590,7 +580,6 @@ resource "aws_iam_role_policy" "account_role_policy" {
       Sid    = "LowPrivRecon"
       Effect = "Allow"
       Action = [
-        "sts:GetCallerIdentity",
         "ec2:DescribeInstances",
         "s3:ListAllMyBuckets"
       ]
@@ -635,7 +624,6 @@ resource "aws_iam_role_policy" "netadmin_role_policy" {
       Sid    = "LowPrivRecon"
       Effect = "Allow"
       Action = [
-        "sts:GetCallerIdentity",
         "ec2:DescribeInstances",
         "ec2:DescribeVpcs",
         "ec2:DescribeSubnets"
@@ -681,7 +669,6 @@ resource "aws_iam_role_policy" "external_role_policy" {
       Sid    = "LowPrivRecon"
       Effect = "Allow"
       Action = [
-        "sts:GetCallerIdentity",
         "s3:ListAllMyBuckets"
       ]
       Resource = "*"
@@ -738,8 +725,8 @@ resource "aws_iam_role_policy" "ec2_init_role_policy" {
         Sid    = "LegitimateEC2Operations"
         Effect = "Allow"
         Action = [
-          "ec2:DescribeInstances",
-          "sts:GetCallerIdentity"
+          "ec2:DescribeInstances"
+
         ]
         Resource = "*"
       },

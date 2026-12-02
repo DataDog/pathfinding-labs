@@ -51,8 +51,7 @@ resource "aws_iam_role_policy" "prod_non_admin_role" {
         Sid    = "HelpfulForReconAndMonitoring"
         Effect = "Allow"
         Action = [
-          "sts:GetCallerIdentity",
-          "iam:ListRoles",
+          "iam:ListRoles"
         ]
         Resource = "*"
       }

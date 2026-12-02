@@ -72,8 +72,8 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         Effect = "Allow"
         Action = [
           "iam:ListRoles",
-          "autoscaling:DescribeAutoScalingGroups",
-          "sts:GetCallerIdentity"
+          "autoscaling:DescribeAutoScalingGroups"
+
         ]
         Resource = "*"
       }

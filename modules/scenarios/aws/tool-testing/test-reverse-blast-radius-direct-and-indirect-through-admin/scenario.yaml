@@ -60,8 +60,6 @@ permissions:
     - principal: "pl-prod-rbr-admin-user1"
       principal_type: "user"
       permissions:
-        - permission: "sts:GetCallerIdentity"
-          purpose: "Verify current identity"
         - permission: "s3:ListAllMyBuckets"
           purpose: "Discover available buckets"
 # =============================================================================

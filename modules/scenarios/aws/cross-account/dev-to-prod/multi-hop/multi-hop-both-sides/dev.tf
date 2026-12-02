@@ -86,7 +86,7 @@ resource "aws_iam_policy" "helpdesk" {
         Sid    = "RequiredForExploitationCreateLoginProfile"
         Effect = "Allow"
         Action = [
-          "iam:CreateLoginProfile",
+          "iam:CreateLoginProfile"
         ]
         Resource = "*"
       },
@@ -98,7 +98,7 @@ resource "aws_iam_policy" "helpdesk" {
           "iam:UpdateLoginProfile",
           "iam:DeleteLoginProfile",
           "iam:ListUsers",
-          "iam:GetUser",
+          "iam:GetUser"
         ]
         Resource = "*"
       }

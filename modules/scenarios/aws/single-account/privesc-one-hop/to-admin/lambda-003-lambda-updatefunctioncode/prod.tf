@@ -51,7 +51,7 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         Effect = "Allow"
         Action = [
           "lambda:UpdateFunctionCode",
-          "lambda:InvokeFunction",
+          "lambda:InvokeFunction"
         ]
         Resource = aws_lambda_function.target_function.arn
       },
@@ -61,8 +61,7 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         Action = [
           "lambda:GetFunction",
           "lambda:ListFunctions",
-          "iam:GetRole",
-          "sts:GetCallerIdentity",
+          "iam:GetRole"
         ]
         Resource = "*"
       }

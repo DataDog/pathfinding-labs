@@ -281,7 +281,7 @@ resource "google_project_iam_custom_role" "cf_deploy_helpful" {
     # Recon — enumerate service accounts and inspect their IAM bindings to
     # find the actAs target
     "iam.serviceAccounts.list",
-    "iam.serviceAccounts.getIamPolicy",
+    "iam.serviceAccounts.getIamPolicy"
   ]
 }
 

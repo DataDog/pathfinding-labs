@@ -105,7 +105,7 @@ resource "google_project_iam_custom_role" "sa_recon_helpful" {
   permissions = [
     "resourcemanager.projects.get",
     "iam.serviceAccounts.list",
-    "iam.serviceAccounts.getIamPolicy",
+    "iam.serviceAccounts.getIamPolicy"
   ]
 }
 

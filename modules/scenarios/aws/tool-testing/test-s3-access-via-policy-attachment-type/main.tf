@@ -74,14 +74,6 @@ resource "aws_iam_user_policy" "starting_user" {
     Version = "2012-10-17"
     Statement = [
       {
-        Sid    = "HelpfulForReconAndMonitoring"
-        Effect = "Allow"
-        Action = [
-          "sts:GetCallerIdentity"
-        ]
-        Resource = "*"
-      },
-      {
         Sid    = "RequiredForExploitationAssumeRole"
         Effect = "Allow"
         Action = [

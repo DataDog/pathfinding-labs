@@ -34,7 +34,6 @@ resource "aws_iam_user_policy" "starting_user_basic" {
         Sid    = "HelpfulForExploitationIdentity"
         Effect = "Allow"
         Action = [
-          "sts:GetCallerIdentity",
           "iam:GetUser"
         ]
         Resource = "*"

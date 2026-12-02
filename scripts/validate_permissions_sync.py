@@ -213,6 +213,9 @@ def cloud_perms(cloud_id):
     return out
 
 
+EXCLUDE_SUBSTR = ("/ctf/", "tool-testing", "attack-simulation")  # per Seth: keep excluded
+
+
 def main():
     filters = sys.argv[1:]
     drift = 0
@@ -220,6 +223,8 @@ def main():
     reports = []
     for sy in sorted(SCENARIOS.rglob("scenario.yaml")):
         d = sy.parent
+        if any(x in str(d) for x in EXCLUDE_SUBSTR):
+            continue
         if filters and not any(f in str(d) for f in filters):
             continue
         ptype, plabel = starting_principal(d)

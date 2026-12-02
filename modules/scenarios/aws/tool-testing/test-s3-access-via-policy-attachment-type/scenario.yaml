@@ -101,8 +101,6 @@ permissions:
     - principal: "pl-prod-patn-starting-user"
       principal_type: "user"
       permissions:
-        - permission: "sts:GetCallerIdentity"
-          purpose: "Verify assumed identity"
         - permission: "sts:AssumeRole"
           purpose: "Starting user assumes the two role-based test principals"
 

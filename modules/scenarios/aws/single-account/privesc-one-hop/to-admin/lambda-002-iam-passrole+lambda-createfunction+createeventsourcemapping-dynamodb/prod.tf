@@ -76,8 +76,8 @@ resource "aws_iam_user_policy" "starting_user_policy" {
           "dynamodb:DescribeStream",
           "dynamodb:DescribeTable",
           "dynamodb:PutItem",
-          "iam:ListRoles",
-          "sts:GetCallerIdentity"
+          "iam:ListRoles"
+
         ]
         Resource = "*"
       }

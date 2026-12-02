@@ -62,7 +62,6 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         Sid    = "HelpfulForReconAndMonitoring"
         Effect = "Allow"
         Action = [
-          "sts:GetCallerIdentity",
           "iam:ListRoles"
         ]
         Resource = "*"

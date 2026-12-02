@@ -72,7 +72,6 @@ resource "aws_iam_user_policy" "user1_policy" {
         Sid    = "HelpfulForExploitation"
         Effect = "Allow"
         Action = [
-          "sts:GetCallerIdentity",
           "s3:ListAllMyBuckets"
         ]
         Resource = "*"

@@ -54,8 +54,6 @@ permissions:
           purpose: "Discover target EC2 instances and verify instance state"
         - permission: "ec2:DescribeInstanceAttribute"
           purpose: "View current user data and instance configuration"
-        - permission: "sts:GetCallerIdentity"
-          purpose: "Verify identity during attack execution"
 # =============================================================================
 # MITRE ATT&CK
 # =============================================================================

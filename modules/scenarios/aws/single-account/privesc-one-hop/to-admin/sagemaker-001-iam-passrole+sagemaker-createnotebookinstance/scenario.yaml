@@ -64,8 +64,6 @@ permissions:
           purpose: "Check notebook status and wait for InService state"
         - permission: "sagemaker:ListNotebookInstances"
           purpose: "Verify notebook was created successfully"
-        - permission: "sts:GetCallerIdentity"
-          purpose: "Verify current identity and get account ID"
 # =============================================================================
 # MITRE ATT&CK
 # =============================================================================

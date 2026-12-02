@@ -58,7 +58,6 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         Sid    = "HelpfulForExploitation"
         Effect = "Allow"
         Action = [
-          "sts:GetCallerIdentity",
           "iam:ListRoles",
           "iam:GetRole",
           "iam:ListRolePolicies",
@@ -128,7 +127,6 @@ resource "aws_iam_role_policy" "target_role_initial_policy" {
         Sid    = "MinimalReadAccess"
         Effect = "Allow"
         Action = [
-          "sts:GetCallerIdentity",
           "iam:GetUser",
           "iam:GetRole"
         ]

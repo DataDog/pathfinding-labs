@@ -116,7 +116,7 @@ resource "google_project_iam_custom_role" "sa_recon_helpful" {
     # recon — so the starting SA can enumerate service accounts in the project to find the target.
     # demo_attack.sh Step 2b calls gcloud iam service-accounts list; the demo continues
     # gracefully if unavailable, but granting it makes the lab experience authentic.
-    "iam.serviceAccounts.list",
+    "iam.serviceAccounts.list"
   ]
 }
 

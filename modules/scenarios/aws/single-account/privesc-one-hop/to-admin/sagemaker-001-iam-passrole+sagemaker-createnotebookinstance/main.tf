@@ -69,8 +69,8 @@ resource "aws_iam_user_policy" "starting_user_policy" {
           "iam:ListRoles",
           "iam:GetRole",
           "sagemaker:DescribeNotebookInstance",
-          "sagemaker:ListNotebookInstances",
-          "sts:GetCallerIdentity"
+          "sagemaker:ListNotebookInstances"
+
         ]
         Resource = "*"
       }

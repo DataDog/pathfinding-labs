@@ -55,8 +55,6 @@ permissions:
           purpose: "Get details about a specific job run"
         - permission: "glue:GetJobRuns"
           purpose: "List job runs to monitor execution status"
-        - permission: "sts:GetCallerIdentity"
-          purpose: "Verify current identity and account ID"
 # =============================================================================
 # MITRE ATT&CK
 # =============================================================================

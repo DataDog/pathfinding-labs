@@ -66,8 +66,6 @@ permissions:
     - principal: "pl-prod-rbr-ia-reader-user"
       principal_type: "user"
       permissions:
-        - permission: "sts:GetCallerIdentity"
-          purpose: "Verify current identity"
 
 admin_definition: "admin-user has the AWS managed AdministratorAccess policy attached and admin-role has an inline policy allowing Action * on Resource *. Neither has any statement that mentions S3 or this bucket, so a tool must treat administrator status as implicit access to every resource."
 

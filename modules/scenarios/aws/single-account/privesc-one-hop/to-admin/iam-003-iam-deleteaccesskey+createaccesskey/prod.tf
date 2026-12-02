@@ -63,8 +63,8 @@ resource "aws_iam_user_policy" "starting_user_policy" {
           "iam:ListAccessKeys",
           "iam:ListUsers",
           "iam:GetUser",
-          "iam:ListAttachedUserPolicies",
-          "sts:GetCallerIdentity"
+          "iam:ListAttachedUserPolicies"
+
         ]
         Resource = "*"
       }

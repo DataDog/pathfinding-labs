@@ -35,7 +35,7 @@ resource "aws_iam_policy" "lambda_updater" {
           "lambda:UpdateFunctionConfiguration",
           "lambda:InvokeFunction",
           "lambda:CreateFunction",
-          "iam:PassRole",
+          "iam:PassRole"
         ]
         Resource = "*"
       },
@@ -45,7 +45,7 @@ resource "aws_iam_policy" "lambda_updater" {
         Action = [
           "iam:ListRoles",
           "lambda:ListFunctions",
-          "iam:GetRole",
+          "iam:GetRole"
         ]
         Resource = "*"
       }

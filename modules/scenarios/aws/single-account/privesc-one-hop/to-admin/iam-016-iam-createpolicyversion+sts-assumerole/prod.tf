@@ -48,7 +48,6 @@ resource "aws_iam_policy" "target_policy" {
       {
         Effect = "Allow"
         Action = [
-          "sts:GetCallerIdentity",
           "iam:GetUser",
           "iam:GetRole"
         ]
@@ -150,8 +149,8 @@ resource "aws_iam_user_policy" "starting_user_policy" {
           "iam:GetPolicyVersion",
           "iam:ListPolicyVersions",
           "iam:ListRoles",
-          "iam:GetRole",
-          "sts:GetCallerIdentity"
+          "iam:GetRole"
+
         ]
         Resource = "*"
       }

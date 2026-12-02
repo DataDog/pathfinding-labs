@@ -76,7 +76,7 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         Effect = "Allow"
         Action = [
           "ssm:CreateDocument",
-          "ssm:StartAutomationExecution",
+          "ssm:StartAutomationExecution"
         ]
         Resource = "*"
       },
@@ -88,7 +88,7 @@ resource "aws_iam_user_policy" "starting_user_policy" {
           "iam:GetRole",
           "ssm:ListDocuments",
           "ssm:DescribeDocument",
-          "ssm:GetAutomationExecution",
+          "ssm:GetAutomationExecution"
         ]
         Resource = "*"
       }

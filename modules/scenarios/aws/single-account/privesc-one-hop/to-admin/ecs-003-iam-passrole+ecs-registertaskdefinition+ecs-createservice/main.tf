@@ -83,8 +83,8 @@ resource "aws_iam_user_policy" "starting_user_required" {
           "ec2:DescribeVpcs",
           "ec2:DescribeSubnets",
           "iam:DetachUserPolicy",
-          "iam:ListAttachedUserPolicies",
-          "sts:GetCallerIdentity"
+          "iam:ListAttachedUserPolicies"
+
         ]
         Resource = "*"
       }

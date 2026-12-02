@@ -163,8 +163,8 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         Effect = "Allow"
         Action = [
           "ec2:DescribeInstances",
-          "ssm:DescribeInstanceInformation",
-          "sts:GetCallerIdentity"
+          "ssm:DescribeInstanceInformation"
+
         ]
         Resource = "*"
       }

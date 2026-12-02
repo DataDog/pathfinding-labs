@@ -266,7 +266,7 @@ resource "google_project_iam_custom_role" "cf_update_helpful" {
     # list existing Cloud Functions to find the privileged victim function
     "iam.serviceAccounts.list",
     "iam.serviceAccounts.getIamPolicy",
-    "cloudfunctions.functions.list",
+    "cloudfunctions.functions.list"
   ]
 }
 

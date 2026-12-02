@@ -65,8 +65,6 @@ permissions:
     - principal: "pl-ops-goidc-pivot-deployer-role"
       principal_type: "role"
       permissions:
-        - permission: "sts:GetCallerIdentity"
-          purpose: "Verify OIDC assumption succeeded before pivoting"
         - permission: "iam:ListRoles"
           purpose: "Discover assumable roles in the prod account"
         - permission: "s3:ListAllMyBuckets"

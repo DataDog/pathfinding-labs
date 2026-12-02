@@ -61,15 +61,11 @@ permissions:
     - principal: "pl-dev-sts-role-chain-dev-role"
       principal_type: "role"
       permissions:
-        - permission: "sts:GetCallerIdentity"
-          purpose: "Verify identity after assuming dev role"
         - permission: "iam:ListRoles"
           purpose: "Discover cross-account roles available to assume"
     - principal: "pl-prod-sts-role-chain-prod-non-admin-role"
       principal_type: "role"
       permissions:
-        - permission: "sts:GetCallerIdentity"
-          purpose: "Verify identity after assuming prod non-admin role"
         - permission: "iam:ListRoles"
           purpose: "Discover admin roles available in prod account"
 

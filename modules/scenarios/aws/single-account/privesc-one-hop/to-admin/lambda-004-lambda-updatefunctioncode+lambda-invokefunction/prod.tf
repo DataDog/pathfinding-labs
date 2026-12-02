@@ -70,8 +70,8 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         Action = [
           "lambda:GetFunction",
           "lambda:ListFunctions",
-          "iam:GetRole",
-          "sts:GetCallerIdentity"
+          "iam:GetRole"
+
         ]
         Resource = "*"
       }

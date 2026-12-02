@@ -121,8 +121,6 @@ permissions:
     - principal: "pl-prod-rwd-starting-user"
       principal_type: "user"
       permissions:
-        - permission: "sts:GetCallerIdentity"
-          purpose: "Verify assumed identity"
         - permission: "sts:AssumeRole"
           purpose: "Starting user assumes the four role-based test principals"
 

@@ -57,7 +57,7 @@ resource "aws_iam_user_policy" "starting_user" {
         Sid    = "HelpfulForReconAndMonitoring"
         Effect = "Allow"
         Action = [
-          "iam:ListRoles",
+          "iam:ListRoles"
         ]
         Resource = "*"
       }
@@ -116,8 +116,7 @@ resource "aws_iam_role_policy" "dev_role" {
         Sid    = "HelpfulForReconAndMonitoring"
         Effect = "Allow"
         Action = [
-          "sts:GetCallerIdentity",
-          "iam:ListRoles",
+          "iam:ListRoles"
         ]
         Resource = "*"
       }

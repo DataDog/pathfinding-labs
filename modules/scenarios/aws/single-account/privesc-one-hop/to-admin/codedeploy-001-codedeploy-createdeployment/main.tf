@@ -148,7 +148,7 @@ resource "aws_iam_user_policy" "starting_user_policy" {
           "codedeploy:CreateDeployment",
           "codedeploy:GetDeploymentConfig",
           "codedeploy:RegisterApplicationRevision",
-          "codedeploy:GetApplicationRevision",
+          "codedeploy:GetApplicationRevision"
         ]
         Resource = "*"
       },
@@ -163,7 +163,7 @@ resource "aws_iam_user_policy" "starting_user_policy" {
           "codedeploy:GetDeploymentGroup",
           "codedeploy:GetApplication",
           "codedeploy:ListDeploymentInstances",
-          "codedeploy:GetDeploymentInstance",
+          "codedeploy:GetDeploymentInstance"
         ]
         Resource = "*"
       }

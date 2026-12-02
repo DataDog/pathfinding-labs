@@ -65,7 +65,6 @@ resource "aws_iam_user_policy" "attach_group_policy" {
         Sid    = "HelpfulForExploitation"
         Effect = "Allow"
         Action = [
-          "sts:GetCallerIdentity",
           "iam:ListGroupsForUser",
           "iam:ListGroups",
           "iam:ListAttachedGroupPolicies",

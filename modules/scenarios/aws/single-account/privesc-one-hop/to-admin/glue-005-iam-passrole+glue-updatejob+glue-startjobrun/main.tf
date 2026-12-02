@@ -264,8 +264,8 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         Action = [
           "glue:GetJob",
           "glue:GetJobRun",
-          "glue:GetJobRuns",
-          "sts:GetCallerIdentity"
+          "glue:GetJobRuns"
+
         ]
         Resource = "*"
       }

@@ -51,8 +51,6 @@ permissions:
           purpose: "Discover target EC2 instances"
         - permission: "ssm:DescribeInstanceInformation"
           purpose: "Identify SSM-enabled instances"
-        - permission: "sts:GetCallerIdentity"
-          purpose: "Verify credentials after exfiltration"
         - permission: "s3:ListBucket"
           purpose: "List bucket contents after gaining access"
 # =============================================================================
