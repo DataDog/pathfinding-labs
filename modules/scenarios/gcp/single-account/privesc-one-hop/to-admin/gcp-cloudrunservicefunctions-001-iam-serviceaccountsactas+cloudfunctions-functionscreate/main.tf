@@ -221,15 +221,11 @@ resource "google_project_iam_custom_role" "cf_deploy_required" {
   project     = var.project_id
   role_id     = "${replace(local.path_id, "-", "_")}_cf_deploy_req"
   title       = "Pathfinding Labs - CF Deploy (Required)"
-  description = "Core attack permissions: functions.create, sourceCodeSet, operations.get (LRO poll). Required at the raw API level regardless of tooling."
+  description = "Core attack permissions: functions.create, sourceCodeSet. Required at the raw API level regardless of tooling. operations.get (LRO poll) moved to helpful role — the startup-thread exfil fires at deploy time without polling."
   permissions = [
     # Core attack — required at the raw API level regardless of tooling
     "cloudfunctions.functions.create",
     "cloudfunctions.functions.sourceCodeSet",
-    # operations.get is needed even for raw API: the create call returns an async
-    # LRO and the only way to know when the function is ACTIVE is to poll
-    # GET /v2/{operation_name} until done=true.
-    "cloudfunctions.operations.get",
   ]
 }
 
@@ -266,11 +262,14 @@ resource "google_project_iam_custom_role" "cf_deploy_helpful" {
   project     = var.project_id
   role_id     = "${replace(local.path_id, "-", "_")}_cf_deploy_help"
   title       = "Pathfinding Labs - CF Deploy (Helpful: gcloud mechanics + recon)"
-  description = "Helpful permissions matching scenario.yaml permissions.helpful: gcloud mechanics (functions.get, projects.get), demo exfil-readback (logging.logEntries.list), the --invoke trigger (run.routes.invoke), plus recon. Not part of the modeled vulnerability."
+  description = "Helpful permissions matching scenario.yaml permissions.helpful: gcloud mechanics (functions.get, projects.get), LRO poll convenience (operations.get), demo exfil-readback (logging.logEntries.list), the --invoke trigger (run.routes.invoke), plus recon. Not part of the modeled vulnerability."
   permissions = [
     # gcloud functions deploy mechanics — gcloud-only, not needed by the raw CF v2 API
     "cloudfunctions.functions.get",
     "resourcemanager.projects.get",
+    # LRO poll — convenient for waiting on the async create LRO; the technique
+    # completes without it (startup-thread exfil fires at deploy time regardless).
+    "cloudfunctions.operations.get",
     # Demo exfil-readback (DEFAULT no-invoke mode): the startup thread prints
     # target_sa's token to Cloud Run logs at deploy time; the demo reads it back
     # with logging.logEntries.list. Not core — an out-of-band egress payload needs none.

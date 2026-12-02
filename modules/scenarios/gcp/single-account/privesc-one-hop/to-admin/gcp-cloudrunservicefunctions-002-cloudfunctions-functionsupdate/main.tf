@@ -205,16 +205,10 @@ resource "google_project_iam_custom_role" "cf_update_required" {
   project     = var.project_id
   role_id     = "gcp_cloudrunservicefunctions_002_cf_update_req"
   title       = "Pathfinding Labs - CF Update (Required)"
-  description = "Core attack permissions: functions.update, sourceCodeSet, operations.get (LRO poll). Required at the raw API level regardless of tooling."
+  description = "Core attack permissions: functions.update, sourceCodeSet. Required at the raw API level regardless of tooling. operations.get (LRO poll) moved to helpful role — the startup-thread exfil fires at deploy time without polling."
   permissions = [
     "cloudfunctions.functions.update",
     "cloudfunctions.functions.sourceCodeSet",
-    # operations.get is needed even with the raw API: the PATCH call returns an
-    # async LRO and polling GET /v2/{operation_name} is the only way to know when
-    # the new revision is ACTIVE. NO-INVOKE: the updated function's startup thread
-    # exfiltrates at deploy time, so run.routes.invoke is NOT required — it moved
-    # to the helpful role (used only by --invoke).
-    "cloudfunctions.operations.get",
   ]
 }
 
@@ -252,11 +246,14 @@ resource "google_project_iam_custom_role" "cf_update_helpful" {
   project     = var.project_id
   role_id     = "gcp_cloudrunservicefunctions_002_cf_update_help"
   title       = "Pathfinding Labs - CF Update (Helpful: gcloud mechanics + recon)"
-  description = "Helpful permissions matching scenario.yaml permissions.helpful: gcloud mechanics (functions.get, projects.get), demo exfil-readback (logging.logEntries.list), the --invoke trigger (run.routes.invoke), plus recon. Not part of the modeled vulnerability."
+  description = "Helpful permissions matching scenario.yaml permissions.helpful: gcloud mechanics (functions.get, projects.get), LRO poll convenience (operations.get), demo exfil-readback (logging.logEntries.list), the --invoke trigger (run.routes.invoke), plus recon. Not part of the modeled vulnerability."
   permissions = [
     # gcloud functions deploy mechanics — gcloud-only, not needed by the raw CF v2 API
     "cloudfunctions.functions.get",
     "resourcemanager.projects.get",
+    # LRO poll — convenient for waiting on the async update LRO; the technique
+    # completes without it (startup-thread exfil fires at deploy time regardless).
+    "cloudfunctions.operations.get",
     # Demo exfil-readback (DEFAULT no-invoke mode): the new revision's startup
     # thread prints target_sa's token to Cloud Run logs; the demo reads it back
     # with logging.logEntries.list. Not core — an out-of-band egress payload needs none.

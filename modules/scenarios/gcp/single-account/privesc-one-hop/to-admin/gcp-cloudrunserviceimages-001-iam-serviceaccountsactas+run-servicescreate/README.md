@@ -28,9 +28,9 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 **Required** (`pl-prod-cr001-start`):
 - `iam.serviceAccounts.actAs` on `//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-cr001-target@{project_id}.iam.gserviceaccount.com` -- required at Cloud Run service creation time when the service is bound to the target service account (`actas_required` -- the GCP analog of `iam:PassRole`)
 - `run.services.create` on `//run.googleapis.com/projects/{project_id}/locations/-` -- deploys the new Cloud Run service, the core of the technique
-- `run.operations.get` on `//run.googleapis.com/projects/{project_id}/locations/{region}/operations/-` -- polls the async long-running operation that `services.create` returns -- the only way to know when the deploy finished and whether the revision failed. Required even with the raw API
 
 **Helpful** (`pl-prod-cr001-start`):
+- `run.operations.get` on `//run.googleapis.com/projects/{project_id}/locations/{region}/operations/-` -- polls the async long-running operation that `services.create` returns; convenient for confirming the deploy finished but not required -- the startup-thread exfiltration fires at deploy time regardless of whether the LRO is polled
 - `run.services.get` on `//run.googleapis.com/projects/{project_id}/locations/-/services/-` -- demo-payload mechanic: this demo fetches the new service's URL (`services.get` returns `urls[]`) and satisfies gcloud's readiness/preflight polling. Not part of the core technique; an attacker whose payload exfiltrates the token via container egress does not need it
 - `logging.logEntries.list` on `//logging.googleapis.com/projects/{project_id}` -- demo-payload mechanic: this demo reads the target service account's OAuth token back from the Cloud Run logs it printed to (gcpwn `--exfil-mode logs`). Not part of the core technique; a payload that exfiltrates the token via container egress does not need it
 - `run.services.update` -- required by `gcloud run deploy` re-runs only: re-deploying to the deterministic service name left behind by a prior run takes the update path; not needed with the raw API for a fresh deploy

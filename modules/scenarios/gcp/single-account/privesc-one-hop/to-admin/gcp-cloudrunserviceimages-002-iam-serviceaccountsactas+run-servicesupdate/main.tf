@@ -154,10 +154,9 @@ resource "google_project_iam_custom_role" "cr_update_required" {
   project     = var.project_id
   role_id     = "${replace(local.path_id, "-", "_")}_cr_update_req"
   title       = "Pathfinding Labs - CR Update (Required)"
-  description = "Core technique (excluding actAs, bound on target_sa): run.services.update to swap the victim's image + run.operations.get to poll the update LRO. The demo's token-readback (logging.logEntries.list) and current-config read (run.services.get) live in the helpful role."
+  description = "Core technique (excluding actAs, bound on target_sa): run.services.update to swap the victim's image. run.operations.get (LRO poll) moved to helpful role — the startup-thread exfil fires at deploy time without polling."
   permissions = [
     "run.services.update",
-    "run.operations.get",
   ]
 }
 
@@ -180,8 +179,11 @@ resource "google_project_iam_custom_role" "cr_update_helpful" {
   project     = var.project_id
   role_id     = "${replace(local.path_id, "-", "_")}_cr_update_help"
   title       = "Pathfinding Labs - CR Update (Helpful: mechanics + recon)"
-  description = "Helpful perms (scenario.yaml permissions.helpful): run.services.get (read current config / URL), logging.logEntries.list (log-exfil readback), run.routes.invoke (invoke trigger), recon. Needed by the demo, not the core technique."
+  description = "Helpful perms (scenario.yaml permissions.helpful): LRO poll convenience (run.operations.get), run.services.get (read current config / URL), logging.logEntries.list (log-exfil readback), run.routes.invoke (invoke trigger), recon. Needed by the demo, not the core technique."
   permissions = [
+    # LRO poll — convenient for waiting on the async update LRO; the technique
+    # completes without it (startup-thread exfil fires at deploy time regardless).
+    "run.operations.get",
     "run.services.get",
     "logging.logEntries.list",
     "run.routes.invoke",

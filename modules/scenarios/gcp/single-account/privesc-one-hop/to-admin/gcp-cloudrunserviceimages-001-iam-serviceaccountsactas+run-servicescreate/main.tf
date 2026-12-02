@@ -156,10 +156,9 @@ resource "google_project_iam_custom_role" "cr_deploy_required" {
   project     = var.project_id
   role_id     = "${replace(local.path_id, "-", "_")}_cr_deploy_req"
   title       = "Pathfinding Labs - CR Deploy (Required)"
-  description = "Core technique (excluding actAs, bound on target_sa): run.services.create + run.operations.get to deploy a service as target_sa and poll the create LRO. The demo's token-readback (logging.logEntries.list) and URL-discovery (run.services.get) perms live in the helpful role."
+  description = "Core technique (excluding actAs, bound on target_sa): run.services.create to deploy a service as target_sa. run.operations.get (LRO poll) moved to helpful role — the startup-thread exfil fires at deploy time without polling."
   permissions = [
     "run.services.create",
-    "run.operations.get",
   ]
 }
 
@@ -221,8 +220,11 @@ resource "google_project_iam_custom_role" "cr_deploy_helpful" {
   project     = var.project_id
   role_id     = "${replace(local.path_id, "-", "_")}_cr_deploy_help"
   title       = "Pathfinding Labs - CR Deploy (Helpful: gcloud mechanics + recon)"
-  description = "Helpful perms (scenario.yaml permissions.helpful): demo-payload mechanics (logging.logEntries.list log-exfil, run.services.get URL/preflight), gcloud re-deploy (run.services.update), invoke trigger, recon. Needed by the demo, not the core technique."
+  description = "Helpful perms (scenario.yaml permissions.helpful): LRO poll convenience (run.operations.get), demo-payload mechanics (logging.logEntries.list log-exfil, run.services.get URL/preflight), gcloud re-deploy (run.services.update), invoke trigger, recon. Needed by the demo, not the core technique."
   permissions = [
+    # LRO poll — convenient for waiting on the async create LRO; the technique
+    # completes without it (startup-thread exfil fires at deploy time regardless).
+    "run.operations.get",
     "logging.logEntries.list",
     "run.services.get",
     "run.services.update",

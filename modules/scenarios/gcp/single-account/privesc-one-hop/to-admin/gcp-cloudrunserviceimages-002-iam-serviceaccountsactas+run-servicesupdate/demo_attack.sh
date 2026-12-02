@@ -337,8 +337,10 @@ fi
 
 if $USE_GCLOUD; then
     echo -e "\n${YELLOW}Note:${NC} run.services.update + actAs are the required technique. run.operations.get"
-    echo "  (LRO poll) is required even with the raw API. run.services.get / logging.logEntries.list"
-    echo "  are demo-payload mechanics. To see the minimum-permission raw-API path:"
+    echo "  (LRO poll) is helpful for confirming the new revision rolled out but not required --"
+    echo "  the startup-thread exfiltration fires at deploy time regardless. run.services.get /"
+    echo "  logging.logEntries.list are demo-payload mechanics. To see the minimum-permission"
+    echo "  raw-API path:"
     echo -e "  ${CYAN}\$ ./demo_attack.sh --api-only${NC}"
 fi
 
