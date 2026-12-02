@@ -966,3 +966,59 @@ resource "aws_iam_access_key" "readonly_user" {
 #     ]
 #   })
 # }
+
+# =============================================================================
+# SITUATIONAL-AWARENESS BASELINE POLICY (pl-recon-baseline)
+# =============================================================================
+# Read-only IAM enumeration for blind (walkthrough-free) play. Scenario
+# modules attach this policy to every non-CTF, non-tool-testing starting
+# principal via a data-source lookup, so a player can discover attack
+# paths: enumerate principals, read attached/inline policies (GAAD), and
+# simulate what a principal can do. Service-specific discovery
+# (lambda:ListFunctions, ecs:ListClusters, ...) deliberately stays
+# per-lab in each scenario's helpful permissions. If this policy changes,
+# vendors hosting labs (Cybr) must mirror it in their permission
+# boundaries — see the testsuite repo's manifests.
+resource "aws_iam_policy" "recon_baseline" {
+  name        = "pl-recon-baseline"
+  description = "Pathfinding Labs situational awareness: read-only IAM visibility for blind play"
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid    = "IdentityReconnaissance"
+        Effect = "Allow"
+        Action = [
+          "sts:GetCallerIdentity",
+          "iam:GetAccountAuthorizationDetails",
+          "iam:ListAccountAliases",
+          "iam:ListUsers",
+          "iam:ListRoles",
+          "iam:ListGroups",
+          "iam:ListPolicies",
+          "iam:ListInstanceProfiles",
+          "iam:ListInstanceProfilesForRole",
+          "iam:GetRole",
+          "iam:GetPolicy",
+          "iam:GetPolicyVersion",
+          "iam:ListAttachedRolePolicies",
+          "iam:ListRolePolicies",
+          "iam:ListAttachedUserPolicies",
+          "iam:ListUserPolicies",
+          "iam:SimulatePrincipalPolicy",
+          "iam:ListSAMLProviders",
+          "iam:ListOpenIDConnectProviders",
+          "iam:ListServerCertificates",
+        ]
+        Resource = "*"
+      }
+    ]
+  })
+
+  tags = {
+    Name        = "pl-recon-baseline"
+    Environment = "prod"
+    Purpose     = "recon-baseline"
+  }
+}

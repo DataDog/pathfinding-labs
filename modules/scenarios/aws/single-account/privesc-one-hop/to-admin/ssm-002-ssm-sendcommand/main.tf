@@ -97,7 +97,9 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         Sid    = "HelpfulForReconAndMonitoring"
         Effect = "Allow"
         Action = [
+          "ssm:DescribeInstanceInformation",
           "ssm:ListCommands",
+          "ssm:ListCommandInvocations",
           "ec2:DescribeInstances"
         ]
         Resource = "*"
@@ -225,4 +227,18 @@ resource "aws_ssm_parameter" "flag" {
     Scenario = "ssm-002-ssm-sendcommand"
     Purpose  = "ctf-flag"
   }
+}
+
+# Situational-awareness baseline (pl-recon-baseline, defined in
+# modules/environments/aws/prod): read-only IAM enumeration for blind play.
+# Service-specific discovery stays in the helpful policy above.
+data "aws_iam_policy" "recon_baseline" {
+  provider = aws.prod
+  name     = "pl-recon-baseline"
+}
+
+resource "aws_iam_user_policy_attachment" "recon_baseline" {
+  provider   = aws.prod
+  user       = aws_iam_user.starting_user.name
+  policy_arn = data.aws_iam_policy.recon_baseline.arn
 }

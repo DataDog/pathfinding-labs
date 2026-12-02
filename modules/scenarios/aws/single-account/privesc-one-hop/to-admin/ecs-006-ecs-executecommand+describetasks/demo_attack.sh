@@ -168,14 +168,22 @@ ACCOUNT_ID=$(aws sts get-caller-identity --query 'Account' --output text)
 echo "Account ID: $ACCOUNT_ID"
 echo -e "${GREEN}Completed: Retrieved account ID${NC}\n"
 
-# Step 4: Verify we don't have admin permissions yet
-echo -e "${YELLOW}Step 4: Verifying we don't have admin permissions yet${NC}"
-echo "Attempting to list IAM users (should fail)..."
-show_cmd "Attacker" "aws iam list-users --max-items 1"
-if aws iam list-users --max-items 1 &> /dev/null; then
-    echo -e "${RED}WARNING: Unexpectedly have admin permissions already${NC}"
+# Step 4: Confirm starting principal cannot read the SSM flag
+# Negative test: the starting principal must NOT be able to read the CTF flag
+# (it has no ssm:GetParameter). This replaces the old iam list-users check,
+# which broke once situational-awareness recon permissions were granted.
+echo -e "${YELLOW}Step 4: Confirming starting principal cannot read SSM flag (expect AccessDenied)${NC}"
+FLAG_PARAM_NAME="/pathfinding-labs/flags/ecs-006-to-admin"
+use_starting_user_creds
+show_cmd "Attacker" "aws ssm get-parameter --name $FLAG_PARAM_NAME --region $AWS_REGION"
+PROVE_CANT_OUTPUT=$(aws ssm get-parameter --name "$FLAG_PARAM_NAME" --region "$AWS_REGION" 2>&1 || true)
+echo "$PROVE_CANT_OUTPUT"
+if echo "$PROVE_CANT_OUTPUT" | grep -q "AccessDenied\|is not authorized"; then
+    echo -e "${GREEN}Completed: Confirmed cannot read the CTF flag without escalating (as expected)${NC}"
 else
-    echo -e "${GREEN}Completed: Confirmed cannot list IAM users (as expected)${NC}"
+    echo -e "${RED}ERROR: Starting principal read the SSM flag without escalating.${NC}"
+    echo -e "${RED}Remove ssm:GetParameter from the starting principal's Terraform IAM policy.${NC}"
+    exit 1
 fi
 echo ""
 

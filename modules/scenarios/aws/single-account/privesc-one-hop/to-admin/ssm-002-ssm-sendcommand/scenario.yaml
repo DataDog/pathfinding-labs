@@ -46,6 +46,8 @@ permissions:
     - principal: "pl-prod-ssm-002-to-admin-starting-user"
       principal_type: "user"
       permissions:
+        - permission: "ssm:DescribeInstanceInformation"
+          purpose: "Discover which instances are SSM-managed (SendCommand targets) before firing commands"
         - permission: "ssm:ListCommands"
           purpose: "Track command execution status during demo"
         - permission: "ssm:ListCommandInvocations"
