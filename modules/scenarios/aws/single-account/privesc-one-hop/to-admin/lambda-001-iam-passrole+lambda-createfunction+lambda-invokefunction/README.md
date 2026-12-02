@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-lambda-001-to-admin-starting-user`):
 - `iam:PassRole` on `arn:aws:iam::*:role/pl-prod-lambda-001-to-admin-target-role` -- allows associating the admin role as the Lambda execution role
 - `lambda:CreateFunction` on `*` -- allows creating a new Lambda function
@@ -33,7 +35,7 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 **Helpful** (`pl-prod-lambda-001-to-admin-starting-user`):
 - `iam:ListRoles` -- discover available privileged roles that can be passed to Lambda
 - `lambda:GetFunction` -- verify function creation succeeded before invoking
-- `lambda:DeleteFunction` -- clean up attack artifacts after credential extraction
+- `iam:GetRole` -- support permission for discovery or execution
 
 ## Self-hosted Lab Setup
 

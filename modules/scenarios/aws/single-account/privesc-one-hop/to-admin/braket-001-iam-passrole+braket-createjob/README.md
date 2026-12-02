@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-braket-001-to-admin-starting-user`):
 - `iam:PassRole` on `arn:aws:iam::*:role/pl-prod-braket-001-to-admin-admin-role` -- allows passing the admin role to the Braket service as the job execution role ARN when creating the Hybrid Job
 - `braket:CreateJob` on `*` -- allows creating a Braket Hybrid Job that specifies the admin role as `roleArn` and the pre-staged malicious script as the algorithm source
@@ -34,6 +36,7 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `braket:SearchJobs` -- list existing Braket jobs to discover job ARN
 - `s3:GetObject` -- retrieve job output results from S3
 - `iam:ListAttachedUserPolicies` -- verify privilege escalation success by listing attached policies
+- `s3:ListAllMyBuckets` -- Discover S3 buckets in the account
 
 ## Self-hosted Lab Setup
 

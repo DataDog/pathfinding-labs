@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-stepfunctions-001-to-admin-starting-user`):
 - `iam:PassRole` on `arn:aws:iam::*:role/pl-prod-stepfunctions-001-to-admin-admin-role` -- allows passing the admin role to the Step Functions service as the state machine execution role
 - `states:CreateStateMachine` on `*` -- allows creating a new state machine with a definition that calls IAM APIs via SDK service integration

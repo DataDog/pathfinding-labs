@@ -28,6 +28,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-bedrock-007-to-admin-starting-user`):
 - `bedrock-agentcore:StartBrowserSession` on `*` -- start a new browser session against an existing AgentCore Custom Browser, receiving a session ID and WebSocket endpoint
 - `bedrock-agentcore:ConnectBrowserAutomationStream` on `*` -- connect to the live CDP WebSocket stream for the session, giving full DevTools control over the browser process running inside the MicroVM

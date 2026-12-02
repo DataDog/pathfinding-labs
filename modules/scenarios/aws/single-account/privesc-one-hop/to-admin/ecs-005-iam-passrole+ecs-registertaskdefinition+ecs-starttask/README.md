@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-ecs-005-to-admin-starting-user`):
 - `iam:PassRole` on `arn:aws:iam::*:role/pl-prod-ecs-005-to-admin-target-role` -- allows passing the admin role to an ECS task definition
 - `ecs:RegisterTaskDefinition` on `*` -- allows registering a task definition that specifies the admin role

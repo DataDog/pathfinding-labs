@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-ec2instanceconnect-003-to-admin-starting-user`):
 - `ec2-instance-connect:SendSSHPublicKey` on `arn:aws:ec2:*:{account_id}:instance/{target_instance_id}` -- push a temporary SSH public key to the target EC2 instance
 
@@ -32,6 +34,7 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `ec2:DescribeInstances` -- discover EC2 instances with privileged roles attached via instance profiles
 - `iam:GetInstanceProfile` -- view instance profile to determine attached role permissions
 - `iam:GetRole` -- view role permissions and policies
+- `ec2:DescribeIamInstanceProfileAssociations` -- Map instances to their instance profiles directly (the enumeration API cloudfox relies on)
 
 ## Self-hosted Lab Setup
 

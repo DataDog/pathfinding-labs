@@ -25,12 +25,15 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-iam-001-to-admin-starting-user`):
-- `iam:CreatePolicyVersion` on `arn:aws:iam::*:policy/*` -- creates a new version of the managed policy attached to the role, replacing it with an admin policy document
+- `sts:AssumeRole` -- required for the exploitation path
 
 **Helpful** (`pl-prod-iam-001-to-admin-starting-user`):
 - `iam:ListPolicyVersions` -- list existing policy versions before creating a new one
 - `iam:GetPolicyVersion` -- view content of existing policy versions for reconnaissance
+- `iam:GetUser` -- view user details
 
 ## Self-hosted Lab Setup
 

@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-iam-012-to-admin-starting-user`):
 - `iam:UpdateAssumeRolePolicy` on `arn:aws:iam::*:role/pl-prod-iam-012-to-admin-target-role` -- allows modifying who is trusted to assume the target role
 - `sts:AssumeRole` on `arn:aws:iam::*:role/pl-prod-iam-012-to-admin-target-role` -- allows assuming the target role once the trust policy has been updated

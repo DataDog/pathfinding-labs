@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-ssm-003-to-admin-starting-user`):
 - `iam:PassRole` on `arn:aws:iam::{account_id}:role/pl-prod-ssm-003-to-admin-automation-role` -- allows passing the admin role to SSM Automation as the AutomationAssumeRole; the PassRole check happens at ssm:StartAutomationExecution call time
 - `ssm:CreateDocument` on `*` -- register the custom Automation document containing the malicious aws:executeScript step

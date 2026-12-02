@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-ecs-002-to-admin-starting-user`):
 - `ecs:CreateCluster` on `*` -- create attacker-controlled cluster infrastructure
 - `iam:PassRole` on `arn:aws:iam::*:role/pl-prod-ecs-002-to-admin-target-role` -- authorize attaching the privileged role to the task definition
@@ -35,11 +37,7 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `ec2:DescribeVpcs` -- find the Pathfinding VPC for ECS task network configuration
 - `ec2:DescribeSubnets` -- find a subnet in the Pathfinding VPC for ECS task network configuration
 - `ecs:DescribeTasks` -- monitor task execution status and verify task completion
-- `ecs:StopTask` -- stop running tasks during cleanup
-- `ecs:DeregisterTaskDefinition` -- clean up task definition after demonstration
-- `ecs:DeleteCluster` -- clean up ECS cluster after demonstration
 - `iam:ListAttachedUserPolicies` -- verify privilege escalation success by listing attached policies
-- `iam:DetachUserPolicy` -- remove admin policy from starting user during cleanup
 
 ## Self-hosted Lab Setup
 

@@ -27,6 +27,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-bedrock-003-to-admin-starting-user`):
 - `iam:PassRole` on `arn:aws:iam::*:role/pl-prod-bedrock-003-to-admin-target-role` -- pass the privileged role to a new AgentCore Runtime as its execution role
 - `bedrock-agentcore:CreateAgentRuntime` on `*` -- deploy a new Runtime provisioned with the attacker-chosen execution role

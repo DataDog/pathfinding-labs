@@ -25,8 +25,10 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-iam-004-to-admin-starting-user`):
-- `iam:CreateLoginProfile` on `arn:aws:iam::*:user/pl-prod-iam-004-to-admin-target-user` -- creates a console password for the target admin user, enabling console login
+- `sts:AssumeRole` -- required for the exploitation path
 
 **Helpful** (`pl-prod-iam-004-to-admin-starting-user`):
 - `iam:ListUsers` -- discover users without login profiles

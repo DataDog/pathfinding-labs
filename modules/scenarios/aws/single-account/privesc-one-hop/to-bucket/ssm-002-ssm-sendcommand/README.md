@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-ssm-002-to-bucket-starting-user`):
 - `ssm:SendCommand` on `*` -- execute arbitrary shell commands on EC2 instances via AWS Systems Manager
 
@@ -34,6 +36,7 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `ssm:GetCommandInvocation` -- retrieve detailed command output containing extracted credentials
 - `ssm:DescribeInstanceInformation` -- verify SSM agent status on target instances
 - `ec2:DescribeInstances` -- discover EC2 instances with S3 access roles attached
+- `s3:ListAllMyBuckets` -- Discover S3 buckets in the account
 
 ## Self-hosted Lab Setup
 

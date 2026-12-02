@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-ecs-009-to-admin-starting-user`):
 - `iam:PassRole` on `arn:aws:iam::*:role/pl-prod-ecs-009-to-admin-target-role` and `arn:aws:iam::*:role/pl-prod-ecs-009-to-admin-execution-role` -- allows substituting these roles as the ECS task role at runtime via `--overrides`
 - `ecs:StartTask` on `*` -- allows launching tasks on registered container instances
@@ -40,6 +42,7 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `ec2:DescribeSecurityGroups` -- discover security groups for network configuration
 - `iam:DetachUserPolicy` -- remove admin policy from starting user during cleanup
 - `iam:ListAttachedUserPolicies` -- verify privilege escalation success by listing attached policies
+- `ecs:DescribeTaskDefinition` -- support permission for discovery or execution
 
 ## Self-hosted Lab Setup
 

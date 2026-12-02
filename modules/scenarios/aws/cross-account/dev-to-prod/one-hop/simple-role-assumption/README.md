@@ -24,11 +24,12 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-dev-xsare-to-admin-starting-user`):
 - `sts:AssumeRole` on `arn:aws:iam::{prod_account_id}:role/pl-prod-xsare-to-admin-target-role` -- allows direct cross-account role assumption to gain administrative access in prod
 
 **Helpful** (`pl-dev-xsare-to-admin-starting-user`):
-- `sts:GetCallerIdentity` -- verify current identity before and after role assumption
 - `iam:ListRoles` -- discover assumable roles in the target account
 
 ## Self-hosted Lab Setup

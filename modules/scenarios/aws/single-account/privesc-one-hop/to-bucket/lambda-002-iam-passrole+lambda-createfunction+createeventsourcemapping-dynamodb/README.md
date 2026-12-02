@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-lambda-002-to-bucket-starting-user`):
 - `iam:PassRole` on `arn:aws:iam::*:role/pl-prod-lambda-002-to-bucket-target-role` -- pass the target role (which has S3 read access) to a Lambda function
 - `lambda:CreateFunction` on `*` -- create a Lambda function with the target role as its execution role
@@ -40,6 +42,7 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `iam:ListRoles` -- discover roles available for PassRole
 - `dynamodb:PutItem` -- trigger Lambda execution by inserting a record into the trigger table
 - `dynamodb:GetItem` -- read the exfiltrated flag value from the exfil table after Lambda execution
+- `s3:ListAllMyBuckets` -- Discover S3 buckets in the account
 
 ## Self-hosted Lab Setup
 

@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-emr-serverless-001-to-admin-starting-user`):
 - `iam:PassRole` on `arn:aws:iam::*:role/pl-prod-emr-serverless-001-to-admin-admin-role` -- allows passing the admin role to the EMR Serverless service as the job execution role ARN (`requestParameters.executionRoleArn`) when starting a job run
 - `emr-serverless:CreateApplication` on `*` -- allows creating an EMR Serverless Spark application that serves as the compute environment for the exploit job
@@ -35,6 +37,7 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `emr-serverless:GetJobRun` -- monitor job run status and verify completion
 - `emr-serverless:ListApplications` -- discover existing applications
 - `iam:ListAttachedUserPolicies` -- verify privilege escalation success by listing attached policies
+- `s3:ListAllMyBuckets` -- Discover S3 buckets in the account
 
 ## Self-hosted Lab Setup
 

@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-glue-006-to-admin-starting-user`):
 - `iam:PassRole` on `arn:aws:iam::{account_id}:role/pl-prod-glue-006-to-admin-target-role` -- pass the admin role to the Glue job during update
 - `glue:UpdateJob` on `*` -- update existing Glue job to use admin role and malicious script
@@ -35,7 +37,7 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `glue:GetTrigger` -- monitor trigger state and verify activation
 - `glue:GetJobRun` -- get details about a specific job run
 - `glue:GetJobRuns` -- list job runs to monitor execution status
-- `sts:GetCallerIdentity` -- verify current identity and account ID
+- `s3:ListAllMyBuckets` -- Discover S3 buckets in the account
 
 ## Self-hosted Lab Setup
 

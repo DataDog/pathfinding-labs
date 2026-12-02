@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-ecs-006-to-admin-starting-user`):
 - `ecs:ExecuteCommand` on `arn:aws:ecs:*:*:task/pl-prod-ecs-006-to-admin-cluster/*` -- establishes the interactive shell session in the running container
 - `ecs:DescribeTasks` on `arn:aws:ecs:*:*:task/pl-prod-ecs-006-to-admin-cluster/*` -- required internally by the AWS CLI to retrieve the container runtime ID for the SSM session
@@ -33,6 +35,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `ecs:ListTasks` -- discover task ARNs in the cluster
 - `ecs:DescribeTaskDefinition` -- get task definition to discover task role ARN
 - `ecs:ListClusters` -- discover ECS clusters in the account
+- `ecs:DescribeServices` -- Confirm enableExecuteCommand is active on the target service before attempting exec
+- `ecs:ListServices` -- Discover services and orient within the cluster
 
 ## Self-hosted Lab Setup
 

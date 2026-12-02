@@ -28,6 +28,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-codedeploy-001-to-admin-starting-user`):
 - `codedeploy:CreateDeployment` on `*` -- trigger a deployment to the target deployment group
 - `codedeploy:GetDeploymentConfig` on `*` -- read deployment configuration required by CreateDeployment
@@ -41,6 +43,7 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `codedeploy:GetApplication` -- read the CodeDeploy application to confirm its name and associated deployment groups
 - `codedeploy:ListDeploymentInstances` -- list which EC2 instances are targeted by a deployment
 - `codedeploy:GetDeploymentInstance` -- retrieve per-instance deployment lifecycle event status
+- `s3:ListAllMyBuckets` -- Discover S3 buckets in the account
 
 ## Self-hosted Lab Setup
 

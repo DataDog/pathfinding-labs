@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-lambda-006-to-bucket-starting-user`):
 - `iam:PassRole` on `arn:aws:iam::*:role/pl-prod-lambda-006-to-bucket-target-role` -- allows assigning the S3-scoped role as the Lambda execution role
 - `lambda:CreateFunction` on `*` -- allows creating a new Lambda function
@@ -36,6 +38,7 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `lambda:GetFunction` -- verify function creation and retrieve details
 - `lambda:GetPolicy` -- verify the resource-based policy was added
 - `lambda:DeleteFunction` -- clean up the malicious function after the attack
+- `s3:ListAllMyBuckets` -- Discover S3 buckets in the account
 
 ## Self-hosted Lab Setup
 

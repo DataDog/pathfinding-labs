@@ -25,9 +25,10 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-batch-001-to-admin-starting-user`):
 - `iam:PassRole` on `arn:aws:iam::*:role/pl-prod-batch-001-to-admin-admin-role` -- allows passing the admin role to the Batch service as the job role ARN in the job definition
-- `iam:PassRole` on `arn:aws:iam::*:role/pl-prod-batch-001-to-admin-execution-role` -- allows passing the ECS task execution role to the Batch service when registering the job definition
 - `batch:RegisterJobDefinition` on `*` -- allows registering a new Batch job definition specifying the admin role as `jobRoleArn`
 - `batch:SubmitJob` on `*` -- allows submitting the registered job definition to the existing Fargate job queue
 

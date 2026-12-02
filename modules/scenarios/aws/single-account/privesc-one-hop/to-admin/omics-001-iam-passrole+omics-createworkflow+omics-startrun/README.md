@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-omics-001-to-admin-starting-user`):
 - `iam:PassRole` on `arn:aws:iam::*:role/pl-prod-omics-001-to-admin-admin-role` -- allows passing the admin role to HealthOmics as the workflow execution role ARN when calling `omics:StartRun`
 - `omics:CreateWorkflow` on `*` -- allows creating the malicious WDL workflow definition that will run as the admin role
@@ -36,6 +38,7 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `omics:GetRun` -- poll run status to confirm it reached `COMPLETED` before retrieving credentials
 - `omics:ListRuns` -- enumerate existing workflow runs to discover the run ID
 - `iam:ListAttachedUserPolicies` -- verify privilege escalation succeeded by listing policies attached to the starting user
+- `s3:ListAllMyBuckets` -- Discover S3 buckets in the account
 
 ## Self-hosted Lab Setup
 

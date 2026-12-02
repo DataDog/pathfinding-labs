@@ -25,15 +25,17 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-lambda-005-to-bucket-starting-user`):
 - `lambda:UpdateFunctionCode` on `arn:aws:lambda:*:*:function/pl-prod-lambda-005-to-bucket-target-lambda` -- replace existing function code with a payload that reads from the target S3 bucket
 - `lambda:AddPermission` on `arn:aws:lambda:*:*:function/pl-prod-lambda-005-to-bucket-target-lambda` -- add a resource-based policy statement granting self-invocation
-- `lambda:InvokeFunction` on `arn:aws:lambda:*:*:function/pl-prod-lambda-005-to-bucket-target-lambda` -- trigger execution of the malicious payload under the privileged role
 
 **Helpful** (`pl-prod-lambda-005-to-bucket-starting-user`):
 - `lambda:GetFunction` -- discover the target Lambda function's execution role ARN and handler name
 - `lambda:GetPolicy` -- verify the resource-based policy statement was successfully added
 - `lambda:ListFunctions` -- enumerate available Lambda functions to identify high-privilege targets
+- `s3:ListAllMyBuckets` -- Discover S3 buckets in the account
 
 ## Self-hosted Lab Setup
 

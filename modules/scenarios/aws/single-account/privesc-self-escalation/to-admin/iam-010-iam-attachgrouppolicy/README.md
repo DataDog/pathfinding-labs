@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-iam-010-to-admin-starting-user`):
 - `iam:AttachGroupPolicy` on `*` -- attach managed policies to IAM groups
 
@@ -32,6 +34,7 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `iam:ListGroups` -- list groups the user belongs to
 - `iam:ListAttachedGroupPolicies` -- view currently attached group policies
 - `iam:ListPolicies` -- discover available managed policies
+- `iam:ListGroupsForUser` -- support permission for discovery or execution
 
 ## Self-hosted Lab Setup
 

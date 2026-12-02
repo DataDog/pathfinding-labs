@@ -26,6 +26,8 @@ Your objective is to exfiltrate sensitive data from `pl-sensitive-data-datapipel
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-datapipeline-001-to-bucket-starting-user`):
 - `iam:PassRole` on `arn:aws:iam::*:role/pl-prod-datapipeline-001-to-bucket-pipeline-role` -- allows passing the pipeline role to the Data Pipeline service
 - `datapipeline:CreatePipeline` on `*` -- create a new Data Pipeline
@@ -36,6 +38,7 @@ Your objective is to exfiltrate sensitive data from `pl-sensitive-data-datapipel
 - `datapipeline:DescribePipelines` -- view pipeline status and configuration
 - `datapipeline:GetPipelineDefinition` -- retrieve pipeline definition for verification
 - `s3:ListBucket` -- list objects in buckets for verification
+- `s3:ListAllMyBuckets` -- Discover S3 buckets in the account
 
 ## Self-hosted Lab Setup
 

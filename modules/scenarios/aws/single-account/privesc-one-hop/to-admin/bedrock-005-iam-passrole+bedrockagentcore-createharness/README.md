@@ -28,6 +28,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-bedrock-005-to-admin-starting-user`):
 - `iam:PassRole` on `arn:aws:iam::*:role/pl-prod-bedrock-005-to-admin-target-role` -- pass the privileged role to a new AgentCore Harness as its execution role
 - `bedrock-agentcore:CreateHarness` on `*` -- deploy a new Harness (AWS-managed container, no custom image required) provisioned with the attacker-chosen execution role and a specified foundation model

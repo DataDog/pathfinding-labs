@@ -25,10 +25,11 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-apprunner-001-to-admin-starting-user`):
 - `apprunner:CreateService` on `*` -- create an App Runner service to serve as the execution proxy
 - `iam:PassRole` on `arn:aws:iam::*:role/pl-prod-apprunner-001-to-admin-target-role` -- pass the privileged role to the App Runner service as its instance role
-- `iam:CreateServiceLinkedRole` on `arn:aws:iam::*:role/aws-service-role/apprunner.amazonaws.com/AWSServiceRoleForAppRunner` -- required only for the first App Runner service in the account
 
 **Helpful** (`pl-prod-apprunner-001-to-admin-starting-user`):
 - `apprunner:ListServices` -- list App Runner services to verify service creation

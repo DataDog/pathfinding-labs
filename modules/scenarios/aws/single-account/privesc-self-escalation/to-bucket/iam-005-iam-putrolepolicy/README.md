@@ -25,13 +25,16 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-iam-005-to-bucket-starting-user`):
-- `iam:PutRolePolicy` on `arn:aws:iam::*:role/pl-prod-iam-005-to-bucket-starting-role` -- allows the role to write an inline policy to itself, granting S3 bucket access
+- `sts:AssumeRole` -- required for the exploitation path
 
 **Helpful** (`pl-prod-iam-005-to-bucket-starting-user`):
 - `iam:GetRolePolicy` -- view existing inline policies on the role
 - `iam:ListRolePolicies` -- list all inline policies attached to the role
 - `s3:ListBucket` -- verify bucket access after escalation
+- `s3:ListAllMyBuckets` -- Discover S3 buckets in the account
 
 ## Self-hosted Lab Setup
 

@@ -28,6 +28,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-batch-002-to-admin-starting-user`):
 - `batch:SubmitJob` on `*` -- allows submitting jobs to the pre-existing Batch job definition, overriding the container command via `ContainerOverrides.Command`. The job definition runs `python:3.11-slim` (a generic data-processing image with no custom entrypoint), so the override fully replaces execution and runs arbitrary shell code as the admin `jobRoleArn`
 

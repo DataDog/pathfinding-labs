@@ -23,6 +23,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-dev-sts-role-chain-starting-user`):
 - `sts:AssumeRole` on `arn:aws:iam::{dev_account_id}:role/pl-dev-sts-role-chain-dev-role` -- allows the starting user to assume the dev role as the first hop
 

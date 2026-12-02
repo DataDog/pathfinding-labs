@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-iam-003-to-bucket-starting-user`):
 - `iam:DeleteAccessKey` on `arn:aws:iam::*:user/pl-prod-iam-003-to-bucket-target-user` -- delete an existing key to free up a slot
 - `iam:CreateAccessKey` on `arn:aws:iam::*:user/pl-prod-iam-003-to-bucket-target-user` -- create a new access key for the target user
@@ -34,6 +36,7 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `iam:ListUsers` -- Discover users with S3 bucket access to target
 - `iam:GetUser` -- View user details and attached policies
 - `iam:ListAttachedUserPolicies` -- Identify users with S3 permissions
+- `s3:ListAllMyBuckets` -- Discover S3 buckets in the account
 
 ## Self-hosted Lab Setup
 

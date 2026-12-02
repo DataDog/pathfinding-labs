@@ -25,15 +25,16 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-ec2-002-to-admin-starting-user`):
 - `ec2:ModifyInstanceAttribute` on `arn:aws:ec2:*:*:instance/*` -- inject the malicious userData payload
 - `ec2:StopInstances` on `arn:aws:ec2:*:*:instance/*` -- stop the instance so userData can be modified
 - `ec2:StartInstances` on `arn:aws:ec2:*:*:instance/*` -- boot the instance to trigger payload execution
+- `ec2:DescribeInstanceAttribute` -- view current userData and instance configuration
+- `ec2:DescribeInstances` -- discover target EC2 instances and verify instance state
 
 **Helpful** (`pl-prod-ec2-002-to-admin-starting-user`):
-- `ec2:DescribeInstances` -- discover target EC2 instances and verify instance state
-- `ec2:DescribeInstanceAttribute` -- view current userData and instance configuration
-- `sts:GetCallerIdentity` -- verify identity during attack execution
 
 ## Self-hosted Lab Setup
 

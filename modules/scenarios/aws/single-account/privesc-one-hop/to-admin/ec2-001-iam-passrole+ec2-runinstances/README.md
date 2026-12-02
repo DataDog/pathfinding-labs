@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-ec2-001-to-admin-starting-user`):
 - `iam:PassRole` on `arn:aws:iam::*:role/pl-prod-ec2-001-to-admin-target-role` -- allows passing the admin role to an EC2 instance
 - `ec2:RunInstances` on `*` -- allows launching EC2 instances with the passed role
@@ -33,6 +35,12 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `iam:ListRoles` -- discover available privileged roles to identify passable targets
 - `ec2:DescribeInstances` -- verify instance launch and monitor instance state
 - `iam:ListInstanceProfiles` -- find instance profiles wrapping privileged roles
+- `ec2:CreateTags` -- Tag resources created during the attack (support)
+- `ec2:DescribeImages` -- support permission for discovery or execution
+- `ec2:DescribeInstanceStatus` -- support permission for discovery or execution
+- `ec2:DescribeSubnets` -- support permission for discovery or execution
+- `ec2:DescribeVpcs` -- support permission for discovery or execution
+- `iam:GetRole` -- support permission for discovery or execution
 
 ## Self-hosted Lab Setup
 

@@ -41,6 +41,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-glue-002-to-bucket-starting-user`):
 - `glue:UpdateDevEndpoint` on `*` -- add an attacker SSH public key to an existing dev endpoint that already has a privileged role attached
 
@@ -48,6 +50,7 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `glue:GetDevEndpoint` -- retrieve endpoint details including the public address needed for SSH connection
 - `glue:GetDevEndpoints` -- list existing endpoints to identify targets with privileged roles
 - `s3:ListBuckets` -- discover target buckets after obtaining role credentials
+- `s3:ListAllMyBuckets` -- Discover S3 buckets in the account
 
 ## Self-hosted Lab Setup
 

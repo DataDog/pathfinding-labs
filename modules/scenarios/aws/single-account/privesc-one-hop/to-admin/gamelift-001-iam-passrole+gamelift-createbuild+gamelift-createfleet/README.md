@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-gamelift-001-to-admin-starting-user`):
 - `iam:PassRole` on `arn:aws:iam::*:role/pl-prod-gamelift-001-to-admin-admin-role` -- allows passing the admin role to GameLift as the fleet instance role (condition: `iam:PassedToService` = `gamelift.amazonaws.com`)
 - `gamelift:CreateBuild` on `*` -- allows registering a new GameLift build entry and initiating the upload workflow

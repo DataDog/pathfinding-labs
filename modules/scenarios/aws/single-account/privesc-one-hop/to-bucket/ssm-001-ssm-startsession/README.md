@@ -25,14 +25,17 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-ssm-001-to-bucket-starting-user`):
 - `ssm:StartSession` on `arn:aws:ec2:*:{account_id}:instance/{target_instance_id}` and `arn:aws:ssm:*:*:document/SSM-SessionManagerRunShell` -- allows establishing an interactive shell session on the target EC2 instance
 
 **Helpful** (`pl-prod-ssm-001-to-bucket-starting-user`):
 - `ec2:DescribeInstances` -- discover target EC2 instances and their attached instance profiles
 - `ssm:DescribeInstanceInformation` -- identify which instances have the SSM agent running and are reachable
-- `sts:GetCallerIdentity` -- verify credentials after exfiltration from IMDS
 - `s3:ListBucket` -- enumerate bucket contents after gaining access via extracted credentials
+- `s3:ListAllMyBuckets` -- Discover S3 buckets in the account
+- `ssm:TerminateSession` -- End sessions created during the attack (cleanup support)
 
 ## Self-hosted Lab Setup
 
