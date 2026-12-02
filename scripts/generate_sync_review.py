@@ -66,16 +66,16 @@ def main():
                 else:
                     note = "TF is ground truth" + (" + newer" if tf_newer else "") + \
                            " → propose removing from yaml required; adding to TF requires your say-so"
-                items[section].append((d.name, a, note))
+                items[section].append((d.name + " [" + d.parent.name + "]", a, note))
             for a in sorted(tf_set - y_set):
                 if bucket == "required":
-                    items["C"].append((d.name, a, "TF grants in a required statement; add to yaml required docs"))
+                    items["C"].append((d.name + " [" + d.parent.name + "]", a, "TF grants in a required statement; add to yaml required docs"))
                 else:
-                    items["C"].append((d.name, a, "TF grants in a helpful statement; add to yaml helpful docs"))
+                    items["C"].append((d.name + " [" + d.parent.name + "]", a, "TF grants in a helpful statement; add to yaml helpful docs"))
 
         for a in sorted(grants["helpful"] | yperms.get("helpful", set())):
             if not vps.is_readonly(a) and a in grants["helpful"]:
-                items["D"].append((d.name, a, "cleanup-support permission (mutating) in TF helpful"))
+                items["D"].append((d.name + " [" + d.parent.name + "]", a, "cleanup-support permission (mutating) in TF helpful"))
 
     leftovers.append(("iam-020-iam-createpolicyversion+iam-updateassumerolepolicy",
                       "MinimalPermissions statement whose only action is sts:GetCallerIdentity — no-op grant, "
