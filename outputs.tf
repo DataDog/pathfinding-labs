@@ -264,8 +264,10 @@ output "single_account_privesc_self_escalation_to_admin_iam_011_iam_putgrouppoli
   value = var.enable_single_account_privesc_self_escalation_to_admin_iam_011_iam_putgrouppolicy ? {
     privesc_user_name              = module.single_account_privesc_self_escalation_to_admin_iam_011_iam_putgrouppolicy[0].privesc_user_name
     privesc_user_arn               = module.single_account_privesc_self_escalation_to_admin_iam_011_iam_putgrouppolicy[0].privesc_user_arn
-    privesc_user_access_key_id     = module.single_account_privesc_self_escalation_to_admin_iam_011_iam_putgrouppolicy[0].privesc_user_access_key_id
-    privesc_user_secret_access_key = module.single_account_privesc_self_escalation_to_admin_iam_011_iam_putgrouppolicy[0].privesc_user_secret_access_key
+    privesc_user_access_key_id      = module.single_account_privesc_self_escalation_to_admin_iam_011_iam_putgrouppolicy[0].privesc_user_access_key_id
+    privesc_user_secret_access_key  = module.single_account_privesc_self_escalation_to_admin_iam_011_iam_putgrouppolicy[0].privesc_user_secret_access_key
+    starting_user_access_key_id     = module.single_account_privesc_self_escalation_to_admin_iam_011_iam_putgrouppolicy[0].starting_user_access_key_id
+    starting_user_secret_access_key = module.single_account_privesc_self_escalation_to_admin_iam_011_iam_putgrouppolicy[0].starting_user_secret_access_key
     target_group_name              = module.single_account_privesc_self_escalation_to_admin_iam_011_iam_putgrouppolicy[0].target_group_name
     target_group_arn               = module.single_account_privesc_self_escalation_to_admin_iam_011_iam_putgrouppolicy[0].target_group_arn
     attack_path                    = module.single_account_privesc_self_escalation_to_admin_iam_011_iam_putgrouppolicy[0].attack_path
