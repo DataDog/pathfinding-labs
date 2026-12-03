@@ -74,6 +74,8 @@ resource "aws_iam_user_policy" "starting_user_required" {
         Sid    = "HelpfulForExploitation"
         Effect = "Allow"
         Action = [
+          "ecs:ListClusters",
+          "ecs:DescribeClusters",
           "ecs:DescribeServices",
           "ecs:DescribeTasks",
           "ecs:DeleteService",

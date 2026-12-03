@@ -87,6 +87,8 @@ resource "aws_iam_user_policy" "starting_user_required" {
         Action = [
           "s3:ListAllMyBuckets",
           "s3:GetObject",
+          "ecr:DescribeRepositories",
+          "ecr:ListImages",
           "omics:GetWorkflow",
           "omics:GetRun",
           "omics:ListRuns",

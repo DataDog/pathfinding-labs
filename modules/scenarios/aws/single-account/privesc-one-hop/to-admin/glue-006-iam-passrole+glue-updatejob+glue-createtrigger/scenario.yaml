@@ -49,6 +49,8 @@ permissions:
     - principal: "pl-prod-glue-006-to-admin-starting-user"
       principal_type: "user"
       permissions:
+        - permission: "glue:ListJobs"
+          purpose: "Discover the name of the existing Glue job to update"
         - permission: "glue:GetJob"
           purpose: "Retrieve job details and verify configuration"
         - permission: "glue:GetTrigger"

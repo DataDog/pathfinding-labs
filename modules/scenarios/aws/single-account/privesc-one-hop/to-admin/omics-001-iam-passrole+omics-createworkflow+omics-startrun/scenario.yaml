@@ -51,6 +51,10 @@ permissions:
       permissions:
         - permission: "s3:GetObject"
           purpose: "Retrieve exfiltrated credentials from S3"
+        - permission: "ecr:DescribeRepositories"
+          purpose: "Discover the ECR repository URI of the workflow container image"
+        - permission: "ecr:ListImages"
+          purpose: "List image tags in the ECR repository to build the full container URI"
         - permission: "omics:GetWorkflow"
           purpose: "Check workflow creation status"
         - permission: "omics:GetRun"

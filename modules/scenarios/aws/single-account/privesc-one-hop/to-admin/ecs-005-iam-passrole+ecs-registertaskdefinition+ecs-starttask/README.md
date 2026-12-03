@@ -33,6 +33,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `ecs:StartTask` on `*` -- allows launching the malicious task on an EC2 container instance
 
 **Helpful** (`pl-prod-ecs-005-to-admin-starting-user`):
+- `ecs:ListClusters` -- discover the ECS cluster that holds the container instance
+- `ecs:DescribeClusters` -- inspect cluster details and registered container instance counts
 - `ecs:ListContainerInstances` -- retrieve container instance ARN for the StartTask command
 - `ecs:DescribeTasks` -- monitor task execution status and verify task completion
 - `ecs:DeregisterTaskDefinition` -- clean up task definition after demonstration

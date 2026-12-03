@@ -33,6 +33,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `ecs:CreateService` on `*` -- allows deploying the task definition as a persistent Fargate service
 
 **Helpful** (`pl-prod-ecs-003-to-admin-starting-user`):
+- `ecs:ListClusters` -- discover the ECS cluster name to deploy the service into
+- `ecs:DescribeClusters` -- inspect cluster details and confirm the cluster is active
 - `ecs:DescribeServices` -- monitor service status and verify service creation
 - `ecs:DescribeTasks` -- monitor task execution status and verify task completion
 - `ecs:DeleteService` -- clean up ECS service after demonstration

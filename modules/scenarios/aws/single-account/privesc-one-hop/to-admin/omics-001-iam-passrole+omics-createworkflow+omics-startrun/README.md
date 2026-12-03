@@ -34,6 +34,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 **Helpful** (`pl-prod-omics-001-to-admin-starting-user`):
 - `s3:GetObject` -- retrieve the exfiltrated admin credentials from the attacker-controlled S3 bucket after the workflow completes
+- `ecr:DescribeRepositories` -- discover the ECR repository URI of the workflow container image
+- `ecr:ListImages` -- list image tags in the ECR repository to build the full container URI
 - `omics:GetWorkflow` -- poll workflow status to confirm it reached `ACTIVE` before starting the run
 - `omics:GetRun` -- poll run status to confirm it reached `COMPLETED` before retrieving credentials
 - `omics:ListRuns` -- enumerate existing workflow runs to discover the run ID

@@ -41,6 +41,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `ec2:DescribeImages` on `*` -- AWS-enforced dependent action required by `CreateImageRecipe`
 
 **Helpful** (`pl-prod-imagebuilder-001-to-admin-starting-user`):
+- `iam:ListInstanceProfiles` -- discover the admin instance profile name to attach to the infrastructure configuration
+- `iam:ListInstanceProfilesForRole` -- discover the instance profile attached to the admin role by listing profiles for that role
 - `imagebuilder:ListImages` -- list existing image builds to monitor build status
 - `iam:ListAttachedUserPolicies` -- verify privilege escalation success by listing attached policies on the starting user
 - `ec2:DescribeSecurityGroups` -- Discover security groups for the Image Builder infrastructure configuration

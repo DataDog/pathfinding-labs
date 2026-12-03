@@ -107,6 +107,8 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         Sid    = "HelpfulForReconAndMonitoring"
         Effect = "Allow"
         Action = [
+          "iam:ListInstanceProfiles",
+          "iam:ListInstanceProfilesForRole",
           "imagebuilder:ListImages",
           "iam:ListAttachedUserPolicies",
           "ec2:DescribeSubnets",

@@ -33,6 +33,7 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `glue:CreateTrigger` on `*` -- create scheduled trigger with `--start-on-creation` to execute job immediately
 
 **Helpful** (`pl-prod-glue-006-to-admin-starting-user`):
+- `glue:ListJobs` -- discover the name of the existing Glue job to update
 - `glue:GetJob` -- retrieve job details and verify configuration
 - `glue:GetTrigger` -- monitor trigger state and verify activation
 - `glue:GetJobRun` -- get details about a specific job run

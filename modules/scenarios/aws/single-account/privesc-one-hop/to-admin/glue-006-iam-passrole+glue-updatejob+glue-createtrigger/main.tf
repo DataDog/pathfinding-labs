@@ -289,6 +289,7 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         Effect = "Allow"
         Action = [
           "s3:ListAllMyBuckets",
+          "glue:ListJobs",
           "glue:GetJob",
           "glue:GetTrigger",
           "glue:GetJobRun",
