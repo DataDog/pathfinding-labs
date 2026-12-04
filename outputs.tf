@@ -234,11 +234,13 @@ output "single_account_privesc_self_escalation_to_admin_iam_013_iam_addusertogro
   value = var.enable_single_account_privesc_self_escalation_to_admin_iam_013_iam_addusertogroup ? {
     start_user_name              = module.single_account_privesc_self_escalation_to_admin_iam_013_iam_addusertogroup[0].start_user_name
     start_user_arn               = module.single_account_privesc_self_escalation_to_admin_iam_013_iam_addusertogroup[0].start_user_arn
-    start_user_access_key_id     = module.single_account_privesc_self_escalation_to_admin_iam_013_iam_addusertogroup[0].start_user_access_key_id
-    start_user_secret_access_key = module.single_account_privesc_self_escalation_to_admin_iam_013_iam_addusertogroup[0].start_user_secret_access_key
-    admin_group_name             = module.single_account_privesc_self_escalation_to_admin_iam_013_iam_addusertogroup[0].admin_group_name
-    admin_group_arn              = module.single_account_privesc_self_escalation_to_admin_iam_013_iam_addusertogroup[0].admin_group_arn
-    attack_path                  = module.single_account_privesc_self_escalation_to_admin_iam_013_iam_addusertogroup[0].attack_path
+    start_user_access_key_id         = module.single_account_privesc_self_escalation_to_admin_iam_013_iam_addusertogroup[0].start_user_access_key_id
+    start_user_secret_access_key     = module.single_account_privesc_self_escalation_to_admin_iam_013_iam_addusertogroup[0].start_user_secret_access_key
+    starting_user_access_key_id      = module.single_account_privesc_self_escalation_to_admin_iam_013_iam_addusertogroup[0].starting_user_access_key_id
+    starting_user_secret_access_key  = module.single_account_privesc_self_escalation_to_admin_iam_013_iam_addusertogroup[0].starting_user_secret_access_key
+    admin_group_name                 = module.single_account_privesc_self_escalation_to_admin_iam_013_iam_addusertogroup[0].admin_group_name
+    admin_group_arn                  = module.single_account_privesc_self_escalation_to_admin_iam_013_iam_addusertogroup[0].admin_group_arn
+    attack_path                      = module.single_account_privesc_self_escalation_to_admin_iam_013_iam_addusertogroup[0].attack_path
   } : null
   sensitive = true
 }
