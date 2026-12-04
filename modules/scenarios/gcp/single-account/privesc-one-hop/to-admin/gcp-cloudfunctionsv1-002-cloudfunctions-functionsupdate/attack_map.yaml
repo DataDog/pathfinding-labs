@@ -80,7 +80,7 @@ attackMap:
         - "You do not need cloudfunctions.functions.create. If a function already runs as a privileged service account and you hold cloudfunctions.functions.update plus iam.serviceAccounts.actAs on that account, you can replace the function's code in place and inherit the already-attached identity."
         - "A gen1 code update rebuilds the source via Cloud Build and re-checks actAs on both the runtime AND the build service account. Here they are two different accounts (a privileged runtime SA and a separate minimal build SA), so you need actAs on both. --service-account points at the runtime SA, --build-service-account at the build SA."
         - "Invoke a gen1 function with 'gcloud functions call NAME --no-gen2 --data={}'; the handler's return value is in the result field. Write a handler that reads the instance metadata server for its attached identity's OAuth token and returns it."
-        - "Browse to https://pathfinding.cloud/paths/gcp-cloudfunctionsv1-002 for technique details."
+        - "Browse to https://pathfinding.cloud/paths/gcp/gcp-cloudfunctionsv1-002 for technique details."
       commands:
         - description: "Update the existing victim function in place with a token-exfiltration handler (UpdateFunction)"
           command: "gcloud functions deploy pl-cfv1002-victim-{suffix} --no-gen2 --runtime=python312 --region={region} --source=. --entry-point=exfiltrate_token --service-account=pl-prod-cfv1002-target@{project_id}.iam.gserviceaccount.com --build-service-account=projects/{project_id}/serviceAccounts/pl-prod-cfv1002-build@{project_id}.iam.gserviceaccount.com"

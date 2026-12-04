@@ -67,7 +67,7 @@ attackMap:
       hints:
         - "iam.serviceAccounts.getAccessToken on another service account lets you mint a short-lived access token that authenticates as that account -- no key file needed. It's the permission behind the predefined roles/iam.serviceAccountTokenCreator role, but can also be granted through a custom role."
         - "gcloud has a built-in impersonation flag that handles the token exchange for you; you don't need to call the generateAccessToken API directly for most workflows."
-        - "Browse to https://pathfinding.cloud/paths/gcp-iam-001 for technique details."
+        - "Browse to https://pathfinding.cloud/paths/gcp/gcp-iam-001 for technique details."
       commands:
         - description: "Mint an impersonated access token for the target service account"
           command: "gcloud auth print-access-token --impersonate-service-account=pl-prod-gcp-iam-001-target@{project_id}.iam.gserviceaccount.com"

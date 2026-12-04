@@ -192,7 +192,7 @@ _Detonation log integration (Stratus Red Team / Grimoire) is planned for a futur
 
 ## References
 
-- [pathfinding.cloud/paths/gcp-cloudbuild-001](https://pathfinding.cloud/paths/gcp-cloudbuild-001) -- catalog entry for this privilege escalation path
+- [pathfinding.cloud/paths/gcp/gcp-cloudbuild-001](https://pathfinding.cloud/paths/gcp/gcp-cloudbuild-001) -- catalog entry for this privilege escalation path
 - [Cloud Build: Configure user-specified service accounts](https://cloud.google.com/build/docs/securing-builds/configure-user-specified-service-accounts) -- `options.serviceAccount` and the `options.logging` requirement
 - [GCP `iam.serviceAccounts.actAs`](https://cloud.google.com/iam/docs/service-accounts-actas) -- the GCP analog of `iam:PassRole`
 - [NetSPI gcpwn](https://github.com/NetSPI/gcpwn) -- the CREATE_CLOUDBUILD_BUILD_AS_SA module this technique mirrors

@@ -189,7 +189,7 @@ _Detonation log integration (Stratus Red Team / Grimoire) is planned for a futur
 
 ## References
 
-- [pathfinding.cloud/paths/gcp-cloudscheduler-001](https://pathfinding.cloud/paths/gcp-cloudscheduler-001) -- catalog entry for this privilege escalation path
+- [pathfinding.cloud/paths/gcp/gcp-cloudscheduler-001](https://pathfinding.cloud/paths/gcp/gcp-cloudscheduler-001) -- catalog entry for this privilege escalation path
 - [Cloud Scheduler: Use authentication with HTTP targets](https://cloud.google.com/scheduler/docs/http-target-auth) -- how `oauthToken` authenticates job requests as a service account
 - [Cloud Scheduler: Configure cron job schedules](https://cloud.google.com/scheduler/docs/configuring/cron-job-schedules) -- job schedule configuration
 - [GCP `iam.serviceAccounts.actAs`](https://cloud.google.com/iam/docs/service-accounts-actas) -- the permission Cloud Scheduler checks when a job names a service account

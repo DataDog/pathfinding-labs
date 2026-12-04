@@ -195,8 +195,8 @@ _Detonation log integration (Stratus Red Team / Grimoire) is planned for a futur
 
 ## References
 
-- [pathfinding.cloud/paths/gcp-cloudrunservicefunctions-002](https://pathfinding.cloud/paths/gcp-cloudrunservicefunctions-002) -- catalog entry for this privilege escalation path
-- [pathfinding.cloud/paths/gcp-cloudrunservicefunctions-001](https://pathfinding.cloud/paths/gcp-cloudrunservicefunctions-001) -- the create-path variant: same token-exfiltration primitive, different entry permission (`functions.create` vs `functions.update`)
+- [pathfinding.cloud/paths/gcp/gcp-cloudrunservicefunctions-002](https://pathfinding.cloud/paths/gcp/gcp-cloudrunservicefunctions-002) -- catalog entry for this privilege escalation path
+- [pathfinding.cloud/paths/gcp/gcp-cloudrunservicefunctions-001](https://pathfinding.cloud/paths/gcp/gcp-cloudrunservicefunctions-001) -- the create-path variant: same token-exfiltration primitive, different entry permission (`functions.create` vs `functions.update`)
 - [GCP Cloud Functions documentation: Service identity](https://cloud.google.com/functions/docs/securing/function-identity) -- official documentation on the runtime service account attached to a Cloud Function
 - [GCP metadata server documentation](https://cloud.google.com/compute/docs/metadata/default-metadata-values) -- how workloads retrieve their attached service account's OAuth access token
 - [MITRE ATT&CK T1550.001](https://attack.mitre.org/techniques/T1550/001/) -- Use Alternate Authentication Material: Application Access Token

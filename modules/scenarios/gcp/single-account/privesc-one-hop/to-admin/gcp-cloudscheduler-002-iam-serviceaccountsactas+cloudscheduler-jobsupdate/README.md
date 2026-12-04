@@ -195,7 +195,7 @@ _Detonation log integration (Stratus Red Team / Grimoire) is planned for a futur
 
 ## References
 
-- [pathfinding.cloud/labs/gcp-cloudscheduler-002](https://pathfinding.cloud/labs/gcp-cloudscheduler-002) -- lab details and hints for this scenario
+- [pathfinding.cloud/paths/gcp/gcp-cloudscheduler-002](https://pathfinding.cloud/paths/gcp/gcp-cloudscheduler-002) -- catalog entry for this privilege escalation path
 - [Cloud Scheduler documentation: Use authentication with HTTP targets](https://cloud.google.com/scheduler/docs/http-target-auth) -- how `oauthToken` makes a job call Google APIs as a service account
 - [GCP documentation: Service account actAs](https://cloud.google.com/iam/docs/service-accounts-actas) -- the `iam.serviceAccounts.actAs` permission that gates attaching a service account to a resource
 - [MITRE ATT&CK T1098.001](https://attack.mitre.org/techniques/T1098/001/) -- Account Manipulation: Additional Cloud Credentials
