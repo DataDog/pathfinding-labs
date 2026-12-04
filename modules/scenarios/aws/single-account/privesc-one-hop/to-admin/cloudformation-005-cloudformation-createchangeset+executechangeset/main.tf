@@ -110,6 +110,17 @@ resource "aws_iam_role_policy_attachment" "stack_role_admin_access" {
   policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
 }
 
+# IAM is eventually consistent: CloudFormation can assume the service role before
+# AdministratorAccess is visible to it, failing the initial stack create with
+# "no identity-based policy allows ...". Built-in terraform_data needs no extra provider.
+resource "terraform_data" "stack_role_propagation_wait" {
+  depends_on = [aws_iam_role_policy_attachment.stack_role_admin_access]
+
+  provisioner "local-exec" {
+    command = "sleep 20"
+  }
+}
+
 # CloudFormation stack with an initial simple template
 # This stack uses the admin service role and can be modified via change sets
 resource "aws_cloudformation_stack" "target_stack" {
@@ -120,7 +131,7 @@ resource "aws_cloudformation_stack" "target_stack" {
   capabilities = ["CAPABILITY_NAMED_IAM"]
 
   # Wait for policy attachment to propagate
-  depends_on = [aws_iam_role_policy_attachment.stack_role_admin_access]
+  depends_on = [terraform_data.stack_role_propagation_wait]
 
   # Initial template creates a simple S3 bucket
   template_body = jsonencode({
