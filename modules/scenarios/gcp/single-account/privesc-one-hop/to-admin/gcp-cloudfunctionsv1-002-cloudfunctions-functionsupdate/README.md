@@ -196,7 +196,7 @@ _Detonation log integration (Stratus Red Team / Grimoire) is planned for a futur
 
 ## References
 
-- [pathfinding.cloud/paths/gcp-cloudfunctionsv1-002](https://pathfinding.cloud/paths/gcp-cloudfunctionsv1-002) -- catalog entry for this privilege escalation path
+- [pathfinding.cloud/paths/gcp/gcp-cloudfunctionsv1-002](https://pathfinding.cloud/paths/gcp/gcp-cloudfunctionsv1-002) -- catalog entry for this privilege escalation path
 - [GCP Cloud Functions documentation: Service identity](https://cloud.google.com/functions/docs/securing/function-identity) -- the runtime service account attached to a Cloud Function
 - [GCP Cloud Functions: Build service account](https://cloud.google.com/functions/docs/securing/function-identity#build_identity) -- the Cloud Build identity used at deploy/update time
 - [GCP metadata server documentation](https://cloud.google.com/compute/docs/metadata/default-metadata-values) -- how workloads retrieve their attached service account's OAuth access token

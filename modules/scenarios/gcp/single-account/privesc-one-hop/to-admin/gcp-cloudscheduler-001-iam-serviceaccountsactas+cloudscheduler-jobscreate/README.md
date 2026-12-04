@@ -1,164 +1,196 @@
-# gcp-cloudscheduler-001: Cloud Scheduler Job Create with actAs to Admin
+# Cloud Scheduler Job Create with actAs to Admin (IAM Mutation)
 
-**Category**: Privilege Escalation — Single Account, One-Hop, To Admin  
-**Technique**: `iam.serviceAccounts.actAs` + `cloudscheduler.jobs.create` (new-actas)  
-**Difficulty**: Medium  
-**Points**: 10
+* **Category:** Privilege Escalation
+* **Sub-Category:** new-actas
+* **Path Type:** one-hop
+* **Target:** to-admin
+* **Points:** 10
+* **Environments:** prod
+* **Cost Estimate:** $0/mo
+* **Cost Estimate When Demo Executed:** $0/mo
+* **Technique:** Create a Cloud Scheduler HTTP job via `iam.serviceAccounts.actAs` + `cloudscheduler.jobs.create` whose `oauthToken` runs as a privileged target service account and whose target is `cloudresourcemanager.googleapis.com/v1/projects/{project_id}:setIamPolicy`, so the job grants the starting service account `roles/owner` (an IAM mutation, not token theft)
+* **Terraform Variable:** `enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudscheduler_001_iam_serviceaccountsactas_cloudscheduler_jobscreate`
+* **Schema Version:** 4.9.6
+* **Pathfinding.cloud ID:** gcp-cloudscheduler-001
+* **CTF Flag Location:** secret-manager
+* **MITRE Tactics:** TA0004 - Privilege Escalation
+* **MITRE Techniques:** T1098.001 - Account Manipulation: Additional Cloud Credentials, T1078.004 - Valid Accounts: Cloud Accounts
 
----
+## Objective
 
-## Overview
+Your objective is to learn how to exploit a privilege escalation vulnerability that allows you to move from the `pl-prod-cs001-start` service account to the `roles/owner` permissions of the `pl-prod-cs001-target` service account by creating a Cloud Scheduler HTTP job that authenticates as the target via `oauthToken` and calls `projects.setIamPolicy` to grant the starting service account `roles/owner`.
 
-A service account with `iam.serviceAccounts.actAs` on a privileged service account and `cloudscheduler.jobs.create` can create a Cloud Scheduler HTTP job that specifies the privileged SA via `httpTarget.oauthToken.serviceAccountEmail`. When the job fires, the Cloud Scheduler service agent mints an OAuth token for the target SA and sends the HTTP request authenticated as that SA.
+- **Start:** `//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-cs001-start@{project_id}.iam.gserviceaccount.com`
+- **Destination resource:** `//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-cs001-target@{project_id}.iam.gserviceaccount.com`
 
-**Key difference from Cloud Build / Cloud Run attacks**: Cloud Scheduler's `oauthToken` mechanism does NOT expose the minted token to the attacker. The token is used only for the outbound HTTP call, and Cloud Scheduler restricts job target URIs to `googleapis.com` domains — no arbitrary attacker-controlled endpoints.
+### Starting Permissions
 
-The attack's value is therefore not token theft, but IAM mutation: the job calls `projects.setIamPolicy` AS the privileged target SA, granting the starting SA `roles/owner`. The starting SA then reads the CTF flag using its own (newly elevated) credentials.
+**Required** (`pl-prod-cs001-start`):
+- `iam.serviceAccounts.actAs` on `//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-cs001-target@{project_id}.iam.gserviceaccount.com` -- Cloud Scheduler enforces actAs at job creation time when a custom service account is specified via `httpTarget.oauthToken.serviceAccountEmail` (the GCP analog of `iam:PassRole`; `actas_required`)
+- `cloudscheduler.jobs.create` on `//cloudscheduler.googleapis.com/projects/{project_id}` -- create a new Cloud Scheduler job, the core of the technique
 
----
+**Helpful** (`pl-prod-cs001-start`):
+- `cloudscheduler.jobs.get` -- read the job after creation to verify it was configured correctly
+- `cloudscheduler.jobs.list` -- enumerate Cloud Scheduler jobs in the project
+- `cloudscheduler.jobs.run` -- force-trigger the job immediately without waiting for the cron schedule
+- `resourcemanager.projects.getIamPolicy` -- read the project's current IAM policy before constructing the `setIamPolicy` body, so existing bindings are not overwritten
+- `resourcemanager.projects.get` -- required by `gcloud scheduler jobs create` only (gcloud-mechanic overhead); not needed with the raw Cloud Scheduler v1 REST API
+- `iam.serviceAccounts.list` -- enumerate service accounts in the project to identify privileged actAs targets
+- `iam.serviceAccounts.getIamPolicy` -- inspect service account IAM policies to find accounts on which the attacker holds `iam.serviceAccounts.actAs`
 
-## Attack Path
+## Self-hosted Lab Setup
 
-```
-starting_sa
-  (iam.serviceAccounts.actAs on target_sa — SA-scoped, via minimal custom role)
-  (cloudscheduler.jobs.create on project — via minimal custom role)
-      ↓
-  Creates Cloud Scheduler job:
-    - URI: https://cloudresourcemanager.googleapis.com/v1/projects/PROJECT_ID:setIamPolicy
-    - oauthToken: serviceAccountEmail = target_sa (requires actAs, enforced at job creation)
-    - body: setIamPolicy JSON adding starting_sa to roles/owner
-      ↓
-  Cloud Scheduler service agent mints token for target_sa (project-wide, automatic)
-  Job fires → setIamPolicy called as target_sa → starting_sa added to roles/owner
-      ↓
-  IAM propagates (~30s)
-      ↓
-starting_sa (now roles/owner via IAM mutation)
-      ↓
-  CTF flag read using starting_sa's own credentials
-```
+### Prerequisites
 
-### Mermaid Diagram
+1. Install the `plabs` CLI:
+   ```bash
+   brew install pathfinding-labs/tap/plabs
+   ```
+2. Configure your GCP project and credentials in `~/.plabs/plabs.yaml` (or run `plabs init` if you haven't already)
+3. Make sure your `gcloud` CLI login and Application Default Credentials are the SAME identity: `gcloud auth login --update-adc` (Terraform reads ADC to determine your identity and grants it impersonation rights; demo scripts use the `gcloud` CLI session, so a mismatch causes `--impersonate-service-account` calls to fail)
 
-```mermaid
-graph LR
-    A[starting_sa<br/>actAs on target_sa<br/>cloudscheduler.jobs.create] -->|create job oauthToken=target_sa| B[Cloud Scheduler Job<br/>URI: setIamPolicy<br/>body: add starting_sa to owner]
-    B -->|service agent mints token for target_sa| C[target_sa<br/>roles/owner]
-    C -->|job fires: setIamPolicy adds starting_sa to roles/owner| D[IAM Mutation<br/>starting_sa has roles/owner]
-    D -->|starting_sa uses own credentials| E[CTF Flag<br/>Secret Manager]
-```
-
----
-
-## Infrastructure Deployed
-
-| Resource | Purpose |
-|----------|---------|
-| `pl-prod-cs001-start@...` | Starting service account (no project role) |
-| `pl-prod-cs001-target@...` | Target service account (`roles/owner`) |
-| `gcp-cloudscheduler-001-sa-actas-min` | Custom role: `iam.serviceAccounts.actAs` only, bound on `target_sa` |
-| `gcp-cloudscheduler-001-cs-create-req` | Custom role: `cloudscheduler.jobs.create`, bound at project level |
-| `gcp-cloudscheduler-001-cs-create-help` | Custom role: `cloudscheduler.jobs.{get,list,run}` + recon perms, bound at project level |
-| `pl-gcp-cloudscheduler-001-flag` | Secret Manager secret holding the CTF flag |
-
----
-
-## Minimum Required Permissions
-
-| Permission | Scope | Purpose |
-|-----------|-------|---------|
-| `iam.serviceAccounts.actAs` | On `target_sa` (SA-scoped) | Authorizes specifying `target_sa` in `httpTarget.oauthToken.serviceAccountEmail` — checked at job creation |
-| `cloudscheduler.jobs.create` | Project | Create the malicious Cloud Scheduler job |
-
-### Helpful Permissions (not required by the core technique)
-
-| Permission | Purpose |
-|-----------|---------|
-| `cloudscheduler.jobs.get` | Verify the job was created correctly |
-| `cloudscheduler.jobs.list` | Enumerate existing jobs (recon) |
-| `cloudscheduler.jobs.run` | Force-trigger the job immediately without waiting for the schedule |
-| `resourcemanager.projects.getIamPolicy` | Read the current IAM policy before constructing setIamPolicy body |
-| `resourcemanager.projects.get` | Required by `gcloud scheduler jobs create` (gcloud-mechanic overhead) |
-| `iam.serviceAccounts.list` | Enumerate SAs in the project to find actAs targets |
-| `iam.serviceAccounts.getIamPolicy` | Inspect SA IAM policies to identify accounts the starting SA can actAs |
-
----
-
-## Running the Demo
+### Deploy with plabs non-interactive
 
 ```bash
-# Deploy the scenario
+plabs enable gcp-cloudscheduler-001-to-admin
 plabs apply
-
-# Run the full attack demonstration
-./demo_attack.sh
-
-# Or run with the raw Cloud Scheduler REST API
-./demo_attack.sh --api-only
-
-# Clean up demo artifacts (attack job, IAM binding, .demo_active)
-./cleanup_attack.sh
 ```
 
-The demo script:
-1. Retrieves all configuration from Terraform outputs — no manual credential setup required
-2. Confirms `starting_sa` cannot read the flag (no project role)
-3. Builds the `setIamPolicy` request body by reading the current IAM policy with deployer ADC
-4. Creates a Cloud Scheduler job targeting `setIamPolicy`, with `oauthToken` = `target_sa`
-5. Force-triggers the job immediately
-6. Polls until `starting_sa` appears in `roles/owner`
-7. Reads the CTF flag using `starting_sa`'s own (newly elevated) credentials
+### Deploy with plabs tui
 
----
+1. Launch the TUI: `plabs`
+2. Navigate to `gcp-cloudscheduler-001-to-admin` in the scenarios list
+3. Press `space` to enable it
+4. Press `a` to apply
 
-## CSPM Detection Guidance
+## Attack
 
-### What CSPM tools should flag
+### Scenario Specific Resources Created
 
-1. **Service account holds `iam.serviceAccounts.actAs` on a service account with privileged project roles** — same as Cloud Build / Cloud Run; detection requires inspecting SA IAM policies (SA-scoped binding, not visible in `gcloud projects get-iam-policy`).
+| Resource Identifier | Purpose |
+| -- | -- |
+| `//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-cs001-start@{project_id}.iam.gserviceaccount.com` | Starting service account with no project-level roles of its own |
+| `//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-cs001-target@{project_id}.iam.gserviceaccount.com` | Privileged target service account holding `roles/owner` on the project |
+| IAM binding: `roles/owner` on the project granted to `pl-prod-cs001-target` | The privilege the malicious job exercises when it calls `setIamPolicy` as the target |
+| Custom role `gcp_cloudscheduler_001_sa_actas_min` bound to `pl-prod-cs001-start` on `pl-prod-cs001-target` only (SA-scoped) | The PassRole-equivalent half of the vulnerability: `iam.serviceAccounts.actAs` on the target service account alone, which Cloud Scheduler checks when a job names it in `oauthToken`. Not visible in `gcloud projects get-iam-policy` |
+| Custom role `gcp_cloudscheduler_001_cs_create_req` bound to `pl-prod-cs001-start` at the project level | The compute half of the vulnerability: `cloudscheduler.jobs.create` |
+| Custom role `gcp_cloudscheduler_001_cs_create_help` bound to `pl-prod-cs001-start` at the project level | The helpful permissions: `cloudscheduler.jobs.{get,list,run}`, `resourcemanager.projects.{get,getIamPolicy}`, `iam.serviceAccounts.{list,getIamPolicy}` |
+| IAM binding: `roles/iam.serviceAccountTokenCreator` on `pl-prod-cs001-start` granted to the deployer identity | Lets the demo impersonate the starting service account without static keys |
+| `//secretmanager.googleapis.com/projects/{project_id}/secrets/pl-gcp-cloudscheduler-001-flag/versions/latest` | CTF flag stored as a Secret Manager secret version |
 
-2. **Cloud Scheduler API enabled in a project where service accounts hold actAs on privileged identities** — enabling Cloud Scheduler is a force multiplier for actAs grants.
+### Solution
 
-3. **Privilege escalation path: starting_sa → (actAs + cloudscheduler.jobs.create) → roles/owner** — graph-aware analysis connecting the actAs grant, Cloud Scheduler permission, and the target SA's project bindings.
+For a narrative, step-by-step walkthrough of this attack (CTF writeup style), see:
 
-### Detecting Abuse
+[Solution](solution.md)
 
+### Automated Demo
+
+#### Executing the automated demo_attack script
+
+The script supports two modes: the default `gcloud` mode (`gcloud scheduler jobs create http`) and `--api-only` (the raw Cloud Scheduler v1 REST API via `curl`, with the job body base64-encoded). Both impersonate the starting service account through the `serviceAccountTokenCreator` grant Terraform gave your ADC identity.
+
+The script will:
+1. Retrieve all configuration from Terraform outputs -- no manual credential setup required
+2. Confirm the starting service account's identity (via tokeninfo) and that it cannot read the CTF flag (no project role)
+3. Build the `setIamPolicy` request body by reading the current project IAM policy with your deployer ADC and adding the starting service account to `roles/owner`, preserving existing bindings
+4. Create a Cloud Scheduler HTTP job `pl-cs001-attack-{resource_suffix}` as the starting service account, targeting `https://cloudresourcemanager.googleapis.com/v1/projects/{project_id}:setIamPolicy` with `oauthToken.serviceAccountEmail` set to the target service account (actAs is checked here)
+5. Force-trigger the job immediately instead of waiting for its one-minute schedule
+6. Poll the project IAM policy until the starting service account appears in `roles/owner`
+7. Read the CTF flag from Secret Manager using the starting service account's own (newly elevated) credentials -- no stolen token is involved
+
+A note on why the demo mutates IAM instead of stealing a token: Cloud Scheduler's `oauthToken` mechanism only allows job target URIs on `googleapis.com` domains, so the job cannot send anything to an attacker-controlled endpoint, and Cloud Scheduler discards the target's HTTP response, so the minted token and any response body (even from `secretmanager.googleapis.com`) never reach the attacker. The value of the job is the action it performs as the target, which here is a `setIamPolicy` call.
+
+#### Resources Created by Attack Script
+
+- Cloud Scheduler job `pl-cs001-attack-{resource_suffix}` in the scenario region, scheduled every minute and authenticating as the target service account
+- A `roles/owner` project IAM binding for `pl-prod-cs001-start` (the IAM mutation performed by the job)
+- A temporary JSON file holding the `setIamPolicy` body (removed automatically at exit)
+- A `.demo_active` marker file
+
+#### With plabs non-interactive
+
+```bash
+plabs demo --list
+plabs demo gcp-cloudscheduler-001-iam-serviceaccountsactas+cloudscheduler-jobscreate
 ```
-# Cloud Scheduler job creation with custom oauth SA
-protoPayload.methodName="google.cloud.scheduler.v1.CloudScheduler.CreateJob"
-protoPayload.request.job.httpTarget.oauthToken.serviceAccountEmail:*
 
-# setIamPolicy call from Cloud Scheduler service agent
-protoPayload.methodName="SetIamPolicy"
-protoPayload.authenticationInfo.principalEmail="service-PROJECT_NUMBER@gcp-sa-cloudscheduler.iam.gserviceaccount.com"
+#### With plabs tui
 
-# Project IAM policy change adding a new owner
-protoPayload.methodName="SetIamPolicy"
-protoPayload.request.policy.bindings.role="roles/owner"
+1. Launch the TUI: `plabs`
+2. Navigate to this scenario in the scenarios list
+3. Press `r` to run the demo script
+
+### Cleanup
+
+#### With plabs non-interactive
+
+```bash
+plabs cleanup --list
+plabs cleanup gcp-cloudscheduler-001-iam-serviceaccountsactas+cloudscheduler-jobscreate
 ```
 
-**Alert triggers to build**:
-- `CreateJob` where `httpTarget.oauthToken.serviceAccountEmail` differs from the calling principal
-- `SetIamPolicy` calls originating from the Cloud Scheduler service agent
-- Any new `roles/owner` binding added to the project IAM policy
+#### With plabs tui
 
----
+1. Launch the TUI: `plabs`
+2. Navigate to this scenario in the scenarios list
+3. Press `c` to run the cleanup script
 
-## MITRE ATT&CK
+## Teardown
 
-| Field | Value |
-|-------|-------|
-| Tactic | TA0004 — Privilege Escalation |
-| Technique | T1098.001 — Account Manipulation: Additional Cloud Credentials |
-| Technique | T1078.004 — Valid Accounts: Cloud Accounts |
+### Teardown with plabs non-interactive
 
----
+```bash
+plabs disable gcp-cloudscheduler-001-to-admin
+plabs apply
+```
+
+### Teardown with plabs tui
+
+1. Launch the TUI: `plabs`
+2. Navigate to `gcp-cloudscheduler-001-to-admin` in the scenarios list
+3. Press `space` to disable it
+4. Press `D` to destroy
+
+## Defend
+
+### Detecting Misconfiguration (CSPM)
+
+#### What CSPM tools should detect
+
+- **`iam.serviceAccounts.actAs` on a service account that holds privileged project roles**: `pl-prod-cs001-start` holds actAs on `pl-prod-cs001-target`, which holds `roles/owner`. The binding is SA-scoped, so it does not appear in `gcloud projects get-iam-policy`; detection requires inspecting each service account's own IAM policy.
+- **`cloudscheduler.jobs.create` + `iam.serviceAccounts.actAs` delivered through custom roles**: The pairing hides inside small custom roles rather than `roles/cloudscheduler.admin` or `roles/iam.serviceAccountUser`. Tools that only model predefined roles will report this project as clean.
+- **Cloud Scheduler API enabled in a project where service accounts hold actAs on privileged identities**: Enabling Cloud Scheduler is a force multiplier for actAs grants, because its service agent mints tokens for whichever service account a job names.
+- **Graph-aware privilege escalation path**: `pl-prod-cs001-start` -> (actAs + `cloudscheduler.jobs.create`) -> `roles/owner`, connecting the actAs grant, the Cloud Scheduler permission and the target's project bindings.
+
+#### Prevention Recommendations
+
+- **Never co-locate `iam.serviceAccounts.actAs` on a privileged service account with `cloudscheduler.jobs.create`**: Treat the pairing as a single toxic combination, like AWS `iam:PassRole` plus a create-with-role permission.
+- **Apply least privilege to service accounts that scheduled jobs run as**: A job identity that only needs to call one API should not hold `roles/owner` or `resourcemanager.projects.setIamPolicy`.
+- **Restrict actAs grants**: Prefer SA-scoped bindings with IAM Conditions over project-wide `roles/iam.serviceAccountUser`, and remove unused grants surfaced by IAM Recommender.
+- **Disable the Cloud Scheduler API in projects that do not use it**: Removes the job-creation primitive entirely.
+- **Model custom roles in CSPM and graph tooling**: This scenario's whole attack surface lives in custom roles; detection keyed on predefined role membership misses it.
+
+### Detecting Abuse (CloudSIEM)
+
+#### Cloud Audit Log Events to Monitor
+
+- `cloudscheduler.googleapis.com/CreateJob` -- a Cloud Scheduler job was created; inspect `request.job.httpTarget.oauthToken.serviceAccountEmail` and flag jobs whose service account differs from the calling principal, especially when the target URI is an IAM-mutating API such as `cloudresourcemanager.googleapis.com/...:setIamPolicy`
+- `cloudscheduler.googleapis.com/RunJob` -- a job was force-run right after creation by the same caller; a corroborating signal of the create-then-trigger chain
+- `cloudresourcemanager.googleapis.com/SetIamPolicy` -- the project IAM policy was changed; critical when it adds a new `roles/owner` member, or when the call comes from the Cloud Scheduler service agent (`service-PROJECT_NUMBER@gcp-sa-cloudscheduler.iam.gserviceaccount.com`) or the job's service account shortly after a `CreateJob` naming it
+- `secretmanager.googleapis.com/AccessSecretVersion` -- a secret version was read; investigate when the caller is a service account that was granted `roles/owner` moments earlier
+
+**Create-Trigger-Mutate Chain Pattern**:
+- A `CreateJob` whose `oauthToken.serviceAccountEmail` names a privileged service account other than the caller, followed by `RunJob`, then a `SetIamPolicy` adding the caller to `roles/owner`, then data access by the caller, is a strong signal of actAs-based privilege escalation via Cloud Scheduler. Because the job's token and response never leave Google, there is no exfiltration step to catch; the IAM policy change is the detection point.
+
+#### Detonation logs
+
+_Detonation log integration (Stratus Red Team / Grimoire) is planned for a future release._
 
 ## References
 
-- [pathfinding.cloud — gcp-cloudscheduler-001](https://pathfinding.cloud/labs/gcp-cloudscheduler-001) — lab details and hints
-- [Cloud Scheduler — HTTP targets with authentication](https://cloud.google.com/scheduler/docs/http-target-auth)
-- [Cloud Scheduler service account requirements](https://cloud.google.com/scheduler/docs/configuring/cron-job-schedules) — oauthToken restricts URIs to googleapis.com
-- [GCP `iam.serviceAccounts.actAs`](https://cloud.google.com/iam/docs/service-accounts-actas)
-- [MITRE ATT&CK T1098.001](https://attack.mitre.org/techniques/T1098/001/) — Additional Cloud Credentials
+- [pathfinding.cloud/paths/gcp/gcp-cloudscheduler-001](https://pathfinding.cloud/paths/gcp/gcp-cloudscheduler-001) -- catalog entry for this privilege escalation path
+- [Cloud Scheduler: Use authentication with HTTP targets](https://cloud.google.com/scheduler/docs/http-target-auth) -- how `oauthToken` authenticates job requests as a service account
+- [Cloud Scheduler: Configure cron job schedules](https://cloud.google.com/scheduler/docs/configuring/cron-job-schedules) -- job schedule configuration
+- [GCP `iam.serviceAccounts.actAs`](https://cloud.google.com/iam/docs/service-accounts-actas) -- the permission Cloud Scheduler checks when a job names a service account
+- [MITRE ATT&CK T1098.001](https://attack.mitre.org/techniques/T1098/001/) -- Account Manipulation: Additional Cloud Credentials

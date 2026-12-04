@@ -118,7 +118,7 @@ attackMap:
       hints:
         - "The victim function is already running as the privileged target service account and building as a separate minimal build service account -- you don't need to attach new identities. Your `cloudfunctions.functions.update` grant means you can replace what the function *does*, while `iam.serviceAccounts.actAs` on BOTH the existing runtime SA and build SA satisfies the actAs checks the PATCH API performs on every buildConfig update, even code-only ones (a gen2 update re-runs the build)."
         - "Use the raw Cloud Functions v2 REST API rather than `gcloud functions deploy`: first call `generateUploadUrl` (requires `cloudfunctions.functions.sourceCodeSet`) to get a presigned GCS URL, PUT your malicious zip to that URL, then PATCH the function with `updateMask=buildConfig.source,buildConfig.entryPoint` pointing at the new source. The `gcloud` CLI makes an extra Cloud Build preflight call the starting SA is not granted, so the raw PATCH is the only viable path."
-        - "Browse to https://pathfinding.cloud/paths/gcp-cloudrunservicefunctions-002 for technique details."
+        - "Browse to https://pathfinding.cloud/paths/gcp/gcp-cloudrunservicefunctions-002 for technique details."
       commands:
         - description: "Mint a bearer token for the starting service account via impersonation"
           command: "ACCESS_TOKEN=$(gcloud auth print-access-token --impersonate-service-account=pl-prod-cf002-start@{project_id}.iam.gserviceaccount.com)"

@@ -56,7 +56,7 @@ attackMap:
       hints:
         - "You are bound to a custom role that also lets you update it. Add a project-level IAM permission to that role and you immediately hold it yourself -- think about which single permission lets you rewrite the project's IAM policy."
         - "Once the role grants resourcemanager.projects.setIamPolicy, use an additive policy-binding operation to grant your own service account roles/owner on the project. Wait out IAM propagation (about 15s) between editing the role and using the new permission, and again before the owner grant takes effect."
-        - "Browse to https://pathfinding.cloud/paths/gcp-iam-003 for technique details."
+        - "Browse to https://pathfinding.cloud/paths/gcp/gcp-iam-003 for technique details."
       commands:
         - description: "Add resourcemanager.projects.setIamPolicy to the custom role the SA is bound to"
           command: "gcloud iam roles update gcp_iam_003_editable --project={project_id} --add-permissions=resourcemanager.projects.setIamPolicy --impersonate-service-account=pl-prod-gcp-iam-003-start@{project_id}.iam.gserviceaccount.com"

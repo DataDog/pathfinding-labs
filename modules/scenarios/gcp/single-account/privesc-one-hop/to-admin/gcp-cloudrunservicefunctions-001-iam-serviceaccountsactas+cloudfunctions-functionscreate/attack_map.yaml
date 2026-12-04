@@ -89,7 +89,7 @@ attackMap:
       hints:
         - "iam.serviceAccounts.actAs on a service account lets you attach that identity to new compute you create -- the GCP analog of AWS iam:PassRole. Paired with a compute-create permission like cloudfunctions.functions.create, you can run arbitrary code as that identity without ever calling setIamPolicy to make anything public."
         - "A 2nd-generation Cloud Function accepts a --service-account flag at deploy time. Write a minimal HTTP handler that reads from the instance metadata server (the same endpoint every GCE/Cloud Run/Cloud Functions workload exposes) to fetch its own attached identity's OAuth access token and return it in the response body, then invoke the function's Cloud Run URL with run.routes.invoke (mint an OIDC identity token scoped to the URL and send it as a Bearer token)."
-        - "Browse to https://pathfinding.cloud/paths/gcp-cloudrunservicefunctions-001 for technique details."
+        - "Browse to https://pathfinding.cloud/paths/gcp/gcp-cloudrunservicefunctions-001 for technique details."
       commands:
         - description: "Deploy a 2nd-gen Cloud Function that runs as the target SA and builds as the minimal build SA"
           command: "gcloud functions deploy pl-prod-gcp-cloudrunservicefunctions-001-exfil --gen2 --runtime=python312 --region={region} --source=. --entry-point=exfiltrate_token --trigger-http --no-allow-unauthenticated --service-account=pl-prod-cf001-target@{project_id}.iam.gserviceaccount.com --build-service-account=projects/{project_id}/serviceAccounts/pl-prod-cf001-build@{project_id}.iam.gserviceaccount.com"

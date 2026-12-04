@@ -129,15 +129,20 @@ If `cloudscheduler.jobs.run` is not available, wait up to 1 minute for the `* * 
 
 ---
 
-## Step 6: Verify IAM Mutation and Read the Flag
+## Step 6: Verify the IAM Mutation
 
 ```bash
 # Wait ~30-60s for IAM to propagate, then verify
 gcloud projects get-iam-policy PROJECT_ID --format=json \
     | jq '.bindings[] | select(.role == "roles/owner") | .members'
 # Should include: "serviceAccount:pl-prod-cs001-start@PROJECT_ID.iam.gserviceaccount.com"
+```
 
-# Read the CTF flag using starting_sa's own (newly elevated) credentials
+## Capture the Flag
+
+Read the CTF flag using starting_sa's own (newly elevated) credentials:
+
+```bash
 gcloud secrets versions access latest \
     --secret=pl-gcp-cloudscheduler-001-flag \
     --project=PROJECT_ID \

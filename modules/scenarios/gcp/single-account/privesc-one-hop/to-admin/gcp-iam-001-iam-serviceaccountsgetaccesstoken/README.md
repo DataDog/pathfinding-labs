@@ -176,6 +176,6 @@ _Detonation log integration (Stratus Red Team / Grimoire) is planned for a futur
 
 ## References
 
-- [pathfinding.cloud/paths/gcp-iam-001](https://pathfinding.cloud/paths/gcp-iam-001) -- catalog entry for this privilege escalation path
+- [pathfinding.cloud/paths/gcp/gcp-iam-001](https://pathfinding.cloud/paths/gcp/gcp-iam-001) -- catalog entry for this privilege escalation path
 - [GCP IAM documentation: Service Account Impersonation](https://cloud.google.com/iam/docs/service-account-impersonation) -- official documentation on the `roles/iam.serviceAccountTokenCreator` role and impersonation mechanics
 - [MITRE ATT&CK T1550.001](https://attack.mitre.org/techniques/T1550/001/) -- Use Alternate Authentication Material: Application Access Token
