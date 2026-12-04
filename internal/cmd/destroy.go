@@ -16,13 +16,16 @@ import (
 )
 
 var destroyCmd = &cobra.Command{
-	Use:   "destroy",
+	Use:   "destroy [scenario-id ...]",
 	Short: "Destroy deployed infrastructure",
 	Long: `Destroy Pathfinding Labs infrastructure.
 
-By default, this destroys ALL infrastructure including base environment modules.
+Pass one or more scenario IDs to destroy only those scenarios:
 
-To remove only scenarios (keeping base infrastructure):
+  plabs destroy iam-002
+  plabs destroy iam-002-to-admin lambda-001-to-bucket
+
+To remove all scenarios (keeping base infrastructure):
   plabs destroy --scenarios-only
 
 To destroy everything:
@@ -63,11 +66,20 @@ func runDestroy(cmd *cobra.Command, args []string) error {
 		fmt.Printf("%s Running in dev mode: %s\n", yellow("!"), cfg.DevModePath)
 	}
 
+	// Per-scenario mode: one or more scenario IDs provided as positional args.
+	if len(args) > 0 {
+		if err := validateAWSCredentials(cfg); err != nil {
+			return err
+		}
+		return runDestroyScenarios(args, paths, cfg, red, green, yellow)
+	}
+
 	// Require explicit flag (check before validating credentials)
 	if !destroyAll && !destroyScenariosOnly {
 		fmt.Println()
 		fmt.Println(yellow("Please specify what to destroy:"))
 		fmt.Println()
+		fmt.Printf("  %s             Destroy specific scenario(s)\n", cyan("plabs destroy <scenario-id>"))
 		fmt.Printf("  %s  Remove only scenarios (keeps base infrastructure)\n", cyan("plabs destroy --scenarios-only"))
 		fmt.Printf("  %s             Destroy ALL infrastructure\n", cyan("plabs destroy --all"))
 		fmt.Println()
@@ -244,5 +256,53 @@ func destroyEverything(paths *repo.Paths, cfg *config.Config, red, yellow, green
 	fmt.Println(green("========================================================"))
 	fmt.Println()
 
+	return nil
+}
+
+// runDestroyScenarios disables specific scenarios by ID and removes their AWS resources
+// using a terraform targeted apply with count=0.
+func runDestroyScenarios(ids []string, paths *repo.Paths, cfg *config.Config, red, green, yellow func(a ...interface{}) string) error {
+	discovery := scenarios.NewDiscovery(paths.ScenariosPath())
+	found, notFound, err := discovery.FindByIDs(ids)
+	if err != nil {
+		return fmt.Errorf("failed to find scenarios: %w", err)
+	}
+	if len(notFound) > 0 {
+		return fmt.Errorf("scenario(s) not found: %s", strings.Join(notFound, ", "))
+	}
+
+	fmt.Println()
+	fmt.Printf("%s Destroying %d scenario(s):\n", yellow("!"), len(found))
+	for _, s := range found {
+		fmt.Printf("   %s (%s)\n", s.UniqueID(), s.TerraformTarget())
+	}
+	fmt.Println()
+
+	// Disable in config so tfvars sets count=0 before the targeted apply.
+	for _, s := range found {
+		cfg.DisableScenario(s.Terraform.VariableName)
+	}
+	if err := cfg.Save(); err != nil {
+		return fmt.Errorf("failed to save config: %w", err)
+	}
+	if err := cfg.SyncTFVars(paths.TerraformDir); err != nil {
+		return fmt.Errorf("failed to sync tfvars: %w", err)
+	}
+
+	targets := make([]string, len(found))
+	for i, s := range found {
+		targets[i] = s.TerraformTarget()
+	}
+
+	runner := terraform.NewRunner(paths.BinPath, paths.TerraformDir)
+	if err := terraform.DestroyScenarioTargets(runner, targets, true); err != nil {
+		return err
+	}
+
+	fmt.Println()
+	fmt.Println(green("========================================================"))
+	fmt.Printf(green("  Destroyed %d scenario(s) successfully!\n"), len(found))
+	fmt.Println(green("========================================================"))
+	fmt.Println()
 	return nil
 }

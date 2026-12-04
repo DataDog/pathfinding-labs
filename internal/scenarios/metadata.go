@@ -172,6 +172,27 @@ func (s *Scenario) TargetShort() string {
 	}
 }
 
+// TerraformModuleName returns the terraform module name derived from the variable name.
+// e.g. "enable_single_account_privesc_one_hop_to_admin_iam_002_iam_createaccesskey"
+//   → "single_account_privesc_one_hop_to_admin_iam_002_iam_createaccesskey"
+func (s *Scenario) TerraformModuleName() string {
+	varName := s.Terraform.VariableName
+	if varName == "" {
+		return ""
+	}
+	return strings.TrimPrefix(varName, "enable_")
+}
+
+// TerraformTarget returns the terraform -target flag value for this scenario.
+// e.g. "module.single_account_privesc_one_hop_to_admin_iam_002_iam_createaccesskey[0]"
+func (s *Scenario) TerraformTarget() string {
+	mod := s.TerraformModuleName()
+	if mod == "" {
+		return ""
+	}
+	return "module." + mod + "[0]"
+}
+
 // MitreIDs extracts just the technique IDs (e.g., "T1098" from "T1098.001 - Account Manipulation")
 func (s *Scenario) MitreIDs() []string {
 	var ids []string

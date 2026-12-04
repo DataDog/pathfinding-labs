@@ -1,7 +1,8 @@
 #!/bin/bash
 
 # Cleanup script for iam-createpolicyversion+iam-updateassumerolepolicy privilege escalation demo
-# This script deletes the malicious policy version v2, restores v1 as default, and restores the original trust policy
+# This script restores the oldest policy version as default, deletes every
+# newer version, and restores the original trust policy.
 
 
 # Disable AWS CLI paging
@@ -98,39 +99,46 @@ POLICY_VERSIONS=$(aws iam list-policy-versions \
 echo "$POLICY_VERSIONS"
 echo ""
 
-# Step 4: Delete policy version v2 if it exists
-echo -e "${YELLOW}Step 4: Deleting malicious policy version v2${NC}"
+# Step 4: Restore the original policy version and delete all newer versions
+echo -e "${YELLOW}Step 4: Restoring the original policy version${NC}"
 
-# Check if v2 exists
-if aws iam get-policy-version \
+ALL_VERSIONS=$(aws iam list-policy-versions \
     --policy-arn $TARGET_POLICY_ARN \
-    --version-id v2 &> /dev/null; then
+    --query 'Versions[].VersionId' \
+    --output text)
+VERSION_COUNT=$(echo "$ALL_VERSIONS" | wc -w)
+OLDEST_VERSION=$(aws iam list-policy-versions \
+    --policy-arn $TARGET_POLICY_ARN \
+    --query 'sort_by(Versions, &CreateDate)[0].VersionId' \
+    --output text)
+DEFAULT_VERSION=$(aws iam get-policy \
+    --policy-arn $TARGET_POLICY_ARN \
+    --query 'Policy.DefaultVersionId' \
+    --output text)
 
-    echo "Found policy version v2, deleting..."
+echo "Found $VERSION_COUNT policy version(s)"
+echo "Oldest policy version: $OLDEST_VERSION"
+echo "Current default version: $DEFAULT_VERSION"
 
-    # If v2 is the default, we need to set v1 as default first
-    DEFAULT_VERSION=$(aws iam get-policy \
+if [ "$OLDEST_VERSION" != "$DEFAULT_VERSION" ]; then
+    echo "Setting $OLDEST_VERSION as the default version..."
+    aws iam set-default-policy-version \
         --policy-arn $TARGET_POLICY_ARN \
-        --query 'Policy.DefaultVersionId' \
-        --output text)
-
-    if [ "$DEFAULT_VERSION" == "v2" ]; then
-        echo "Setting v1 as the default version..."
-        aws iam set-default-policy-version \
-            --policy-arn $TARGET_POLICY_ARN \
-            --version-id v1
-        echo -e "${GREEN}✓ Set v1 as default version${NC}"
-    fi
-
-    # Now delete v2
-    aws iam delete-policy-version \
-        --policy-arn $TARGET_POLICY_ARN \
-        --version-id v2
-
-    echo -e "${GREEN}✓ Deleted policy version v2${NC}"
+        --version-id "$OLDEST_VERSION"
+    echo -e "${GREEN}✓ Restored $OLDEST_VERSION as the default version${NC}"
 else
-    echo -e "${YELLOW}Policy version v2 not found (may already be deleted)${NC}"
+    echo -e "${GREEN}✓ Oldest version is already default${NC}"
 fi
+
+for VERSION in $ALL_VERSIONS; do
+    if [ "$VERSION" != "$OLDEST_VERSION" ]; then
+        echo "Deleting policy version: $VERSION"
+        aws iam delete-policy-version \
+            --policy-arn $TARGET_POLICY_ARN \
+            --version-id "$VERSION"
+        echo -e "${GREEN}✓ Deleted version: $VERSION${NC}"
+    fi
+done
 echo ""
 
 # Step 5: Restore original trust policy
@@ -221,8 +229,8 @@ echo -e "\n${GREEN}========================================${NC}"
 echo -e "${GREEN}✅ CLEANUP COMPLETE${NC}"
 echo -e "${GREEN}========================================${NC}"
 echo -e "\n${YELLOW}Summary:${NC}"
-echo "- Deleted policy version v2 with admin permissions"
-echo "- Restored v1 as the default version"
+echo "- Restored the oldest policy version as default"
+echo "- Deleted all newer policy versions"
 echo "- Target policy now has only minimal permissions"
 echo "- Restored original trust policy (EC2 service only)"
 echo "- Cleaned up temporary files"

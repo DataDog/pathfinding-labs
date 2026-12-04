@@ -12,16 +12,24 @@ import (
 
 	plabsaws "github.com/DataDog/pathfinding-labs/internal/aws"
 	"github.com/DataDog/pathfinding-labs/internal/config"
+	"github.com/DataDog/pathfinding-labs/internal/repo"
+	"github.com/DataDog/pathfinding-labs/internal/scenarios"
 	"github.com/DataDog/pathfinding-labs/internal/terraform"
 )
 
 var deployCmd = &cobra.Command{
-	Use:     "apply",
+	Use:     "apply [scenario-id ...]",
 	Aliases: []string{"deploy"},
 	Short:   "Apply enabled scenarios to AWS",
 	Long: `Apply all enabled scenarios to your AWS account(s).
 
-This runs 'terraform apply' to create the AWS resources for enabled scenarios.
+Optionally, pass one or more scenario IDs to apply only those scenarios:
+
+  plabs apply iam-002
+  plabs apply iam-002-to-admin lambda-001-to-bucket
+
+When scenario IDs are given, only those modules are targeted (faster than a full apply).
+Without IDs, all enabled scenarios are applied via a full 'terraform apply'.
 
 You will be prompted for confirmation unless you use the --auto-approve flag.`,
 	RunE: runDeploy,
@@ -42,6 +50,14 @@ func runDeploy(cmd *cobra.Command, args []string) error {
 	cfg, err := config.Load()
 	if err != nil {
 		return fmt.Errorf("failed to load config: %w", err)
+	}
+
+	// Per-scenario mode: one or more scenario IDs provided as positional args.
+	if len(args) > 0 {
+		if err := validateAWSCredentials(cfg); err != nil {
+			return err
+		}
+		return runDeployScenarios(args, paths, cfg)
 	}
 
 	// Validate AWS credentials before running terraform
@@ -174,6 +190,66 @@ func runDeploy(cmd *cobra.Command, args []string) error {
 	fmt.Println()
 
 	return nil
+}
+
+// runDeployScenarios applies specific scenarios by ID using terraform targeted apply.
+// It enables each scenario in config, syncs tfvars, then runs a targeted apply.
+func runDeployScenarios(ids []string, paths *repo.Paths, cfg *config.Config) error {
+	cyan := color.New(color.FgCyan).SprintFunc()
+	green := color.New(color.FgGreen).SprintFunc()
+
+	targets, found, err := resolveAndEnableScenarios(ids, paths, cfg)
+	if err != nil {
+		return err
+	}
+
+	fmt.Println()
+	fmt.Printf("%s Applying %d scenario(s):\n", cyan("->"), len(found))
+	for _, s := range found {
+		fmt.Printf("   %s (%s)\n", s.UniqueID(), s.TerraformTarget())
+	}
+	fmt.Println()
+
+	runner := terraform.NewRunner(paths.BinPath, paths.TerraformDir)
+	if err := terraform.ApplyScenarioTargets(runner, targets, autoApprove); err != nil {
+		return err
+	}
+
+	fmt.Println()
+	fmt.Println(green("========================================================"))
+	fmt.Printf(green("  Applied %d scenario(s) successfully!\n"), len(found))
+	fmt.Println(green("========================================================"))
+	fmt.Println()
+	return nil
+}
+
+// resolveAndEnableScenarios looks up scenario IDs, enables them in config, syncs tfvars,
+// and returns the terraform targets and the resolved scenario list.
+func resolveAndEnableScenarios(ids []string, paths *repo.Paths, cfg *config.Config) ([]string, []*scenarios.Scenario, error) {
+	discovery := scenarios.NewDiscovery(paths.ScenariosPath())
+	found, notFound, err := discovery.FindByIDs(ids)
+	if err != nil {
+		return nil, nil, fmt.Errorf("failed to find scenarios: %w", err)
+	}
+	if len(notFound) > 0 {
+		return nil, nil, fmt.Errorf("scenario(s) not found: %s", strings.Join(notFound, ", "))
+	}
+
+	for _, s := range found {
+		cfg.EnableScenario(s.Terraform.VariableName)
+	}
+	if err := cfg.Save(); err != nil {
+		return nil, nil, fmt.Errorf("failed to save config: %w", err)
+	}
+	if err := cfg.SyncTFVars(paths.TerraformDir); err != nil {
+		return nil, nil, fmt.Errorf("failed to sync tfvars: %w", err)
+	}
+
+	targets := make([]string, len(found))
+	for i, s := range found {
+		targets[i] = s.TerraformTarget()
+	}
+	return targets, found, nil
 }
 
 // bootstrapAttackerIAMUser performs the one-time bootstrap of the attacker IAM admin user.
