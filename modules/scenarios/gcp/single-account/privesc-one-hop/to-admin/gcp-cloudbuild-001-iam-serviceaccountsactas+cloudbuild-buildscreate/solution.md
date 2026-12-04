@@ -148,7 +148,7 @@ curl -s "https://oauth2.googleapis.com/tokeninfo?access_token=$EXFILTRATED_TOKEN
 
 ---
 
-## Step 6: Read the CTF Flag
+## Capture the Flag
 
 Use the exfiltrated bearer token directly against the Secret Manager REST API:
 
