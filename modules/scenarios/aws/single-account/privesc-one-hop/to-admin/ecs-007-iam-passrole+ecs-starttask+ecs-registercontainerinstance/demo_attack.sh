@@ -298,7 +298,7 @@ echo -e "${YELLOW}Step 4: Confirming starting principal cannot read SSM flag (ex
 echo "Attempting to read the CTF flag from the instance role (should fail — no ssm:GetParameter)..."
 
 show_attack_cmd "Attacker" "aws ssm get-parameter --name /pathfinding-labs/flags/ecs-007-to-admin --query Parameter.Value --output text"
-ssm_exec "aws ssm get-parameter --name /pathfinding-labs/flags/ecs-007-to-admin --query Parameter.Value --output text 2>&1 || true"
+ssm_exec "aws ssm get-parameter --name /pathfinding-labs/flags/ecs-007-to-admin --region $AWS_REGION --query Parameter.Value --output text 2>&1 || true"
 
 if echo "$SSM_OUTPUT" | grep -q "AccessDenied\|is not authorized"; then
     echo -e "${GREEN}✓ Confirmed: Instance role cannot read the CTF flag (as expected)${NC}"
