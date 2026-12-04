@@ -65,7 +65,7 @@ attackMap:
         - description: "Verify you are now operating as the prod admin role"
           command: "aws sts get-caller-identity"
         - description: "Verify administrative access in the production account"
-          command: "aws iam list-users --max-items 3"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/root-trust-role-assumption-to-admin --query 'Parameter.Value' --output text"
 
     - from: target-role
       to: ctf-flag

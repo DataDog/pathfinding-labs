@@ -48,6 +48,8 @@ permissions:
       permissions:
         - permission: "ec2:DescribeInstances"
           purpose: "Discover EC2 instances with privileged roles"
+        - permission: "ec2:DescribeIamInstanceProfileAssociations"
+          purpose: "Map instances to their instance profiles directly (the enumeration API cloudfox relies on)"
         - permission: "iam:GetInstanceProfile"
           purpose: "View instance profile to determine attached role permissions"
         - permission: "iam:GetRole"

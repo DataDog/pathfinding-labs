@@ -67,6 +67,8 @@ permissions:
           purpose: "Monitor processing job status and execution"
         - permission: "s3:ListBucket"
           purpose: "Verify S3 bucket access and list contents"
+        - permission: "s3:ListAllMyBuckets"
+          purpose: "Discover S3 buckets in the account"
 # =============================================================================
 # MITRE ATT&CK
 # =============================================================================

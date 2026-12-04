@@ -31,7 +31,7 @@ unset AWS_SESSION_TOKEN
 aws sts get-caller-identity --query 'Arn' --output text
 # arn:aws:iam::<account_id>:user/pl-prod-ssm-002-to-admin-starting-user
 
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/ssm-002-to-admin --query 'Parameter.Value' --output text
 # AccessDenied -- confirmed, no admin access yet
 ```
 
@@ -118,7 +118,7 @@ Confirm your new identity and that you have administrator access:
 aws sts get-caller-identity --query 'Arn' --output text
 # arn:aws:sts::<account_id>:assumed-role/pl-prod-ssm-002-to-admin-ec2-admin-role/...
 
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/ssm-002-to-admin --query 'Parameter.Value' --output text
 # Returns a list of IAM users -- you now have AdministratorAccess
 ```
 

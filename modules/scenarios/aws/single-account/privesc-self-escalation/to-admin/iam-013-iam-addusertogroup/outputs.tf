@@ -25,6 +25,19 @@ output "start_user_secret_access_key" {
   sensitive   = true
 }
 
+# Aliases expected by plabs credentials
+output "starting_user_access_key_id" {
+  description = "Access key ID (plabs-compatible alias)"
+  value       = aws_iam_access_key.start_user_key.id
+  sensitive   = true
+}
+
+output "starting_user_secret_access_key" {
+  description = "Secret access key (plabs-compatible alias)"
+  value       = aws_iam_access_key.start_user_key.secret
+  sensitive   = true
+}
+
 output "admin_group_name" {
   description = "Name of the admin group"
   value       = aws_iam_group.admin_group.name

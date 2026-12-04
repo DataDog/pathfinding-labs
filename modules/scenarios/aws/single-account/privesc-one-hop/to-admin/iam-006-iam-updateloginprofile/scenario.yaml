@@ -51,6 +51,9 @@ permissions:
           purpose: "View user details"
         - permission: "iam:GetLoginProfile"
           purpose: "Verify user has login profile"
+        - permission: iam:ListAccessKeys
+          purpose: List existing access keys for target users
+
 # =============================================================================
 # MITRE ATT&CK
 # =============================================================================

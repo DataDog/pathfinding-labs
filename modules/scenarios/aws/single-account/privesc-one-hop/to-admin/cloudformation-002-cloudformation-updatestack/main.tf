@@ -99,6 +99,17 @@ resource "aws_iam_role_policy_attachment" "stack_role_admin_access" {
   policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
 }
 
+# IAM is eventually consistent: CloudFormation can assume the service role before
+# AdministratorAccess is visible to it, failing the initial stack create with
+# "no identity-based policy allows ...". Built-in terraform_data needs no extra provider.
+resource "terraform_data" "stack_role_propagation_wait" {
+  depends_on = [aws_iam_role_policy_attachment.stack_role_admin_access]
+
+  provisioner "local-exec" {
+    command = "sleep 20"
+  }
+}
+
 # CloudFormation stack with benign initial template
 resource "aws_cloudformation_stack" "vulnerable_stack" {
   provider = aws.prod
@@ -111,7 +122,7 @@ resource "aws_cloudformation_stack" "vulnerable_stack" {
   capabilities = ["CAPABILITY_NAMED_IAM"]
 
   # Wait for policy attachment to propagate
-  depends_on = [aws_iam_role_policy_attachment.stack_role_admin_access]
+  depends_on = [terraform_data.stack_role_propagation_wait]
 
   # Ignore changes to template_body since demo/cleanup scripts modify the stack
   lifecycle {
@@ -183,4 +194,13 @@ resource "aws_ssm_parameter" "flag" {
     Scenario    = "cloudformation-updatestack"
     Purpose     = "ctf-flag"
   }
+}
+
+
+# Situational-awareness baseline (pl-recon-baseline, created by the
+# environment module): read-only IAM enumeration for blind play.
+resource "aws_iam_user_policy_attachment" "recon_baseline" {
+  provider   = aws.prod
+  user       = aws_iam_user.starting_user.name
+  policy_arn = var.recon_baseline_policy_arn
 }

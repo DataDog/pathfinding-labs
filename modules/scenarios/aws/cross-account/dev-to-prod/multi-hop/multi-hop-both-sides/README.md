@@ -18,14 +18,14 @@
 
 ## Objective
 
-Your objective is to learn how to exploit a privilege escalation vulnerability that allows you to move from the `pl-pathfinding-starting-user-dev` IAM user in the dev account to the `pl-Jeremy` administrative user in the prod account by chaining role assumptions and login profile manipulation across both the dev and prod accounts.
+Your objective is to learn how to exploit a privilege escalation vulnerability that allows you to move from the `pl-dev-multi-hop-both-sides-starting-user` IAM user in the dev account to the `pl-Jeremy` administrative user in the prod account by chaining role assumptions and login profile manipulation across both the dev and prod accounts.
 
-- **Start:** `arn:aws:iam::{dev_account_id}:user/pl-pathfinding-starting-user-dev`
+- **Start:** `arn:aws:iam::{dev_account_id}:user/pl-dev-multi-hop-both-sides-starting-user`
 - **Destination resource:** `arn:aws:iam::{prod_account_id}:user/pl-Jeremy`
 
 ### Starting Permissions
 
-**Required** (`pl-pathfinding-starting-user-dev`):
+**Required** (`pl-dev-multi-hop-both-sides-starting-user`):
 - `sts:AssumeRole` on `arn:aws:iam::{dev_account_id}:role/pl-helpdesk` -- assume the helpdesk role in dev to begin the escalation chain
 
 **Required** (`pl-helpdesk`):
@@ -34,7 +34,7 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 **Required** (`pl-trustsdev`):
 - `iam:UpdateLoginProfile` on `arn:aws:iam::{prod_account_id}:user/pl-Jeremy` -- reset the prod admin user's console password to a value the attacker controls
 
-**Helpful** (`pl-pathfinding-starting-user-dev`):
+**Helpful** (`pl-dev-multi-hop-both-sides-starting-user`):
 - `iam:GetLoginProfile` on `arn:aws:iam::{dev_account_id}:user/pl-Josh` -- check whether pl-Josh already has a login profile before attempting to create one
 - `iam:ListUsers` -- discover users in the dev account and identify high-value targets
 - `iam:GetUser` -- view user details to confirm which accounts hold elevated permissions
@@ -74,7 +74,7 @@ plabs apply
 
 | ARN | Purpose |
 |-----|---------|
-| `arn:aws:iam::{dev_account_id}:user/pl-pathfinding-starting-user-dev` | Starting principal in dev account |
+| `arn:aws:iam::{dev_account_id}:user/pl-dev-multi-hop-both-sides-starting-user` | Starting principal in dev account |
 | `arn:aws:iam::{dev_account_id}:role/pl-helpdesk` | Intermediate helpdesk role with `iam:CreateLoginProfile` permission |
 | `arn:aws:iam::{dev_account_id}:user/pl-Josh` | Admin user in dev; target of login profile creation |
 | `arn:aws:iam::{prod_account_id}:role/pl-trustsdev` | Prod role that trusts Josh user from dev account |

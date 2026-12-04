@@ -115,8 +115,6 @@ permissions:
     - principal: "pl-prod-epe-starting-user"
       principal_type: "user"
       permissions:
-        - permission: "sts:GetCallerIdentity"
-          purpose: "Verify assumed identity"
         - permission: "sts:AssumeRole"
           purpose: "Starting user assumes test roles"
 # =============================================================================

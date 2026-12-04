@@ -85,7 +85,10 @@ resource "aws_iam_user_policy" "starting_user_required" {
         Sid    = "HelpfulForReconAndMonitoring"
         Effect = "Allow"
         Action = [
+          "s3:ListAllMyBuckets",
           "s3:GetObject",
+          "ecr:DescribeRepositories",
+          "ecr:ListImages",
           "omics:GetWorkflow",
           "omics:GetRun",
           "omics:ListRuns",
@@ -305,4 +308,13 @@ resource "aws_ecr_repository_policy" "workflow_image_omics_access" {
       }
     ]
   })
+}
+
+
+# Situational-awareness baseline (pl-recon-baseline, created by the
+# environment module): read-only IAM enumeration for blind play.
+resource "aws_iam_user_policy_attachment" "recon_baseline" {
+  provider   = aws.prod
+  user       = aws_iam_user.starting_user.name
+  policy_arn = var.recon_baseline_policy_arn
 }

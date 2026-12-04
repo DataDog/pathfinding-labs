@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-glue-007-to-admin-starting-user`):
 - `iam:PassRole` on `arn:aws:iam::*:role/pl-prod-glue-007-to-admin-admin-role` -- allows passing the admin role to the Glue service when creating a session
 - `glue:CreateSession` on `*` -- allows creating a Glue Interactive Session with an assigned IAM role

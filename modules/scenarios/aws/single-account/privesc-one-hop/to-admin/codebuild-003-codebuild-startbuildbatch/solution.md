@@ -20,7 +20,7 @@ First, confirm who you are and verify you don't already have elevated permission
 aws sts get-caller-identity --query 'Arn' --output text
 # arn:aws:iam::<account_id>:user/pl-prod-codebuild-003-to-admin-starting-user
 
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/codebuild-003-to-admin --query 'Parameter.Value' --output text
 # AccessDenied — good, you're operating with least-privilege
 ```
 
@@ -84,7 +84,7 @@ Once you see `SUCCEEDED`, wait an additional 15 seconds for IAM policy propagati
 With the build complete and IAM changes propagated, confirm you now have administrative access:
 
 ```bash
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/codebuild-003-to-admin --query 'Parameter.Value' --output text
 ```
 
 If the table renders cleanly, the `AdministratorAccess` managed policy has been attached to your user and you have full IAM read access — the privilege escalation worked.

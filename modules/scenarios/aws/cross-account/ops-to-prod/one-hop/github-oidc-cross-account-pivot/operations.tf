@@ -77,7 +77,6 @@ resource "aws_iam_policy" "ops_deployer_policy" {
         Sid    = "HelpfulForExploitationDiscovery"
         Effect = "Allow"
         Action = [
-          "sts:GetCallerIdentity",
           "iam:ListRoles",
           "s3:ListAllMyBuckets"
         ]

@@ -8,7 +8,7 @@ The vulnerability is particularly dangerous because code interpreters provide im
 
 ## The Challenge
 
-You start as `pl-prod-bedrock-001-to-admin-starting-user`, an IAM user with a narrow set of permissions: `iam:PassRole` on the target admin role, and the Bedrock AgentCore permissions needed to create and invoke a code interpreter. You cannot list IAM users, assume roles directly, or take any other privileged action in the account.
+You start as `pl-prod-bedrock-001-to-admin-starting-user`, an IAM user with a narrow set of permissions: `iam:PassRole` on the target admin role, and the Bedrock AgentCore permissions needed to create and invoke a code interpreter. You cannot assume roles directly, or take any other privileged action in the account.
 
 Your goal is to obtain credentials for `pl-prod-bedrock-001-to-admin-target-role`, an IAM role with `AdministratorAccess`. The credentials for the starting user are provided via Terraform outputs.
 
@@ -24,7 +24,7 @@ aws sts get-caller-identity --query 'Arn' --output text
 Try listing IAM users to confirm you don't already have admin access:
 
 ```bash
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/bedrock-001-to-admin --query 'Parameter.Value' --output text
 # AccessDenied
 ```
 
@@ -163,7 +163,7 @@ aws sts get-caller-identity --query 'Arn' --output text
 Verify administrator access by performing an action your original user couldn't:
 
 ```bash
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/bedrock-001-to-admin --query 'Parameter.Value' --output text
 # Returns a table of IAM users — you now have full admin access
 ```
 

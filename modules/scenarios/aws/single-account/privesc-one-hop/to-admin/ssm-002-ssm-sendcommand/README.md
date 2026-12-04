@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-ssm-002-to-admin-starting-user`):
 - `ssm:SendCommand` on `*` -- execute arbitrary shell commands on EC2 instances via SSM
 
@@ -32,6 +34,7 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `ssm:ListCommands` -- track command execution status during the attack
 - `ssm:ListCommandInvocations` -- retrieve command output containing the extracted credentials
 - `ec2:DescribeInstances` -- discover target EC2 instances with privileged roles attached
+- `ssm:DescribeInstanceInformation` -- Discover which instances are SSM-managed (SendCommand targets) before firing commands
 
 ## Self-hosted Lab Setup
 

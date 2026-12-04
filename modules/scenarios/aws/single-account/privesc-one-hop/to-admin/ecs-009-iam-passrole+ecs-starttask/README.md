@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-ecs-009-to-admin-starting-user`):
 - `iam:PassRole` on `arn:aws:iam::*:role/pl-prod-ecs-009-to-admin-target-role` and `arn:aws:iam::*:role/pl-prod-ecs-009-to-admin-execution-role` -- allows substituting these roles as the ECS task role at runtime via `--overrides`
 - `ecs:StartTask` on `*` -- allows launching tasks on registered container instances
@@ -40,6 +42,7 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `ec2:DescribeSecurityGroups` -- discover security groups for network configuration
 - `iam:DetachUserPolicy` -- remove admin policy from starting user during cleanup
 - `iam:ListAttachedUserPolicies` -- verify privilege escalation success by listing attached policies
+- `ecs:DescribeTaskDefinition` -- support permission for discovery or execution
 
 ## Self-hosted Lab Setup
 
@@ -101,7 +104,7 @@ The script will:
 4. Launch the existing task definition via `ecs:StartTask` with `--overrides` substituting the admin task role and a malicious container command
 5. Wait for the ECS task to reach `STOPPED` status and confirm a zero exit code
 6. Wait for IAM policy changes to propagate, then verify `AdministratorAccess` is attached to the starting user
-7. Confirm admin access by successfully calling `aws iam list-users`
+7. Confirm admin access by reading the CTF flag from SSM
 8. Capture the CTF flag from SSM Parameter Store using the newly gained admin permissions
 
 #### Resources Created by Attack Script

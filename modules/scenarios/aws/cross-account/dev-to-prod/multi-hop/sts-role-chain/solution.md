@@ -147,7 +147,7 @@ aws sts get-caller-identity
 Prove the credentials grant administrative access by listing IAM users — an operation that requires elevated permissions:
 
 ```bash
-aws iam list-users --query 'Users[].[UserName, Arn]' --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/sts-role-chain-to-admin --query 'Parameter.Value' --output text --query 'Users[].[UserName, Arn]' --output table
 ```
 
 If the command returns a list of IAM users in the prod account, you have confirmed full administrative access. You started as a non-admin user in the dev account and now hold `AdministratorAccess` in prod — using nothing but trust relationships that already existed.

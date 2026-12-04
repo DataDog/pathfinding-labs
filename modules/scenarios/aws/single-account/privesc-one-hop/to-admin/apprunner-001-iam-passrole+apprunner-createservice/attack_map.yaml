@@ -101,7 +101,7 @@ attackMap:
         - description: "Verify the AdministratorAccess policy has been attached to the starting user"
           command: "aws iam list-attached-user-policies --user-name pl-prod-apprunner-001-to-admin-starting-user"
         - description: "Confirm full administrative access using the starting user's original credentials"
-          command: "aws iam list-users"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/apprunner-001-to-admin --query 'Parameter.Value' --output text"
 
     - from: target-role
       to: ctf-flag

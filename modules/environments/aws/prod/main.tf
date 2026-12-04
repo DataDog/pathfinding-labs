@@ -121,6 +121,14 @@ resource "aws_iam_service_linked_role" "batch" {
   aws_service_name = "batch.amazonaws.com"
 }
 
+# AWSServiceRoleForAmazonBraket — Braket requires this SLR before any
+# CreateJob call. Without it the API returns AccessDeniedException:
+# "AWSServiceRoleForAmazonBraket role doesn't exist."
+resource "aws_iam_service_linked_role" "braket" {
+  count            = var.create_braket_slr ? 1 : 0
+  aws_service_name = "braket.amazonaws.com"
+}
+
 # Create admin user for cleanup scripts
 resource "aws_iam_user" "admin_user_for_cleanup" {
   force_destroy = true
@@ -966,3 +974,65 @@ resource "aws_iam_access_key" "readonly_user" {
 #     ]
 #   })
 # }
+
+# =============================================================================
+# SITUATIONAL-AWARENESS BASELINE POLICY (pl-recon-baseline)
+# =============================================================================
+# Read-only IAM enumeration for blind (walkthrough-free) play. Scenario
+# modules attach this policy to every non-CTF, non-tool-testing starting
+# principal via a data-source lookup, so a player can discover attack
+# paths: enumerate principals, read attached/inline policies (GAAD), and
+# simulate what a principal can do. Service-specific discovery
+# (lambda:ListFunctions, ecs:ListClusters, ...) deliberately stays
+# per-lab in each scenario's helpful permissions. If this policy changes,
+# vendors hosting labs (Cybr) must mirror it in their permission
+# boundaries — see the testsuite repo's manifests.
+resource "aws_iam_policy" "recon_baseline" {
+  name        = "pl-recon-baseline"
+  description = "Pathfinding Labs situational awareness: read-only IAM visibility for blind play"
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid    = "IdentityReconnaissance"
+        Effect = "Allow"
+        Action = [
+          "sts:GetCallerIdentity",
+          "iam:GetAccountAuthorizationDetails",
+          "iam:ListAccountAliases",
+          "iam:ListUsers",
+          "iam:ListRoles",
+          "iam:ListGroups",
+          "iam:ListPolicies",
+          "iam:ListInstanceProfiles",
+          "iam:ListInstanceProfilesForRole",
+          "iam:GetRole",
+          "iam:GetPolicy",
+          "iam:GetPolicyVersion",
+          "iam:ListAttachedRolePolicies",
+          "iam:ListRolePolicies",
+          "iam:ListAttachedUserPolicies",
+          "iam:ListUserPolicies",
+          "iam:GetUserPolicy",
+          "iam:GetRolePolicy",
+          "iam:GetGroupPolicy",
+          "iam:ListGroupsForUser",
+          "iam:ListAttachedGroupPolicies",
+          "iam:ListGroupPolicies",
+          "iam:SimulatePrincipalPolicy",
+          "iam:ListSAMLProviders",
+          "iam:ListOpenIDConnectProviders",
+          "iam:ListServerCertificates",
+        ]
+        Resource = "*"
+      }
+    ]
+  })
+
+  tags = {
+    Name        = "pl-recon-baseline"
+    Environment = "prod"
+    Purpose     = "recon-baseline"
+  }
+}

@@ -66,7 +66,7 @@ attackMap:
         - description: "Assume the target role to obtain temporary admin credentials"
           command: "aws sts assume-role --role-arn arn:aws:iam::{account_id}:role/pl-prod-iam-014-to-admin-target-role --role-session-name escalation-session"
         - description: "Verify admin access with the assumed role credentials"
-          command: "aws iam list-users --max-items 3 --output table"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/iam-014-to-admin --query 'Parameter.Value' --output text"
 
     - from: target-role
       to: ctf-flag

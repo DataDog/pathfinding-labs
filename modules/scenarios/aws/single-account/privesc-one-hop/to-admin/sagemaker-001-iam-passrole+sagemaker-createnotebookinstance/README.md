@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-sagemaker-001-to-admin-starting-user`):
 - `iam:PassRole` on `arn:aws:iam::*:role/pl-prod-sagemaker-001-to-admin-passable-role` -- pass the admin role to a SageMaker notebook instance
 - `sagemaker:CreateNotebookInstance` on `*` -- create a notebook instance that assumes the passed role
@@ -35,7 +37,6 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `sagemaker:CreatePresignedNotebookInstanceUrl` -- generate a presigned URL for notebook access (can also access directly via console)
 - `sagemaker:DescribeNotebookInstance` -- check notebook status and wait for InService state
 - `sagemaker:ListNotebookInstances` -- verify the notebook was created successfully
-- `sts:GetCallerIdentity` -- verify current identity and retrieve the account ID
 
 ## Self-hosted Lab Setup
 

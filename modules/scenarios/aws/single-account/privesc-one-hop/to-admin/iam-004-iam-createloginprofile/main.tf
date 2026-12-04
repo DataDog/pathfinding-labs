@@ -57,7 +57,8 @@ resource "aws_iam_user_policy" "starting_user_basic" {
         Action = [
           "iam:ListUsers",
           "iam:GetUser",
-          "iam:GetLoginProfile"
+          "iam:GetLoginProfile",
+          "iam:ListAccessKeys"
         ]
         Resource = "*"
       }
@@ -155,4 +156,21 @@ resource "aws_ssm_parameter" "flag" {
     Scenario    = "iam-createloginprofile"
     Purpose     = "ctf-flag"
   }
+}
+
+# Situational-awareness baseline (pl-recon-baseline, created by the
+# environment module): read-only IAM enumeration for blind play.
+# Attached to both starting_user and starting_role so discovery works
+# symmetrically regardless of which principal the harness operates as
+# after the AssumeRole hop.
+resource "aws_iam_user_policy_attachment" "recon_baseline" {
+  provider   = aws.prod
+  user       = aws_iam_user.starting_user.name
+  policy_arn = var.recon_baseline_policy_arn
+}
+
+resource "aws_iam_role_policy_attachment" "recon_baseline_role" {
+  provider   = aws.prod
+  role       = aws_iam_role.starting_role.name
+  policy_arn = var.recon_baseline_policy_arn
 }

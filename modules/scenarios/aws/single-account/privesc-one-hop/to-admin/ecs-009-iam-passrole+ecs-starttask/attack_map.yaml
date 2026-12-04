@@ -90,7 +90,7 @@ attackMap:
         - description: "Verify privilege escalation succeeded by checking attached policies"
           command: "aws iam list-attached-user-policies --user-name pl-prod-ecs-009-to-admin-starting-user"
         - description: "Confirm admin access with a privileged API call"
-          command: "aws iam list-users"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/ecs-009-to-admin --query 'Parameter.Value' --output text"
 
     - from: target-role
       to: ctf-flag

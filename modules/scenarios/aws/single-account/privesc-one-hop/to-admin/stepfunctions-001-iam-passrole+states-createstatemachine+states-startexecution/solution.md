@@ -118,7 +118,7 @@ aws iam list-attached-user-policies --user-name pl-prod-stepfunctions-001-to-adm
 Confirm admin access using the starting user's credentials:
 
 ```bash
-aws iam list-users --max-items 3
+aws ssm get-parameter --name /pathfinding-labs/flags/stepfunctions-001-to-admin --query 'Parameter.Value' --output text
 ```
 
 If this succeeds, you have achieved administrator access.

@@ -23,26 +23,37 @@ if ! command -v aws &> /dev/null; then
     exit 1
 fi
 
-# Check if we have the required profile
-if ! aws sts get-caller-identity --profile pl-pathfinding-starting-user-dev &> /dev/null; then
-    echo "❌ AWS profile 'pl-pathfinding-starting-user-dev' not found"
-    echo "Please run: ./create_pathfinding_profiles.sh"
+# Retrieve scenario credentials from Terraform outputs
+cd ../../../../../../..
+MODULE_OUTPUT=$(terraform output -json 2>/dev/null | jq -r '.cross_account_dev_to_prod_multi_hop_lambda_invoke_update.value // empty')
+ADMIN_ACCESS_KEY=$(terraform output -raw prod_admin_user_for_cleanup_access_key_id 2>/dev/null)
+ADMIN_SECRET_KEY=$(terraform output -raw prod_admin_user_for_cleanup_secret_access_key 2>/dev/null)
+STARTING_ACCESS_KEY_ID=$(echo "$MODULE_OUTPUT" | jq -r '.starting_user_access_key_id')
+STARTING_SECRET_ACCESS_KEY=$(echo "$MODULE_OUTPUT" | jq -r '.starting_user_secret_access_key')
+DEV_ROLE_ARN=$(echo "$MODULE_OUTPUT" | jq -r '.dev_lambda_invoke_role_arn')
+cd - > /dev/null
+
+if [ -z "$ADMIN_ACCESS_KEY" ] || [ "$ADMIN_ACCESS_KEY" == "null" ]; then
+    echo "❌ Could not find admin cleanup credentials in terraform output"
+    exit 1
+fi
+if [ -z "$STARTING_ACCESS_KEY_ID" ] || [ "$STARTING_ACCESS_KEY_ID" == "null" ] || [ -z "$DEV_ROLE_ARN" ]; then
+    echo "❌ Could not find starting user credentials or dev role ARN in terraform output"
     exit 1
 fi
 
-echo "✅ AWS CLI and profile configured"
+echo "✅ Retrieved credentials from Terraform outputs"
 
 # Step 1: Assume the dev Lambda invoke role
 echo ""
 echo "📋 Step 1: Assuming dev Lambda invoke role..."
-DEV_ROLE_ARN=$(aws sts get-caller-identity --profile pl-pathfinding-starting-user-dev --query 'Account' --output text)
-DEV_ROLE_ARN="arn:aws:iam::${DEV_ROLE_ARN}:role/pl-dev-lambda-invoke-role"
-
 echo "Assuming role: $DEV_ROLE_ARN"
 
 # Get temporary credentials for the dev role
+export AWS_ACCESS_KEY_ID="$STARTING_ACCESS_KEY_ID"
+export AWS_SECRET_ACCESS_KEY="$STARTING_SECRET_ACCESS_KEY"
+unset AWS_SESSION_TOKEN
 TEMP_CREDS=$(aws sts assume-role \
-    --profile pl-pathfinding-starting-user-dev \
     --role-arn "$DEV_ROLE_ARN" \
     --role-session-name "lambda-cleanup-demo" \
     --output json)
@@ -60,11 +71,16 @@ export AWS_DEFAULT_REGION="us-west-2"
 
 echo "✅ Successfully assumed dev Lambda invoke role"
 
-# Step 2: Get the prod Lambda function ARN using admin cleanup profile
+# Step 2: Get the prod Lambda function ARN using admin cleanup credentials
+# Per Pathfinding Labs convention: cleanup uses the admin-for-cleanup user's
+# Terraform output credentials, never CLI profiles.
 echo ""
 echo "📋 Step 2: Getting prod Lambda function ARN..."
-PROD_ACCOUNT_ID=$(aws sts get-caller-identity --profile pl-admin-cleanup-prod --query 'Account' --output text)
-FUNCTION_NAME=$(aws lambda list-functions --profile pl-admin-cleanup-prod --query "Functions[?starts_with(FunctionName, 'pl-prod-hello-world-')].FunctionName" --output text | head -1)
+export AWS_ACCESS_KEY_ID="$ADMIN_ACCESS_KEY"
+export AWS_SECRET_ACCESS_KEY="$ADMIN_SECRET_KEY"
+unset AWS_SESSION_TOKEN
+PROD_ACCOUNT_ID=$(aws sts get-caller-identity --query 'Account' --output text)
+FUNCTION_NAME=$(aws lambda list-functions --query "Functions[?starts_with(FunctionName, 'pl-prod-hello-world-')].FunctionName" --output text | head -1)
 
 if [ -z "$FUNCTION_NAME" ]; then
     echo "❌ Could not find prod Lambda function"

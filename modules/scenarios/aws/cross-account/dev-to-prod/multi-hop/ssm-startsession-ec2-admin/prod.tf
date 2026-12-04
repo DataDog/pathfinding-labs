@@ -44,12 +44,12 @@ resource "aws_iam_role_policy" "ssm_pivot_role_policy" {
         Action = [
           "ssm:StartSession",
           "ssm:SendCommand",
-          "ssm:GetCommandInvocation",
+          "ssm:GetCommandInvocation"
         ]
         Resource = [
           "arn:aws:ec2:*:${var.prod_account_id}:instance/*",
           "arn:aws:ssm:*::document/AWS-RunShellScript",
-          "*",
+          "*"
         ]
       },
       {
@@ -57,7 +57,7 @@ resource "aws_iam_role_policy" "ssm_pivot_role_policy" {
         Effect = "Allow"
         Action = [
           "ec2:DescribeInstances",
-          "ssm:DescribeInstanceInformation",
+          "ssm:DescribeInstanceInformation"
         ]
         Resource = "*"
       }

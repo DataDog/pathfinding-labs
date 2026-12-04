@@ -8,7 +8,7 @@ This attack is particularly powerful because SageMaker training jobs are designe
 
 ## The Challenge
 
-You start with credentials for `pl-prod-sagemaker-002-to-admin-starting-user`. This user has a narrow but dangerous permission set: `iam:PassRole` on `pl-prod-sagemaker-002-to-admin-passable-role`, `sagemaker:CreateTrainingJob`, `s3:PutObject`, and `s3:GetObject` on the training bucket. It cannot list IAM users, assume roles directly, or take any other privileged action.
+You start with credentials for `pl-prod-sagemaker-002-to-admin-starting-user`. This user has a narrow but dangerous permission set: `iam:PassRole` on `pl-prod-sagemaker-002-to-admin-passable-role`, `sagemaker:CreateTrainingJob`, `s3:PutObject`, and `s3:GetObject` on the training bucket. It cannot assume roles directly, or take any other privileged action.
 
 Your goal is to gain effective administrator access — specifically, to have `AdministratorAccess` attached to your user so you can operate freely in the account.
 
@@ -23,7 +23,7 @@ aws sts get-caller-identity
 You'll see the ARN of `pl-prod-sagemaker-002-to-admin-starting-user`. Now try something that requires admin permissions:
 
 ```bash
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/sagemaker-002-to-admin --query 'Parameter.Value' --output text
 ```
 
 This fails with an `AccessDenied` error — good. Now let's understand what we do have. Use your helpful permissions to discover the target role:
@@ -152,7 +152,7 @@ aws iam list-attached-user-policies \
 You'll see `AdministratorAccess` in the output. Confirm you can now perform admin actions:
 
 ```bash
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/sagemaker-002-to-admin --query 'Parameter.Value' --output text
 ```
 
 This succeeds. You have administrator access.

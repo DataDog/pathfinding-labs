@@ -1,51 +1,30 @@
 #!/bin/bash
-
-# Script to print starting information for Pathrunner exploitation tool
-# This extracts credentials and target information needed to run the attack
+# Prints starting information for exploitation tooling: credentials and
+# targets come from Terraform outputs (no CLI profiles).
 
 set -e
-
-# Colors for output
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-BLUE='\033[0;34m'
-RED='\033[0;31m'
-NC='\033[0m' # No Color
+GREEN='\033[0;32m'; YELLOW='\033[1;33m'; RED='\033[0;31m'; NC='\033[0m'
 
 echo -e "${GREEN}========================================${NC}"
 echo -e "${GREEN}Pathrunner Starting Information${NC}"
 echo -e "${GREEN}========================================${NC}\n"
 
-echo -e "${RED}NOTE: This scenario uses AWS profile-based authentication${NC}"
-echo -e "${RED}It does not yet have Terraform output integration${NC}\n"
+cd ../../../../../../..
+MODULE_OUTPUT=$(terraform output -json 2>/dev/null | jq -r '.cross_account_dev_to_prod_multi_hop_passrole_lambda_admin.value // empty')
+cd - > /dev/null
 
-# Check if AWS profile exists
-if ! aws sts get-caller-identity --profile pl-pathfinding-starting-user-dev &> /dev/null; then
-    echo -e "${RED}Error: AWS profile 'pl-pathfinding-starting-user-dev' not found${NC}"
-    echo "Please configure the profile or run: ./create_pathfinding_profiles.sh"
+if [ -z "$MODULE_OUTPUT" ]; then
+    echo -e "${RED}Error: Could not find scenario outputs in terraform output${NC}"
+    echo "Is the scenario deployed? (plabs apply with this scenario enabled)"
     exit 1
 fi
 
-echo -e "${YELLOW}AWS Profile Configuration:${NC}"
-echo "REQUIRED_PROFILE=pl-pathfinding-starting-user-dev"
+echo -e "${YELLOW}Starting Credentials (dev account):${NC}"
+echo "STARTING_USER_ARN=$(echo "$MODULE_OUTPUT" | jq -r '.starting_user_arn')"
+echo "AWS_ACCESS_KEY_ID=$(echo "$MODULE_OUTPUT" | jq -r '.starting_user_access_key_id')"
+echo "AWS_SECRET_ACCESS_KEY=$(echo "$MODULE_OUTPUT" | jq -r '.starting_user_secret_access_key')"
 echo ""
-
-# Get account information
-DEV_ACCOUNT_ID=$(aws sts get-caller-identity --profile pl-pathfinding-starting-user-dev --query 'Account' --output text 2>/dev/null || echo "unknown")
-
 echo -e "${YELLOW}Target Information:${NC}"
-echo "DEV_ACCOUNT_ID=$DEV_ACCOUNT_ID"
-echo "DEV_ROLE_NAME=pl-lambda-prod-updater"
-echo "DEV_ROLE_NAME_ARN=arn:aws:iam::${DEV_ACCOUNT_ID}:role/pl-lambda-prod-updater"
-echo "DEV_ROLE_ARN=arn:aws:iam::${DEV_ACCOUNT_ID}:role/pl-lambda-prod-updater"
-echo ""
-
-echo -e "${BLUE}Attack Path:${NC}"
-echo "Cross-account dev → prod: Multi-hop via PassRole and Lambda"
-echo "Dev starting user → Lambda prod updater role → Prod Lambda admin"
-echo ""
-
-echo -e "${YELLOW}Usage:${NC}"
-echo "This scenario requires AWS profile configuration."
-echo "Run the demo_attack.sh script which uses AWS profiles."
-echo ""
+echo "DEV_ROLE_ARN=$(echo "$MODULE_OUTPUT" | jq -r '.lambda_prod_updater_role_arn')"
+echo "LAMBDA_ADMIN_ROLE_ARN=$(echo "$MODULE_OUTPUT" | jq -r '.lambda_admin_role_arn')"
+echo "FLAG_PARAMETER=$(echo "$MODULE_OUTPUT" | jq -r '.flag_ssm_parameter_name')"

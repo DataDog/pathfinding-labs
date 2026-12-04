@@ -151,20 +151,15 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         ]
       },
       {
-        Sid    = "RequiredForExploitationTerminateSession"
-        Effect = "Allow"
-        Action = [
-          "ssm:TerminateSession"
-        ]
-        Resource = "arn:aws:ssm:*:*:session/*"
-      },
-      {
         Sid    = "HelpfulForReconAndMonitoring"
         Effect = "Allow"
         Action = [
+          "s3:ListBucket",
+          "s3:ListAllMyBuckets",
           "ec2:DescribeInstances",
           "ssm:DescribeInstanceInformation",
-          "sts:GetCallerIdentity"
+          "ssm:TerminateSession"
+
         ]
         Resource = "*"
       }
@@ -300,4 +295,13 @@ resource "aws_instance" "target" {
     Scenario    = "ssm-startsession"
     Purpose     = "target-instance"
   }
+}
+
+
+# Situational-awareness baseline (pl-recon-baseline, created by the
+# environment module): read-only IAM enumeration for blind play.
+resource "aws_iam_user_policy_attachment" "recon_baseline" {
+  provider   = aws.prod
+  user       = aws_iam_user.starting_user.name
+  policy_arn = var.recon_baseline_policy_arn
 }

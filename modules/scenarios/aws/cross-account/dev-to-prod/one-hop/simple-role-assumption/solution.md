@@ -27,7 +27,7 @@ aws sts get-caller-identity
 This confirms you're operating as `pl-dev-xsare-to-admin-starting-user` in the dev account. Now let's verify that you don't already have any direct admin access in the prod account — attempting an admin-only operation like listing IAM users should fail:
 
 ```bash
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/dev-to-prod-simple-role-assumption-to-admin --query 'Parameter.Value' --output text
 ```
 
 As expected, that fails. You're in the dev account and have no permissions in prod — yet.
@@ -65,7 +65,7 @@ aws sts get-caller-identity
 The `Account` field should show the prod account ID, and the `Arn` should reference `pl-prod-xsare-to-admin-target-role`. Now try the same admin operation that failed before:
 
 ```bash
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/dev-to-prod-simple-role-assumption-to-admin --query 'Parameter.Value' --output text
 ```
 
 It works. You have full `AdministratorAccess` in the prod account, starting from a dev account user.

@@ -74,7 +74,6 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         Sid    = "HelpfulForExploitation"
         Effect = "Allow"
         Action = [
-          "sts:GetCallerIdentity",
           "ec2:DescribeSpotInstanceRequests",
           "ec2:DescribeInstances",
           "ec2:DescribeInstanceStatus",
@@ -87,6 +86,19 @@ resource "aws_iam_user_policy" "starting_user_policy" {
           "iam:ListRoles"
         ]
         Resource = "*"
+      },
+      {
+        Sid    = "HelpfulForCleanup"
+        Effect = "Allow"
+        Action = [
+          "ec2:TerminateInstances"
+        ]
+        Resource = "*"
+        Condition = {
+          StringEquals = {
+            "ec2:ResourceTag/ManagedBy" = "Pathrunner"
+          }
+        }
       }
     ]
   })
@@ -214,3 +226,12 @@ resource "aws_ssm_parameter" "flag" {
 #   --policy-arn arn:aws:iam::aws:policy/AdministratorAccess
 #
 # echo "AdministratorAccess attached to $STARTING_USER_NAME"
+
+
+# Situational-awareness baseline (pl-recon-baseline, created by the
+# environment module): read-only IAM enumeration for blind play.
+resource "aws_iam_user_policy_attachment" "recon_baseline" {
+  provider   = aws.prod
+  user       = aws_iam_user.starting_user.name
+  policy_arn = var.recon_baseline_policy_arn
+}

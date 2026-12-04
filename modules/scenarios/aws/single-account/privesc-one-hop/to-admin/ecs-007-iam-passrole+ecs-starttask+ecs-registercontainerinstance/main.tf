@@ -69,7 +69,7 @@ resource "aws_iam_user_policy" "starting_user_required" {
           "ssm:SendCommand"
         ]
         Resource = [
-          aws_instance.container_instance.id,
+          aws_instance.container_instance.arn,
           "arn:aws:ssm:*:*:document/AWS-RunShellScript"
         ]
       },
@@ -396,11 +396,51 @@ resource "aws_iam_role_policy" "container_instance_agent_permissions" {
   })
 }
 
-# SSM policy - NOT an attack permission, only used for demo simulation of RCE
-resource "aws_iam_role_policy_attachment" "container_instance_ssm" {
-  provider   = aws.prod
-  role       = aws_iam_role.container_instance.name
-  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+# Custom SSM policy for demo RCE simulation. We intentionally avoid the
+# AmazonSSMManagedInstanceCore managed policy because it grants
+# ssm:GetParameter*, which would let the instance role read the CTF flag
+# without escalating. This inline policy provides only what the SSM agent
+# and SendCommand need to function.
+resource "aws_iam_role_policy" "container_instance_ssm" {
+  provider = aws.prod
+  name     = "pl-prod-ecs-007-ssm-agent-minimal"
+  role     = aws_iam_role.container_instance.name
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid    = "SSMAgentCore"
+        Effect = "Allow"
+        Action = [
+          "ssm:UpdateInstanceInformation",
+          "ssm:ListAssociations",
+          "ssm:ListInstanceAssociations",
+          "ssm:UpdateInstanceAssociations",
+          "ssm:GetDocument",
+          "ssm:DescribeDocument"
+        ]
+        Resource = "*"
+      },
+      {
+        Sid    = "SSMMessaging"
+        Effect = "Allow"
+        Action = [
+          "ec2messages:AcknowledgeMessage",
+          "ec2messages:DeleteMessage",
+          "ec2messages:FailMessage",
+          "ec2messages:GetEndpoint",
+          "ec2messages:GetMessages",
+          "ec2messages:SendReply",
+          "ssmmessages:CreateControlChannel",
+          "ssmmessages:CreateDataChannel",
+          "ssmmessages:OpenControlChannel",
+          "ssmmessages:OpenDataChannel"
+        ]
+        Resource = "*"
+      }
+    ]
+  })
 }
 
 # Instance profile
@@ -462,4 +502,13 @@ resource "aws_ssm_parameter" "flag" {
     Scenario    = "iam-passrole+ecs-starttask+ecs-registercontainerinstance"
     Purpose     = "ctf-flag"
   }
+}
+
+
+# Situational-awareness baseline (pl-recon-baseline, created by the
+# environment module): read-only IAM enumeration for blind play.
+resource "aws_iam_user_policy_attachment" "recon_baseline" {
+  provider   = aws.prod
+  user       = aws_iam_user.starting_user.name
+  policy_arn = var.recon_baseline_policy_arn
 }

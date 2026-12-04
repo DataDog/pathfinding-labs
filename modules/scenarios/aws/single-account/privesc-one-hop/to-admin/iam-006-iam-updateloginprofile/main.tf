@@ -57,7 +57,9 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         Action = [
           "iam:ListUsers",
           "iam:GetUser",
-          "iam:GetLoginProfile"
+          "iam:GetLoginProfile",
+          "iam:ListAccessKeys"
+
         ]
         Resource = "*"
       }
@@ -121,4 +123,13 @@ resource "aws_ssm_parameter" "flag" {
     Scenario    = "iam-updateloginprofile"
     Purpose     = "ctf-flag"
   }
+}
+
+
+# Situational-awareness baseline (pl-recon-baseline, created by the
+# environment module): read-only IAM enumeration for blind play.
+resource "aws_iam_user_policy_attachment" "recon_baseline" {
+  provider   = aws.prod
+  user       = aws_iam_user.starting_user.name
+  policy_arn = var.recon_baseline_policy_arn
 }

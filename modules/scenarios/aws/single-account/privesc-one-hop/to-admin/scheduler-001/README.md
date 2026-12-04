@@ -27,6 +27,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-scheduler-001-to-admin-starting-user`):
 - `iam:PassRole` on `arn:aws:iam::*:role/pl-prod-scheduler-001-to-admin-scheduler-role` -- allows passing the admin role to the EventBridge Scheduler service as the schedule's execution role
 - `scheduler:CreateSchedule` on `*` -- allows creating a new one-shot schedule with a universal target that invokes any AWS SDK action as the passed role

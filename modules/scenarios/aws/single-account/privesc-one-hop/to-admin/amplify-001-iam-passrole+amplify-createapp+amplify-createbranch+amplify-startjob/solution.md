@@ -138,7 +138,7 @@ aws iam list-attached-user-policies \
 You should see `AdministratorAccess` in the output. Confirm the escalation worked by performing an admin-only action:
 
 ```bash
-aws iam list-users --max-items 3
+aws ssm get-parameter --name /pathfinding-labs/flags/amplify-001-to-admin --query 'Parameter.Value' --output text
 ```
 
 ## Capture the Flag

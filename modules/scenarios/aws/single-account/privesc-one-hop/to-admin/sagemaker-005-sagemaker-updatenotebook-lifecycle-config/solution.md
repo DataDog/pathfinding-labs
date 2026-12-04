@@ -26,7 +26,7 @@ aws sts get-caller-identity --query 'Arn' --output text
 Verify we don't have admin access yet — this should fail:
 
 ```bash
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/sagemaker-005-to-admin --query 'Parameter.Value' --output text
 # An error occurred (AccessDenied) ...
 ```
 
@@ -151,7 +151,7 @@ aws iam list-attached-user-policies \
 Now re-test the admin action that failed earlier:
 
 ```bash
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/sagemaker-005-to-admin --query 'Parameter.Value' --output text
 # Success — you have full administrator access
 ```
 

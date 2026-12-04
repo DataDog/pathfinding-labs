@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-ec2-005-to-admin-starting-user`):
 - `ec2:CreateLaunchTemplateVersion` on `*` -- create a new launch template version with malicious user data
 - `ec2:ModifyLaunchTemplate` on `*` -- set the malicious version as the template default
@@ -35,7 +37,7 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `ec2:DescribeLaunchTemplateVersions` -- view existing template configuration before modification
 - `autoscaling:DescribeAutoScalingGroups` -- identify which ASGs use the target launch template
 - `ec2:DescribeInstances` -- monitor instance launch and verify user data execution
-- `sts:GetCallerIdentity` -- verify privilege escalation was successful
+- `autoscaling:SetDesiredCapacity` -- Scale the target group to trigger the launch template (support)
 
 ## Self-hosted Lab Setup
 

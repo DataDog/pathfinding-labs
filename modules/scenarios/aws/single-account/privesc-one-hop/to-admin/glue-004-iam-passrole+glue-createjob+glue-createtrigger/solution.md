@@ -20,7 +20,7 @@ First, confirm your identity and verify you don't already have admin access:
 aws sts get-caller-identity --query 'Arn' --output text
 # arn:aws:iam::{account_id}:user/pl-prod-glue-004-to-admin-starting-user
 
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/glue-004-to-admin --query 'Parameter.Value' --output text
 # AccessDenied — you don't have admin access yet
 ```
 
@@ -93,7 +93,7 @@ aws iam list-attached-user-policies --user-name pl-prod-glue-004-to-admin-starti
   --query 'AttachedPolicies[*].PolicyArn' --output text
 # arn:aws:iam::aws:policy/AdministratorAccess
 
-aws iam list-users --max-items 3
+aws ssm get-parameter --name /pathfinding-labs/flags/glue-004-to-admin --query 'Parameter.Value' --output text
 # Now succeeds — you have admin access
 ```
 

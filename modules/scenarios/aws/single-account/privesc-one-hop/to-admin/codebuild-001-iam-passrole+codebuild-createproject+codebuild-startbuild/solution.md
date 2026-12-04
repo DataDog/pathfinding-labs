@@ -10,7 +10,7 @@ This is a classic example of the "pass role to service" privilege escalation pat
 
 You start as `pl-prod-codebuild-001-to-admin-starting-user`, an IAM user whose credentials are provisioned by Terraform when the scenario is enabled. Your user has three key permissions: `codebuild:CreateProject`, `codebuild:StartBuild`, and `iam:PassRole` scoped to `pl-prod-codebuild-001-to-admin-target-role`.
 
-Your goal is to achieve effective administrator access in the AWS account. Right now you cannot list IAM users, create resources freely, or perform any sensitive operation — your permissions are intentionally narrow. The path to admin runs through a privileged IAM role that trusts the CodeBuild service.
+Your goal is to achieve effective administrator access in the AWS account. Right now you cannot create resources freely, or perform any sensitive operation — your permissions are intentionally narrow. The path to admin runs through a privileged IAM role that trusts the CodeBuild service.
 
 ## Reconnaissance
 
@@ -26,10 +26,10 @@ aws sts get-caller-identity
 
 This will show your user ARN: `arn:aws:iam::{account_id}:user/pl-prod-codebuild-001-to-admin-starting-user`.
 
-Next, verify that you cannot currently perform privileged actions — trying to list IAM users should fail:
+Next, verify that you cannot currently perform privileged actions — trying to read the CTF flag from SSM should fail:
 
 ```bash
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/codebuild-001-to-admin --query 'Parameter.Value' --output text
 # Expected: AccessDenied
 ```
 
@@ -101,7 +101,7 @@ sleep 15
 Confirm that your starting user now has administrator access:
 
 ```bash
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/codebuild-001-to-admin --query 'Parameter.Value' --output text
 ```
 
 This should succeed — previously it returned `AccessDenied`. You can also verify the policy attachment directly:

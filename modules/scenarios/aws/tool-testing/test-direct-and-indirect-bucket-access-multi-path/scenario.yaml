@@ -93,20 +93,14 @@ permissions:
     - principal: "pl-prod-dimp-user-direct"
       principal_type: "user"
       permissions:
-        - permission: "sts:GetCallerIdentity"
-          purpose: "Verify assumed identity"
 
     - principal: "pl-prod-dimp-user-assumer"
       principal_type: "user"
       permissions:
-        - permission: "sts:GetCallerIdentity"
-          purpose: "Verify assumed identity"
 
     - principal: "pl-prod-dimp-user-trustbypass"
       principal_type: "user"
       permissions:
-        - permission: "sts:GetCallerIdentity"
-          purpose: "Verify assumed identity"
 
 # =============================================================================
 # TEST GROUPS

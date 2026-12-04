@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-iam-015-to-admin-starting-user`):
 - `iam:AttachUserPolicy` on `arn:aws:iam::*:user/pl-prod-iam-015-to-admin-target-user` -- allows attaching managed policies to the target user
 - `iam:CreateAccessKey` on `arn:aws:iam::*:user/pl-prod-iam-015-to-admin-target-user` -- allows generating new credentials for the target user
@@ -35,6 +37,7 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `iam:ListAttachedUserPolicies` -- list managed policies attached to target user
 - `iam:ListPolicies` -- discover available AWS-managed policies to attach
 - `iam:ListAccessKeys` -- list existing access keys for target user
+- `iam:GetLoginProfile` -- Check whether target users have console login profiles
 
 ## Self-hosted Lab Setup
 

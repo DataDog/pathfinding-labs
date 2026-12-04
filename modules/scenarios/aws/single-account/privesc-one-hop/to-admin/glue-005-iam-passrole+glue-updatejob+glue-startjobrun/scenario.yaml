@@ -55,8 +55,11 @@ permissions:
           purpose: "Get details about a specific job run"
         - permission: "glue:GetJobRuns"
           purpose: "List job runs to monitor execution status"
-        - permission: "sts:GetCallerIdentity"
-          purpose: "Verify current identity and account ID"
+        - permission: "s3:ListAllMyBuckets"
+          purpose: "Discover S3 buckets in the account"
+        - permission: glue:ListJobs
+          purpose: Discover Glue jobs to target
+
 # =============================================================================
 # MITRE ATT&CK
 # =============================================================================
@@ -142,7 +145,7 @@ demo_script:
     - step: 4
       description: "Verify lack of admin permissions"
       actions:
-        - "Attempt to list IAM users (should fail)"
+        - "Attempt to read the CTF flag (should fail)"
 
     - step: 5
       description: "Retrieve pre-uploaded script locations from Terraform"
@@ -189,7 +192,7 @@ demo_script:
     - step: 12
       description: "Verify administrator access"
       actions:
-        - "aws iam list-users to confirm admin access"
+        - "Read the CTF flag to confirm admin access"
 
 # =============================================================================
 # CLEANUP SCRIPT

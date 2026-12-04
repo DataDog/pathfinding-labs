@@ -84,7 +84,7 @@ resource "google_project_iam_custom_role" "editable_role" {
     # recon — enumerate project custom roles to identify the editable one
     "iam.roles.list",
     # recon — basic project metadata retrieval
-    "resourcemanager.projects.get",
+    "resourcemanager.projects.get"
   ]
 }
 

@@ -55,6 +55,8 @@ permissions:
           purpose: "View role permissions and S3 bucket access"
         - permission: "s3:ListBucket"
           purpose: "Verify S3 access after credential extraction"
+        - permission: "s3:ListAllMyBuckets"
+          purpose: "Discover S3 buckets in the account"
 # =============================================================================
 # MITRE ATT&CK
 # =============================================================================

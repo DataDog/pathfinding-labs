@@ -57,6 +57,8 @@ permissions:
           purpose: "Discover existing applications"
         - permission: "iam:ListAttachedUserPolicies"
           purpose: "Verify privilege escalation success by listing attached policies"
+        - permission: "s3:ListAllMyBuckets"
+          purpose: "Discover S3 buckets in the account"
 
 # =============================================================================
 # MITRE ATT&CK

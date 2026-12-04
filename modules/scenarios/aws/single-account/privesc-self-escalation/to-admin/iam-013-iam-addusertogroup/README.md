@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-iam-013-to-admin-user`):
 - `iam:AddUserToGroup` on `*` -- add the starting user to the admin group
 
@@ -86,7 +88,7 @@ For a narrative, step-by-step walkthrough of this attack (CTF writeup style), se
 The script will:
 1. Retrieve starting user credentials from Terraform outputs
 2. Verify identity as `pl-prod-iam-013-to-admin-user`
-3. Confirm the user currently lacks admin permissions (cannot list IAM users)
+3. Confirm the user currently lacks admin permissions (cannot read the CTF flag)
 4. Execute `iam:AddUserToGroup` to add the user to `pl-prod-iam-013-to-admin-group`
 5. Wait for IAM policy propagation and verify administrator access is granted
 6. Capture the CTF flag from SSM Parameter Store using the newly gained admin access

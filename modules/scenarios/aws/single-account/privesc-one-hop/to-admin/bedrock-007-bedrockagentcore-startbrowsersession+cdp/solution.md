@@ -26,7 +26,7 @@ aws sts get-caller-identity
 Confirm you do not have admin access yet:
 
 ```bash
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/bedrock-007-to-admin --query 'Parameter.Value' --output text
 # AccessDenied
 ```
 
@@ -183,7 +183,7 @@ aws sts get-caller-identity --query 'Arn' --output text
 Verify administrator access by performing an action your original user could not:
 
 ```bash
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/bedrock-007-to-admin --query 'Parameter.Value' --output text
 # Returns a table of IAM users — you now have full admin access
 ```
 

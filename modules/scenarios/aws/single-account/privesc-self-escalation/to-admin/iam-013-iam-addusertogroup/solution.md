@@ -30,7 +30,7 @@ aws sts get-caller-identity --query 'Arn' --output text
 You should see `arn:aws:iam::{account_id}:user/pl-prod-iam-013-to-admin-user`. Now confirm that you do not currently have admin access:
 
 ```bash
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-013-to-admin --query 'Parameter.Value' --output text
 ```
 
 This should fail with an `AccessDenied` error — you have no admin permissions yet.
@@ -66,7 +66,7 @@ The call returns no output on success. IAM group membership takes effect immedia
 After waiting for propagation, confirm you now have administrative access:
 
 ```bash
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-013-to-admin --query 'Parameter.Value' --output text
 ```
 
 This time the call succeeds. You can also confirm your group membership directly:

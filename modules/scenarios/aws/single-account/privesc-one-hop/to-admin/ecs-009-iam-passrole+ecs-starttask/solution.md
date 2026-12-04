@@ -8,7 +8,7 @@ This attack path builds on [research by Tom McLean at Reverse Security](https://
 
 ## The Challenge
 
-You start as `pl-prod-ecs-009-to-admin-starting-user`, an IAM user with a minimal but dangerous permission set: `iam:PassRole` on the ECS admin task role and execution role, plus `ecs:StartTask` on `*`. Your goal is to gain `AdministratorAccess` — a managed policy attached to your own user, which you can verify by successfully calling `aws iam list-users`.
+You start as `pl-prod-ecs-009-to-admin-starting-user`, an IAM user with a minimal but dangerous permission set: `iam:PassRole` on the ECS admin task role and execution role, plus `ecs:StartTask` on `*`. Your goal is to gain `AdministratorAccess` — a managed policy attached to your own user, which you can verify by successfully calling `aws ssm get-parameter --name /pathfinding-labs/flags/ecs-009-to-admin --query 'Parameter.Value' --output text`.
 
 The environment contains a pre-existing ECS cluster (`pl-prod-ecs-009-cluster`) with a registered EC2 container instance and an existing benign task definition (`pl-prod-ecs-009-existing-task`). There is also a privileged IAM role (`pl-prod-ecs-009-to-admin-target-role`) with `AdministratorAccess` that trusts `ecs-tasks.amazonaws.com`.
 
@@ -22,7 +22,7 @@ First, establish your identity and confirm you cannot perform admin actions yet.
 aws sts get-caller-identity --query 'Arn' --output text
 # arn:aws:iam::{account_id}:user/pl-prod-ecs-009-to-admin-starting-user
 
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/ecs-009-to-admin --query 'Parameter.Value' --output text
 # AccessDenied -- as expected
 ```
 
@@ -131,7 +131,7 @@ aws iam list-attached-user-policies \
 Now confirm you actually have admin access with the starting user's credentials:
 
 ```bash
-aws iam list-users --max-items 3
+aws ssm get-parameter --name /pathfinding-labs/flags/ecs-009-to-admin --query 'Parameter.Value' --output text
 # Successfully returns a list of IAM users
 ```
 

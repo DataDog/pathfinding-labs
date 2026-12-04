@@ -25,7 +25,7 @@ aws sts get-caller-identity
 You should see yourself as `pl-prod-ssm-001-to-admin-starting-user`. Now confirm you can't do anything interesting yet:
 
 ```bash
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/ssm-001-to-admin --query 'Parameter.Value' --output text
 # AccessDenied
 ```
 
@@ -116,7 +116,7 @@ aws sts get-caller-identity
 You should see the assumed-role ARN for `pl-prod-ssm-001-to-admin-ec2-role`. Now test admin access:
 
 ```bash
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/ssm-001-to-admin --query 'Parameter.Value' --output text
 ```
 
 It works. You have administrator access to the AWS account.

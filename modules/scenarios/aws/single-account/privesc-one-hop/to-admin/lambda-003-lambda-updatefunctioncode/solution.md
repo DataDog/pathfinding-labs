@@ -26,7 +26,7 @@ aws sts get-caller-identity
 You should see the ARN for `pl-prod-lambda-003-to-admin-starting-user`. Now verify you cannot perform admin actions yet:
 
 ```bash
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/lambda-003-to-admin --query 'Parameter.Value' --output text
 # Expected: AccessDenied
 ```
 
@@ -116,7 +116,7 @@ aws iam list-attached-user-policies --user-name pl-prod-lambda-003-to-admin-star
 You should see `AdministratorAccess` in the list. Confirm end-to-end:
 
 ```bash
-aws iam list-users --max-items 3
+aws ssm get-parameter --name /pathfinding-labs/flags/lambda-003-to-admin --query 'Parameter.Value' --output text
 # Now succeeds — you have admin access
 ```
 

@@ -81,9 +81,9 @@ resource "aws_iam_user_policy" "starting_user_policy" {
     Version = "2012-10-17"
     Statement = [
       {
-        Sid    = "RequiredForExploitationPassRole"
-        Effect = "Allow"
-        Action = ["iam:PassRole"]
+        Sid      = "RequiredForExploitationPassRole"
+        Effect   = "Allow"
+        Action   = ["iam:PassRole"]
         Resource = aws_iam_role.target_role.arn
         Condition = {
           StringEquals = {
@@ -106,9 +106,9 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         # TEMPORARY: allows the service to auto-create its SLRs on first use in a fresh account.
         # Once we identify all SLRs from a successful run they will be pre-created in
         # modules/environments/aws/prod and this statement will be removed.
-        Sid    = "TemporaryAllowSLRCreationForBootstrap"
-        Effect = "Allow"
-        Action = ["iam:CreateServiceLinkedRole"]
+        Sid      = "TemporaryAllowSLRCreationForBootstrap"
+        Effect   = "Allow"
+        Action   = ["iam:CreateServiceLinkedRole"]
         Resource = "*"
       },
       {
@@ -239,3 +239,12 @@ resource "aws_ecr_repository_policy" "runtime_image_policy" {
 # from attacker tooling (demo script), and avoids requiring Docker at apply time.
 # demo_attack.sh authenticates to ECR using the attacker profile and builds the
 # linux/arm64 image before calling CreateAgentRuntime.
+
+
+# Situational-awareness baseline (pl-recon-baseline, created by the
+# environment module): read-only IAM enumeration for blind play.
+resource "aws_iam_user_policy_attachment" "recon_baseline" {
+  provider   = aws.prod
+  user       = aws_iam_user.starting_user.name
+  policy_arn = var.recon_baseline_policy_arn
+}

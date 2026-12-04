@@ -27,6 +27,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-stepfunctions-002-to-admin-starting-user`):
 - `states:UpdateStateMachine` on `arn:aws:states:*:*:stateMachine/pl-prod-stepfunctions-002-to-admin-statemachine` -- replace the state machine's definition with attacker-authored ASL
 - `states:StartExecution` on `arn:aws:states:*:*:stateMachine/pl-prod-stepfunctions-002-to-admin-statemachine` -- trigger the malicious execution that runs as the pre-existing admin role

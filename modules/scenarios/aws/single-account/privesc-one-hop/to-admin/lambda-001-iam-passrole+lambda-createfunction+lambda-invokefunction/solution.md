@@ -24,11 +24,11 @@ First, confirm your current identity and verify you lack admin access:
 aws sts get-caller-identity --query 'Arn' --output text
 # arn:aws:iam::123456789012:user/pl-prod-lambda-001-to-admin-starting-user
 
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/lambda-001-to-admin --query 'Parameter.Value' --output text
 # An error occurred (AccessDenied) ...
 ```
 
-Good -- you cannot list IAM users yet. Now check what roles are available (if you have `iam:ListRoles`):
+Good -- you cannot read the CTF flag yet. Now check what roles are available (if you have `iam:ListRoles`):
 
 ```bash
 aws iam list-roles --query 'Roles[?contains(RoleName, `lambda-001`)].{Name:RoleName,Arn:Arn}' --output table
@@ -125,14 +125,14 @@ Confirm you are now operating as the admin role:
 aws sts get-caller-identity --query 'Arn' --output text
 # arn:aws:sts::123456789012:assumed-role/pl-prod-lambda-001-to-admin-target-role/pl-lambda-001-credential-extractor
 
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/lambda-001-to-admin --query 'Parameter.Value' --output text
 # +----+------+-----+
 # |         Users   |
 # +----+------+-----+
 # ...
 ```
 
-If `list-users` succeeds, you have administrator access. The escalation is complete.
+If the flag read succeeds, you have administrator access. The escalation is complete.
 
 ## Capture the Flag
 

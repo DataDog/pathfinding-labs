@@ -48,6 +48,8 @@ permissions:
           purpose: "Retrieve pipeline definition for verification"
         - permission: "s3:ListBucket"
           purpose: "List objects in buckets for verification"
+        - permission: "s3:ListAllMyBuckets"
+          purpose: "Discover S3 buckets in the account"
 
   lab_simulation:
     - permission: "s3:GetObject"

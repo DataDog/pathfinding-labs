@@ -57,6 +57,10 @@ permissions:
           purpose: "Trigger Lambda execution by inserting test record"
         - permission: "dynamodb:GetItem"
           purpose: "Retrieve exfiltrated flag written by Lambda to exfil table"
+        - permission: "s3:ListAllMyBuckets"
+          purpose: "Discover S3 buckets in the account"
+        - permission: dynamodb:ListTables
+          purpose: Discover DynamoDB tables with streams to target
 
 mitre_attack:
   tactics:

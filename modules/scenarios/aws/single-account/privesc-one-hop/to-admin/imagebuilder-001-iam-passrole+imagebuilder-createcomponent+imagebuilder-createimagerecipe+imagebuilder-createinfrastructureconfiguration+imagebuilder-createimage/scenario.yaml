@@ -79,11 +79,19 @@ permissions:
     - principal: "pl-prod-imagebuilder-001-to-admin-starting-user"
       principal_type: "user"
       permissions:
+        - permission: "iam:ListInstanceProfiles"
+          purpose: "Discover the admin instance profile name to attach to the infrastructure configuration"
+        - permission: "iam:ListInstanceProfilesForRole"
+          purpose: "Discover the instance profile attached to the admin role by listing profiles for that role"
         - permission: "imagebuilder:ListImages"
           purpose: "List existing image builds to monitor build status"
 
         - permission: "iam:ListAttachedUserPolicies"
           purpose: "Verify privilege escalation success by listing attached policies"
+        - permission: ec2:DescribeSubnets
+          purpose: Discover subnets for the Image Builder infrastructure configuration
+        - permission: ec2:DescribeSecurityGroups
+          purpose: Discover security groups for the Image Builder infrastructure configuration
 
 # =============================================================================
 # PREREQUISITES

@@ -73,11 +73,12 @@ resource "aws_iam_user_policy" "starting_user_policy" {
           "lambda:ListFunctions",
           "lambda:GetFunction",
           "dynamodb:ListStreams",
+          "dynamodb:ListTables",
           "dynamodb:DescribeStream",
           "dynamodb:DescribeTable",
           "dynamodb:PutItem",
-          "iam:ListRoles",
-          "sts:GetCallerIdentity"
+          "iam:ListRoles"
+
         ]
         Resource = "*"
       }
@@ -160,4 +161,13 @@ resource "aws_ssm_parameter" "flag" {
     Scenario = "lambda-002-iam-passrole+lambda-createfunction+createeventsourcemapping-dynamodb"
     Purpose  = "ctf-flag"
   }
+}
+
+
+# Situational-awareness baseline (pl-recon-baseline, created by the
+# environment module): read-only IAM enumeration for blind play.
+resource "aws_iam_user_policy_attachment" "recon_baseline" {
+  provider   = aws.prod
+  user       = aws_iam_user.starting_user.name
+  policy_arn = var.recon_baseline_policy_arn
 }

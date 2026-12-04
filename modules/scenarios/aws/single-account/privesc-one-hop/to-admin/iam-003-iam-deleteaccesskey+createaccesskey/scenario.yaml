@@ -55,6 +55,9 @@ permissions:
           purpose: "View user details and attached policies"
         - permission: "iam:ListAttachedUserPolicies"
           purpose: "Identify users with admin permissions"
+        - permission: iam:GetLoginProfile
+          purpose: Check whether target users have console login profiles
+
 # =============================================================================
 # MITRE ATT&CK
 # =============================================================================

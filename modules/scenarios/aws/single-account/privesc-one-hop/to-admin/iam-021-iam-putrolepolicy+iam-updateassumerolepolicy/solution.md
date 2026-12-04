@@ -38,7 +38,7 @@ Let's also confirm we can't do anything useful right now:
 
 ```bash
 # This should fail - we don't have admin permissions
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-021-to-admin --query 'Parameter.Value' --output text
 ```
 
 ## Exploitation
@@ -132,7 +132,7 @@ With the assumed-role credentials exported, verify you now have administrative a
 aws sts get-caller-identity
 
 # Demonstrate admin access by listing IAM users
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-021-to-admin --query 'Parameter.Value' --output text
 ```
 
 If you see IAM users listed, you have confirmed full administrative access to the AWS account.

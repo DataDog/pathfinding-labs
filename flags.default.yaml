@@ -61,6 +61,7 @@ flags:
   ec2instanceconnect-003-to-admin: "flag{ec2instanceconnect_003_admin_captured}"
   ec2instanceconnect-003-to-bucket: "flag{ec2instanceconnect_003_bucket_accessed}"
   ecs-001-to-admin: "flag{ecs_001_admin_captured}"
+  ecs-002-to-admin: "flag{ecs_002_admin_captured}"
   ecs-003-to-admin: "flag{ecs_003_admin_captured}"
   ecs-004-to-admin: "flag{ecs_004_admin_captured}"
   ecs-005-to-admin: "flag{ecs_005_admin_captured}"

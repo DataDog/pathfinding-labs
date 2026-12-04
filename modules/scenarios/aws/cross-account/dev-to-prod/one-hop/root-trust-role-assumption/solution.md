@@ -61,7 +61,7 @@ aws sts get-caller-identity
 You should see the prod account ID and the assumed role ARN. Now confirm administrative access:
 
 ```bash
-aws iam list-users --max-items 3
+aws ssm get-parameter --name /pathfinding-labs/flags/root-trust-role-assumption-to-admin --query 'Parameter.Value' --output text
 ```
 
 If this succeeds, you have full administrative access to the production account.

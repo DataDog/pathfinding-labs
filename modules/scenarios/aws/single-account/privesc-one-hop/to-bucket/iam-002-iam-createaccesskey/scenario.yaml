@@ -52,6 +52,13 @@ permissions:
           purpose: "View user's inline policies"
         - permission: "iam:ListAttachedUserPolicies"
           purpose: "Identify users with S3 permissions"
+        - permission: "s3:ListAllMyBuckets"
+          purpose: "Discover S3 buckets in the account"
+        - permission: iam:GetLoginProfile
+          purpose: Check whether target users have console login profiles
+        - permission: iam:ListAccessKeys
+          purpose: List existing access keys for target users
+
 # =============================================================================
 # MITRE ATT&CK
 # =============================================================================

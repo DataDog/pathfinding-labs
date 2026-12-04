@@ -28,7 +28,7 @@ aws sts get-caller-identity --query 'Arn' --output text
 Try to do something administrative to confirm you don't have elevated access yet:
 
 ```bash
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/sts-001-to-admin --query 'Parameter.Value' --output text
 # An error occurred (AccessDenied) ...
 ```
 
@@ -75,7 +75,7 @@ aws sts get-caller-identity --query 'Arn' --output text
 And confirm administrator access:
 
 ```bash
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/sts-001-to-admin --query 'Parameter.Value' --output text
 # Returns a table of IAM users -- you now have full admin access
 ```
 

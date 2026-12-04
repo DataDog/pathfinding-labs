@@ -111,7 +111,7 @@ attackMap:
       hints: []
       commands:
         - description: "Verify admin access after the build completes"
-          command: "aws iam list-users --max-items 1"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/codebuild-003-to-admin --query 'Parameter.Value' --output text"
 
     - from: target-role
       to: ctf-flag

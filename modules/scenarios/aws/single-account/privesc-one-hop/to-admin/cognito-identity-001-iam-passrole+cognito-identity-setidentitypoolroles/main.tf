@@ -37,7 +37,7 @@ resource "aws_cognito_identity_pool" "pool" {
   # Cognito-managed session policy that blocks ssm:* and most IAM actions.
   # The classic flow (GetOpenIdToken → sts:AssumeRoleWithWebIdentity) does not
   # attach a session policy, so AdministratorAccess applies without restriction.
-  allow_classic_flow               = true
+  allow_classic_flow = true
 
   tags = {
     Name        = "pl-prod-cognito-identity-001-to-admin-pool"
@@ -174,4 +174,13 @@ resource "aws_ssm_parameter" "flag" {
     Scenario    = "cognito-identity-001-iam-passrole+cognito-identity-setidentitypoolroles"
     Purpose     = "ctf-flag"
   }
+}
+
+
+# Situational-awareness baseline (pl-recon-baseline, created by the
+# environment module): read-only IAM enumeration for blind play.
+resource "aws_iam_user_policy_attachment" "recon_baseline" {
+  provider   = aws.prod
+  user       = aws_iam_user.starting_user.name
+  policy_arn = var.recon_baseline_policy_arn
 }

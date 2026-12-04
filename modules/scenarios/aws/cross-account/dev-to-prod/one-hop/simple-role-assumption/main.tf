@@ -62,7 +62,6 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         Sid    = "HelpfulForReconAndMonitoring"
         Effect = "Allow"
         Action = [
-          "sts:GetCallerIdentity",
           "iam:ListRoles"
         ]
         Resource = "*"
@@ -124,4 +123,13 @@ resource "aws_ssm_parameter" "flag" {
     Scenario    = "simple-role-assumption"
     Purpose     = "ctf-flag"
   }
+}
+
+
+# Situational-awareness baseline (pl-recon-baseline, created by the
+# environment module): read-only IAM enumeration for blind play.
+resource "aws_iam_user_policy_attachment" "recon_baseline" {
+  provider   = aws.dev
+  user       = aws_iam_user.starting_user.name
+  policy_arn = var.recon_baseline_policy_arn
 }

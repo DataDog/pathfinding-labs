@@ -1,0 +1,7 @@
+{
+  "baseBranch": "main",
+  "name": "pathfinding-labs",
+  "devUrls": [
+    "http://localhost:3000"
+  ]
+}

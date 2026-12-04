@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-ecs-001-to-admin-starting-user`):
 - `ecs:CreateCluster` on `*` -- create a new ECS cluster to host the malicious Fargate service
 - `iam:PassRole` on `arn:aws:iam::*:role/pl-prod-ecs-001-to-admin-target-role` -- pass the privileged target role to the ECS task definition

@@ -95,7 +95,7 @@ Once it shows `AVAILABLE`, the Python code executed successfully inside the sess
 Wait about 15 seconds for IAM policy propagation, then verify you now have administrative access using your original starting user credentials:
 
 ```bash
-aws iam list-users --max-items 3
+aws ssm get-parameter --name /pathfinding-labs/flags/glue-007-to-admin --query 'Parameter.Value' --output text
 ```
 
 If this succeeds, you have achieved administrator access. You can confirm the policy attachment directly:

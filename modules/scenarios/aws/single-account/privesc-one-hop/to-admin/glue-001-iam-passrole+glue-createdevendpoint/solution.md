@@ -10,7 +10,7 @@ This is a classic "PassRole + Service" privilege escalation pattern, similar to 
 
 ## The Challenge
 
-You start as the IAM user `pl-prod-glue-001-to-admin-starting-user`. Your credentials are provided via Terraform outputs. You have two key permissions: `iam:PassRole` on the target admin role, and `glue:CreateDevEndpoint`. You do not have any direct admin permissions — attempting to call `aws iam list-users` will be denied.
+You start as the IAM user `pl-prod-glue-001-to-admin-starting-user`. Your credentials are provided via Terraform outputs. You have two key permissions: `iam:PassRole` on the target admin role, and `glue:CreateDevEndpoint`. You do not have any direct admin permissions — attempting to call `aws ssm get-parameter --name /pathfinding-labs/flags/glue-001-to-admin --query 'Parameter.Value' --output text` will be denied.
 
 Your goal is to reach full administrative access represented by the role `pl-prod-glue-001-to-admin-target-role`, which has `AdministratorAccess` attached.
 
@@ -29,7 +29,7 @@ aws sts get-caller-identity
 You should see `pl-prod-glue-001-to-admin-starting-user` in the ARN. Now confirm you don't have admin access:
 
 ```bash
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/glue-001-to-admin --query 'Parameter.Value' --output text
 # Expected: AccessDenied
 ```
 
@@ -118,7 +118,7 @@ Connect to the endpoint using the private key you generated. The endpoint runs a
 SSH_OPTIONS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR"
 
 ssh $SSH_OPTIONS -i /tmp/glue-key "glue@${ENDPOINT_ADDRESS}" \
-  "aws iam list-users --max-items 3 --output table"
+  "aws ssm get-parameter --name /pathfinding-labs/flags/glue-001-to-admin --query 'Parameter.Value' --output text"
 ```
 
 ## Verification

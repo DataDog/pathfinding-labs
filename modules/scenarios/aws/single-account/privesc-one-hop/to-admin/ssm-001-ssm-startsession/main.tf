@@ -86,20 +86,12 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         ]
       },
       {
-        Sid    = "RequiredForExploitationSSMTerminateSession"
-        Effect = "Allow"
-        Action = [
-          "ssm:TerminateSession"
-        ]
-        Resource = "arn:aws:ssm:*:*:session/*"
-      },
-      {
         Sid    = "HelpfulForReconAndMonitoring"
         Effect = "Allow"
         Action = [
           "ec2:DescribeInstances",
           "ssm:DescribeInstanceInformation",
-          "sts:GetCallerIdentity"
+          "ssm:TerminateSession"
         ]
         Resource = "*"
       }
@@ -264,4 +256,13 @@ resource "aws_ssm_parameter" "flag" {
     Scenario = "ssm-001-ssm-startsession"
     Purpose  = "ctf-flag"
   }
+}
+
+
+# Situational-awareness baseline (pl-recon-baseline, created by the
+# environment module): read-only IAM enumeration for blind play.
+resource "aws_iam_user_policy_attachment" "recon_baseline" {
+  provider   = aws.prod
+  user       = aws_iam_user.starting_user.name
+  policy_arn = var.recon_baseline_policy_arn
 }

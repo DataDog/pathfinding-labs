@@ -25,7 +25,7 @@ environments:
 # =============================================================================
 attack_path:
   principals:
-    - "arn:aws:iam::{account_id}:user/pl-pathfinding-starting-user-prod"
+    - "arn:aws:iam::{account_id}:user/pl-prod-iam-009-to-bucket-starting-user"
     - "arn:aws:iam::{account_id}:role/pl-prod-iam-009-to-bucket-starting-role"
     - "arn:aws:s3:::pl-prod-iam-009-to-bucket-{account_id}"
 
@@ -36,14 +36,14 @@ attack_path:
 # =============================================================================
 permissions:
   required:
-    - principal: "pl-pathfinding-starting-user-prod"
+    - principal: "pl-prod-iam-009-to-bucket-starting-user"
       principal_type: "user"
       permissions:
         - permission: "iam:AttachRolePolicy"
           resource: "arn:aws:iam::*:role/pl-prod-iam-009-to-bucket-starting-role"
 
   helpful:
-    - principal: "pl-pathfinding-starting-user-prod"
+    - principal: "pl-prod-iam-009-to-bucket-starting-user"
       principal_type: "user"
       permissions:
         - permission: "iam:ListAttachedRolePolicies"
@@ -52,6 +52,8 @@ permissions:
           purpose: "Discover available managed policies"
         - permission: "s3:ListBucket"
           purpose: "Verify bucket access after escalation"
+        - permission: "s3:ListAllMyBuckets"
+          purpose: "Discover S3 buckets in the account"
 # =============================================================================
 # MITRE ATT&CK
 # =============================================================================

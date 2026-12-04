@@ -53,6 +53,10 @@ permissions:
           purpose: "Get task definition to discover task role ARN"
         - permission: "ecs:ListClusters"
           purpose: "Discover ECS clusters in the account"
+        - permission: "ecs:ListServices"
+          purpose: "Discover services and orient within the cluster"
+        - permission: "ecs:DescribeServices"
+          purpose: "Confirm enableExecuteCommand is active on the target service before attempting exec"
 # =============================================================================
 # MITRE ATT&CK
 # =============================================================================

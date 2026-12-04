@@ -339,20 +339,8 @@ func (w *Wizard) Run(awsSelected bool, gcpSelected bool, opts ...RunOptions) (*W
 			}
 
 			// Ask how to authenticate to the attacker account
-			var attackerAuthMode string
-			authModeForm := huh.NewForm(
-				huh.NewGroup(
-					huh.NewSelect[string]().
-						Title("How should plabs authenticate to the attacker account?").
-						Options(
-							huh.NewOption("Use the AWS profile directly", "profile").Selected(true),
-							huh.NewOption("Create a dedicated IAM admin user (profile used once for setup, then IAM creds)", "iam-user"),
-						).
-						Value(&attackerAuthMode),
-				),
-			).WithTheme(huh.ThemeCatppuccin())
-
-			if err := authModeForm.Run(); err != nil {
+			attackerAuthMode, err := askForAttackerAuthMode()
+			if err != nil {
 				return nil, err
 			}
 
@@ -662,6 +650,58 @@ func (w *Wizard) RunForEnvironment(envName string, currentProfile string) (strin
 	}
 
 	return selectedProfile, nil
+}
+
+// AttackerSetup is the result of the attacker-account wizard: the profile to
+// use, its region, and how plabs should authenticate to the account.
+type AttackerSetup struct {
+	Profile string
+	Region  string
+	Mode    string // "profile" or "iam-user"
+}
+
+// RunForAttacker runs the full attacker-account setup (profile, region, and
+// auth mode). This is the same set of questions `plabs init` asks, exposed so
+// the Settings menu can configure the attacker account after the fact.
+func (w *Wizard) RunForAttacker(currentProfile string) (*AttackerSetup, error) {
+	profile, err := w.RunForEnvironment("attacker", currentProfile)
+	if err != nil {
+		return nil, err
+	}
+
+	region, err := askForRegion("attacker", profile)
+	if err != nil {
+		return nil, err
+	}
+
+	mode, err := askForAttackerAuthMode()
+	if err != nil {
+		return nil, err
+	}
+
+	return &AttackerSetup{Profile: profile, Region: region, Mode: mode}, nil
+}
+
+// askForAttackerAuthMode asks whether plabs should use the AWS profile
+// directly or bootstrap a long-lived IAM admin user (avoids SSO re-auth).
+func askForAttackerAuthMode() (string, error) {
+	var attackerAuthMode string
+	authModeForm := huh.NewForm(
+		huh.NewGroup(
+			huh.NewSelect[string]().
+				Title("How should plabs authenticate to the attacker account?").
+				Options(
+					huh.NewOption("Use the AWS profile directly", "profile").Selected(true),
+					huh.NewOption("Create a dedicated IAM admin user (profile used once for setup, then IAM creds)", "iam-user"),
+				).
+				Value(&attackerAuthMode),
+		),
+	).WithTheme(huh.ThemeCatppuccin())
+
+	if err := authModeForm.Run(); err != nil {
+		return "", err
+	}
+	return attackerAuthMode, nil
 }
 
 // gcpConfiguration describes one named `gcloud config configurations` entry.

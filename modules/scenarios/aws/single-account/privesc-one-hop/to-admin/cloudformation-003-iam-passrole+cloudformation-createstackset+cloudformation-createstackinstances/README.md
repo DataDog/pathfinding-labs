@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-cloudformation-003-to-admin-starting-user`):
 - `iam:PassRole` on `arn:aws:iam::*:role/pl-prod-cloudformation-003-to-admin-execution-role` -- pass the privileged execution role to CloudFormation
 - `cloudformation:CreateStackSet` on `*` -- create a new StackSet configured with the execution role

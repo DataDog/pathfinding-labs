@@ -34,7 +34,7 @@ attack_path:
     - "arn:aws:iam::{account_id}:user/pl-prod-glue-001-to-admin-starting-user"
     - "arn:aws:iam::{account_id}:role/pl-prod-glue-001-to-admin-target-role"
 
-  summary: "starting_user → (iam:PassRole + glue:CreateDevEndpoint) → Glue dev endpoint with admin role → SSH access → (aws iam list-users) → admin access"
+  summary: "starting_user → (iam:PassRole + glue:CreateDevEndpoint) → Glue dev endpoint with admin role → SSH access → (ssm:GetParameter flag read) → admin access"
 
 # =============================================================================
 # PERMISSIONS

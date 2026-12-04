@@ -57,7 +57,7 @@ attackMap:
         - description: "Create access keys for the admin user"
           command: "aws iam create-access-key --user-name pl-prod-iam-002-to-admin-target-user"
         - description: "Configure the new credentials and verify admin access"
-          command: "AWS_ACCESS_KEY_ID=<new_key_id> AWS_SECRET_ACCESS_KEY=<new_secret> aws iam list-users"
+          command: "AWS_ACCESS_KEY_ID=<new_key_id> AWS_SECRET_ACCESS_KEY=<new_secret> aws ssm get-parameter --name /pathfinding-labs/flags/iam-002-to-admin --query 'Parameter.Value' --output text"
 
     - from: target-user
       to: ctf-flag

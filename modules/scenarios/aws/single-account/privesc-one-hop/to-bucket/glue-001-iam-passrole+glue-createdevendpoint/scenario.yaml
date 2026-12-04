@@ -62,6 +62,8 @@ permissions:
           purpose: "Discover target buckets after escalation"
         - permission: "glue:DeleteDevEndpoint"
           purpose: "Clean up created endpoints after demonstration"
+        - permission: "s3:ListAllMyBuckets"
+          purpose: "Discover S3 buckets in the account"
 # =============================================================================
 # MITRE ATT&CK
 # =============================================================================

@@ -22,7 +22,7 @@ First, confirm your identity and verify you lack admin access:
 aws sts get-caller-identity --query 'Arn' --output text
 # arn:aws:iam::{account_id}:user/pl-prod-cloudformation-002-to-admin-starting-user
 
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/cloudformation-002-to-admin --query 'Parameter.Value' --output text
 # AccessDenied -- as expected
 ```
 
@@ -129,7 +129,7 @@ Verify you now hold administrator credentials:
 aws sts get-caller-identity --query 'Arn' --output text
 # arn:aws:sts::{account_id}:assumed-role/pl-prod-cloudformation-002-to-admin-escalated-role/escalation-session
 
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/cloudformation-002-to-admin --query 'Parameter.Value' --output text
 # Successfully lists IAM users -- admin access confirmed
 ```
 

@@ -110,12 +110,6 @@ resource "aws_iam_user_policy" "reader_user_policy" {
         Effect   = "Allow"
         Action   = ["s3:ListBucket"]
         Resource = aws_s3_bucket.target_bucket.arn
-      },
-      {
-        Sid      = "HelpfulForReconAndMonitoring"
-        Effect   = "Allow"
-        Action   = ["sts:GetCallerIdentity"]
-        Resource = "*"
       }
     ]
   })

@@ -61,7 +61,7 @@ resource "aws_iam_policy" "trustsdev" {
         Sid    = "RequiredForExploitationUpdateLoginProfile"
         Effect = "Allow"
         Action = [
-          "iam:UpdateLoginProfile",
+          "iam:UpdateLoginProfile"
         ]
         Resource = "*"
       },
@@ -71,7 +71,7 @@ resource "aws_iam_policy" "trustsdev" {
         Action = [
           "iam:GetLoginProfile",
           "iam:ListUsers",
-          "iam:GetUser",
+          "iam:GetUser"
         ]
         Resource = "*"
       }

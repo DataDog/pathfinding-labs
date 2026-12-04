@@ -24,6 +24,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-pathfinding-starting-user-prod`):
 - `sts:AssumeRole` on `arn:aws:iam::*:role/*` -- allows the starting user to begin traversing the role chain
 
@@ -31,6 +33,14 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `iam:ListRoles` -- discover available roles in the account to identify chain candidates
 - `iam:GetRole` -- view role trust policies to map the chain path
 - `s3:ListBucket` -- verify bucket access after completing the chain
+
+**Required** (`pl-prod-rcs-to-bucket-starting-user`):
+- `sts:AssumeRole` -- required for the exploitation path
+
+**Helpful** (`pl-prod-rcs-to-bucket-starting-user`):
+- `iam:GetRole` -- View role trust policies and permissions
+- `iam:ListRoles` -- Discover available roles in the chain
+- `s3:ListBucket` -- Verify bucket access after chain
 
 ## Self-hosted Lab Setup
 

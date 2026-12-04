@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-glue-004-to-admin-starting-user`):
 - `iam:PassRole` on `*` -- pass the admin target role to Glue as the job execution role
 - `glue:CreateJob` on `*` -- create a Glue Python shell job with the admin role attached
@@ -35,6 +37,7 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `glue:GetTrigger` -- monitor trigger state and verify activation
 - `glue:GetJobRun` -- get details about a specific job run
 - `glue:GetJobRuns` -- list job runs to monitor execution status
+- `s3:ListAllMyBuckets` -- Discover S3 buckets in the account
 
 ## Self-hosted Lab Setup
 

@@ -101,7 +101,7 @@ aws iam list-attached-user-policies \
 You should see `AdministratorAccess` listed. Confirm with a privileged action using your starting user credentials:
 
 ```bash
-aws iam list-users
+aws ssm get-parameter --name /pathfinding-labs/flags/ec2-005-to-admin --query 'Parameter.Value' --output text
 ```
 
 If that returns a list of IAM users, privilege escalation is complete.

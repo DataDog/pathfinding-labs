@@ -156,17 +156,24 @@ ACCOUNT_ID=$(aws sts get-caller-identity --query 'Account' --output text)
 echo "Account ID: $ACCOUNT_ID"
 echo -e "${GREEN}[OK] Retrieved account ID${NC}\n"
 
-# [EXPLOIT] Step 4: Verify we don't have admin permissions yet
-echo -e "${YELLOW}Step 4: Verifying we don't have admin permissions yet${NC}"
+# [EXPLOIT] Step 4: Confirm starting principal cannot read the SSM flag
+# Negative test: the starting principal has no ssm:GetParameter. This replaces
+# the old iam list-users check, which no longer fails once the
+# situational-awareness recon baseline (iam:ListUsers) is attached.
+echo -e "${YELLOW}Step 4: Confirming starting principal cannot read SSM flag (expect AccessDenied)${NC}"
+FLAG_PARAM_NAME="/pathfinding-labs/flags/sts-001-to-ecs-002-to-admin-to-admin"
 use_starting_creds
 export AWS_REGION=$AWS_REGION
 export AWS_DEFAULT_REGION="$AWS_REGION"
-echo "Attempting to list IAM users (should fail)..."
-show_cmd "Attacker" "aws iam list-users --max-items 1"
-if aws iam list-users --max-items 1 &> /dev/null; then
-    echo -e "${RED}Warning: Unexpectedly have admin permissions already${NC}"
+show_cmd "Attacker" "aws ssm get-parameter --name $FLAG_PARAM_NAME --region $AWS_REGION"
+PROVE_CANT_OUTPUT=$(aws ssm get-parameter --name "$FLAG_PARAM_NAME" --region "$AWS_REGION" 2>&1 || true)
+echo "$PROVE_CANT_OUTPUT"
+if echo "$PROVE_CANT_OUTPUT" | grep -q "AccessDenied\|is not authorized"; then
+    echo -e "${GREEN}✓ Confirmed: Cannot read the CTF flag without escalating (as expected)${NC}"
 else
-    echo -e "${GREEN}[OK] Confirmed: Cannot list IAM users (as expected)${NC}"
+    echo -e "${RED}ERROR: Starting principal read the SSM flag without escalating.${NC}"
+    echo -e "${RED}Remove ssm:GetParameter from the starting principal's Terraform IAM policy.${NC}"
+    exit 1
 fi
 echo ""
 
@@ -475,35 +482,18 @@ FINAL_IDENTITY=$(aws sts get-caller-identity --query 'Arn' --output text)
 echo "Current identity: $FINAL_IDENTITY"
 echo -e "${GREEN}[OK] Switched to starting user credentials${NC}\n"
 
-# [OBSERVATION] Step 15: Verify admin access
-echo -e "${YELLOW}Step 15: Verifying administrator access${NC}"
 use_readonly_creds
 export AWS_REGION=$AWS_REGION
 export AWS_DEFAULT_REGION="$AWS_REGION"
-echo "Attempting to list IAM users..."
-echo "(The ECS task should have attached AdministratorAccess to starting user)"
 echo ""
 
-show_cmd "ReadOnly" "aws iam list-users --max-items 3 --output table"
-if aws iam list-users --max-items 3 --output table; then
-    echo ""
-    echo -e "${GREEN}[OK] Successfully listed IAM users!${NC}"
-    echo -e "${GREEN}[OK] ADMIN ACCESS CONFIRMED${NC}"
-else
-    echo -e "${RED}[FAIL] Failed to list users${NC}"
-    echo -e "${YELLOW}The ECS task may have failed. Check CloudWatch logs:${NC}"
-    echo "  Log Group: /ecs/$TASK_FAMILY"
-    exit 1
-fi
-echo ""
-
-# [EXPLOIT] Step 16: Capture the CTF flag
+# [EXPLOIT] Step 15: Capture the CTF flag
 # The starting user now has AdministratorAccess attached, which grants ssm:GetParameter
 # implicitly. Use those credentials to read the scenario flag from SSM Parameter Store.
 use_starting_creds
 export AWS_REGION=$AWS_REGION
 export AWS_DEFAULT_REGION="$AWS_REGION"
-echo -e "${YELLOW}Step 16: Capturing CTF flag from SSM Parameter Store${NC}"
+echo -e "${YELLOW}Step 15: Capturing CTF flag from SSM Parameter Store${NC}"
 FLAG_PARAM_NAME="/pathfinding-labs/flags/sts-001-to-ecs-002-to-admin-to-admin"
 show_attack_cmd "Attacker (now admin)" "aws ssm get-parameter --name $FLAG_PARAM_NAME --query 'Parameter.Value' --output text"
 FLAG_VALUE=$(aws ssm get-parameter --region "$AWS_REGION" --name "$FLAG_PARAM_NAME" --query 'Parameter.Value' --output text 2>/dev/null)

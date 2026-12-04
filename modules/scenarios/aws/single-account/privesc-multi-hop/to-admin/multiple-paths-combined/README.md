@@ -24,6 +24,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-pathfinding-starting-user-prod`):
 - `sts:AssumeRole` on `arn:aws:iam::{account_id}:role/pl-prod-role-with-multiple-privesc-paths` -- initial hop from starting user into the escalation role
 
@@ -37,6 +39,14 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `iam:ListRoles` -- discover available privileged roles in the environment
 - `ec2:DescribeInstances` -- verify the EC2 escalation path
 - `lambda:ListFunctions` -- verify the Lambda escalation path
+
+**Required** (`pl-prod-mpc-to-admin-starting-user`):
+- `sts:AssumeRole` -- required for the exploitation path
+
+**Helpful** (`pl-prod-mpc-to-admin-starting-user`):
+- `ec2:DescribeInstances` -- Verify EC2 escalation path
+- `iam:ListRoles` -- Discover available privileged roles
+- `lambda:ListFunctions` -- Verify Lambda escalation path
 
 ## Self-hosted Lab Setup
 

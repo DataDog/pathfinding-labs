@@ -100,7 +100,7 @@ attackMap:
         - description: "Verify the policy was attached (run after task completes)"
           command: "aws iam list-attached-user-policies --user-name pl-prod-ecs-004-to-admin-starting-user"
         - description: "Verify admin access with the starting user's credentials"
-          command: "aws iam list-users"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/ecs-004-to-admin --query 'Parameter.Value' --output text"
 
     - from: target-role
       to: ctf-flag

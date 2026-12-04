@@ -17,18 +17,18 @@
 
 ## Objective
 
-Your objective is to learn how to exploit a privilege escalation vulnerability that allows you to move from the `pl-pathfinding-starting-user-dev` IAM user in the dev account to the `pl-prod-lambda-execution-role` administrative role in the prod account by assuming the `pl-dev-lambda-invoke-role`, injecting malicious code into the `pl-prod-hello-world` Lambda function, and extracting the execution role's temporary credentials from the runtime environment.
+Your objective is to learn how to exploit a privilege escalation vulnerability that allows you to move from the `pl-dev-lambda-invoke-update-starting-user` IAM user in the dev account to the `pl-prod-lambda-execution-role` administrative role in the prod account by assuming the `pl-dev-lambda-invoke-role`, injecting malicious code into the `pl-prod-hello-world` Lambda function, and extracting the execution role's temporary credentials from the runtime environment.
 
-- **Start:** `arn:aws:iam::{dev_account_id}:user/pl-pathfinding-starting-user-dev`
+- **Start:** `arn:aws:iam::{dev_account_id}:user/pl-dev-lambda-invoke-update-starting-user`
 - **Destination resource:** `arn:aws:iam::{prod_account_id}:role/pl-prod-lambda-execution-role`
 
 ### Starting Permissions
 
-**Required** (`pl-pathfinding-starting-user-dev`):
+**Required** (`pl-dev-lambda-invoke-update-starting-user`):
 - `lambda:UpdateFunctionCode` on `arn:aws:lambda:*:{prod_account_id}:function/*` -- allows replacing the prod Lambda function's code with a malicious payload
 - `lambda:InvokeFunction` on `arn:aws:lambda:*:{prod_account_id}:function/*` -- allows executing the now-malicious function to retrieve the execution role credentials
 
-**Helpful** (`pl-pathfinding-starting-user-dev`):
+**Helpful** (`pl-dev-lambda-invoke-update-starting-user`):
 - `lambda:ListFunctions` -- discover Lambda functions in the prod account
 - `lambda:GetFunction` -- view Lambda function configuration and identify its execution role
 

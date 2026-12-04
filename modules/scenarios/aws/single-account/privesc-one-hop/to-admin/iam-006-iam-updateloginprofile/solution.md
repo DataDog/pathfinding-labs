@@ -42,7 +42,7 @@ You should see `AdministratorAccess` in the output.
 Confirm that your starting user does NOT yet have admin access (attempting an admin action should fail):
 
 ```bash
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-006-to-admin --query 'Parameter.Value' --output text
 ```
 
 This should return an `AccessDenied` error, confirming you need to escalate.

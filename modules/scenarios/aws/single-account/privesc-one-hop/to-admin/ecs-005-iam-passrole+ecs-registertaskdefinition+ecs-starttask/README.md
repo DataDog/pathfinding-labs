@@ -25,12 +25,16 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-ecs-005-to-admin-starting-user`):
 - `iam:PassRole` on `arn:aws:iam::*:role/pl-prod-ecs-005-to-admin-target-role` -- allows passing the admin role to an ECS task definition
 - `ecs:RegisterTaskDefinition` on `*` -- allows registering a task definition that specifies the admin role
 - `ecs:StartTask` on `*` -- allows launching the malicious task on an EC2 container instance
 
 **Helpful** (`pl-prod-ecs-005-to-admin-starting-user`):
+- `ecs:ListClusters` -- discover the ECS cluster that holds the container instance
+- `ecs:DescribeClusters` -- inspect cluster details and registered container instance counts
 - `ecs:ListContainerInstances` -- retrieve container instance ARN for the StartTask command
 - `ecs:DescribeTasks` -- monitor task execution status and verify task completion
 - `ecs:DeregisterTaskDefinition` -- clean up task definition after demonstration

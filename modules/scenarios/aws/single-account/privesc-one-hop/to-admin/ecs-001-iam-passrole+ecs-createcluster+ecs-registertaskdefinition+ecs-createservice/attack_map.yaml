@@ -105,7 +105,7 @@ attackMap:
         - description: "Create the ECS service to run the malicious task"
           command: "aws ecs create-service --cluster pl-ecs-001-attack-cluster --service-name pl-ecs-001-attack-service --task-definition pl-ecs-001-attack-task --desired-count 1 --launch-type FARGATE --network-configuration 'awsvpcConfiguration={subnets=[<subnet-id>],assignPublicIp=ENABLED}'"
         - description: "Verify privilege escalation by listing IAM users as the starting user"
-          command: "aws iam list-users --max-items 1"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/ecs-001-to-admin --query 'Parameter.Value' --output text"
 
     - from: target-role
       to: ctf-flag

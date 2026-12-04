@@ -121,7 +121,7 @@ You should see `AdministratorAccess` (`arn:aws:iam::aws:policy/AdministratorAcce
 Now verify the effective admin access with your starting user credentials:
 
 ```bash
-aws iam list-users
+aws ssm get-parameter --name /pathfinding-labs/flags/ecs-004-to-admin --query 'Parameter.Value' --output text
 ```
 
 A successful response listing all IAM users confirms you have administrator access.

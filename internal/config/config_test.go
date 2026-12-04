@@ -309,3 +309,31 @@ func TestNewDefaultConfig(t *testing.T) {
 		t.Error("expected non-nil active workspace")
 	}
 }
+
+func TestUnsetAWSEnvironment(t *testing.T) {
+	ws := &WorkspaceConfig{}
+	ws.AWS.Prod.Profile = "prod"
+	ws.AWS.Dev.Profile = "dev"
+	ws.AWS.Attacker = AttackerConfig{Profile: "atk", Region: "us-east-1", Mode: "profile"}
+
+	if err := ws.UnsetAWSEnvironment("prod"); err == nil {
+		t.Fatal("expected prod to be refused")
+	}
+	if err := ws.UnsetAWSEnvironment("dev"); err != nil || ws.AWS.Dev.Profile != "" {
+		t.Fatalf("dev not cleared: err=%v profile=%q", err, ws.AWS.Dev.Profile)
+	}
+	if err := ws.UnsetAWSEnvironment("attacker"); err != nil || ws.HasAttackerAccount() || ws.AWS.Attacker.Mode != "" {
+		t.Fatalf("attacker not fully cleared: err=%v %+v", err, ws.AWS.Attacker)
+	}
+}
+
+func TestUnsetAWSEnvironmentRefusesBootstrappedAttacker(t *testing.T) {
+	ws := &WorkspaceConfig{}
+	ws.AWS.Attacker = AttackerConfig{Profile: "atk", Mode: "iam-user", IAMAccessKeyID: "AKIA"}
+	if err := ws.UnsetAWSEnvironment("attacker"); err == nil {
+		t.Fatal("expected bootstrapped attacker to be refused")
+	}
+	if !ws.IsAttackerBootstrapped() {
+		t.Fatal("credentials must survive a refused unset")
+	}
+}

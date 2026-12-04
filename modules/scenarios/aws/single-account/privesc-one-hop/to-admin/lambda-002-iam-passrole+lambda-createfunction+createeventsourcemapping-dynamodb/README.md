@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-lambda-002-to-admin-starting-user`):
 - `iam:PassRole` on `arn:aws:iam::*:role/pl-prod-lambda-002-to-admin-target-role` -- pass the privileged target role to a Lambda function
 - `lambda:CreateFunction` on `*` -- create a Lambda function with the privileged role as its execution role
@@ -39,6 +41,7 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `lambda:GetEventSourceMapping` -- check event source mapping status and verify activation
 - `iam:ListRoles` -- discover privileged roles available for PassRole
 - `dynamodb:PutItem` -- trigger Lambda execution by inserting test record (demo only)
+- `dynamodb:ListTables` -- Discover DynamoDB tables with streams to target
 
 ## Self-hosted Lab Setup
 

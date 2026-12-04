@@ -85,7 +85,7 @@ attackMap:
         - description: "Start the build batch to trigger the malicious buildspec"
           command: "aws codebuild start-build-batch --project-name \"pl-privesc-codebuild-batch-demo\""
         - description: "Verify administrator access after escalation"
-          command: "aws iam list-users --max-items 1"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/codebuild-004-to-admin --query 'Parameter.Value' --output text"
 
     - from: target-role
       to: ctf-flag

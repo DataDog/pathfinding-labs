@@ -152,7 +152,6 @@ resource "aws_iam_user_policy" "starting_user_policy" {
           "lambda:ListFunctions",
           "lambda:GetFunction",
           "lambda:GetFunctionUrlConfig",
-          "sts:GetCallerIdentity",
           "iam:GetUser"
         ]
         Resource = "*"

@@ -1,3 +1,24 @@
+# Scenario-specific starting user in the operations account. Replaces the
+# deprecated shared pl-pathfinding-starting-user-operations environment user
+# and the CLI-profile auth mechanism: credentials come from Terraform outputs.
+resource "aws_iam_user" "starting_user" {
+  provider      = aws.operations
+  force_destroy = true
+  name          = "pl-ops-simple-role-assumption-starting-user"
+
+  tags = {
+    Name        = "pl-ops-simple-role-assumption-starting-user"
+    Environment = "operations"
+    Scenario    = "simple-role-assumption"
+    Purpose     = "starting-user"
+  }
+}
+
+resource "aws_iam_access_key" "starting_user" {
+  provider = aws.operations
+  user     = aws_iam_user.starting_user.name
+}
+
 resource "aws_iam_role" "ops_role_with_assumeRole_star" {
   force_detach_policies = true
   provider              = aws.operations
@@ -9,7 +30,7 @@ resource "aws_iam_role" "ops_role_with_assumeRole_star" {
       {
         Effect = "Allow",
         Principal = {
-          AWS = "arn:aws:iam::${var.operations_account_id}:user/pl-pathfinding-starting-user-operations"
+          AWS = "arn:aws:iam::${var.operations_account_id}:user/${aws_iam_user.starting_user.name}"
         },
         Action = "sts:AssumeRole"
       }
@@ -52,3 +73,12 @@ resource "aws_iam_policy_attachment" "assume_role_star_policy_attachment" {
   policy_arn = aws_iam_policy.assume_role_star_policy.arn
 }
 
+
+
+# Situational-awareness baseline (pl-recon-baseline, created by the
+# environment module): read-only IAM enumeration for blind play.
+resource "aws_iam_user_policy_attachment" "recon_baseline" {
+  provider   = aws.operations
+  user       = aws_iam_user.starting_user.name
+  policy_arn = var.recon_baseline_policy_arn
+}

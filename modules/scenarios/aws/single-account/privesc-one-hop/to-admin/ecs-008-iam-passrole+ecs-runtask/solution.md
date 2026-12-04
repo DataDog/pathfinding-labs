@@ -22,7 +22,7 @@ First, let's confirm your identity and verify that you don't already have admini
 aws sts get-caller-identity --query 'Arn' --output text
 # arn:aws:iam::<ACCOUNT_ID>:user/pl-prod-ecs-008-to-admin-starting-user
 
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/ecs-008-to-admin --query 'Parameter.Value' --output text
 # AccessDenied -- as expected
 ```
 
@@ -132,7 +132,7 @@ aws iam list-attached-user-policies \
 Now try that privileged operation that failed earlier:
 
 ```bash
-aws iam list-users --max-items 3
+aws ssm get-parameter --name /pathfinding-labs/flags/ecs-008-to-admin --query 'Parameter.Value' --output text
 # Returns a list of IAM users -- full admin access confirmed
 ```
 

@@ -49,6 +49,10 @@ permissions:
     - principal: "pl-prod-ecs-005-to-admin-starting-user"
       principal_type: "user"
       permissions:
+        - permission: "ecs:ListClusters"
+          purpose: "Discover the ECS cluster that holds the container instance"
+        - permission: "ecs:DescribeClusters"
+          purpose: "Inspect cluster details and registered container instance counts"
         - permission: "ecs:ListContainerInstances"
           purpose: "Retrieve container instance ARN for StartTask command"
         - permission: "ecs:DescribeTasks"

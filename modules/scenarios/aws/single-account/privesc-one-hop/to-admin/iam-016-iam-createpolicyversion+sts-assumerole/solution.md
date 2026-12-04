@@ -18,7 +18,7 @@ First, let's confirm our identity and verify that we can't do anything privilege
 aws sts get-caller-identity --query 'Arn' --output text
 # => arn:aws:iam::{account_id}:user/pl-prod-iam-016-to-admin-starting-user
 
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-016-to-admin --query 'Parameter.Value' --output text
 # => AccessDenied (as expected -- we have no admin permissions yet)
 ```
 
@@ -97,7 +97,7 @@ export AWS_SESSION_TOKEN=<SessionToken>
 With the role's credentials active, try listing IAM users -- a privileged action that would have failed before:
 
 ```bash
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-016-to-admin --query 'Parameter.Value' --output text
 ```
 
 Success. You now have full administrative access to the AWS account.

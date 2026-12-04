@@ -24,10 +24,10 @@ First, let's confirm who we are and what we're working with:
 aws sts get-caller-identity --query 'Arn' --output text
 ```
 
-You should see the starting user ARN. Next, verify that the starting user can't do anything privileged yet — trying to list IAM users should fail:
+You should see the starting user ARN. Next, verify that the starting user can't do anything privileged yet — trying to read the CTF flag from SSM should fail:
 
 ```bash
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-015-to-admin --query 'Parameter.Value' --output text
 # Expected: AccessDenied
 ```
 
@@ -90,7 +90,7 @@ Verify that you now have administrative access:
 aws sts get-caller-identity --query 'Arn' --output text
 # Should show: pl-prod-iam-015-to-admin-target-user
 
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-015-to-admin --query 'Parameter.Value' --output text
 # Should succeed — admin access confirmed
 ```
 

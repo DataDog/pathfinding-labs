@@ -48,16 +48,16 @@ resource "aws_iam_user_policy" "starting_user" {
     Version = "2012-10-17"
     Statement = [
       {
-        Sid    = "RequiredForExploitationAssumeRole"
-        Effect = "Allow"
-        Action = ["sts:AssumeRole"]
+        Sid      = "RequiredForExploitationAssumeRole"
+        Effect   = "Allow"
+        Action   = ["sts:AssumeRole"]
         Resource = "arn:aws:iam::${var.dev_account_id}:role/pl-dev-sts-role-chain-dev-role"
       },
       {
         Sid    = "HelpfulForReconAndMonitoring"
         Effect = "Allow"
         Action = [
-          "iam:ListRoles",
+          "iam:ListRoles"
         ]
         Resource = "*"
       }
@@ -107,20 +107,28 @@ resource "aws_iam_role_policy" "dev_role" {
     Version = "2012-10-17"
     Statement = [
       {
-        Sid    = "RequiredForExploitationAssumeRole"
-        Effect = "Allow"
-        Action = ["sts:AssumeRole"]
+        Sid      = "RequiredForExploitationAssumeRole"
+        Effect   = "Allow"
+        Action   = ["sts:AssumeRole"]
         Resource = "arn:aws:iam::${var.prod_account_id}:role/pl-prod-sts-role-chain-prod-non-admin-role"
       },
       {
         Sid    = "HelpfulForReconAndMonitoring"
         Effect = "Allow"
         Action = [
-          "sts:GetCallerIdentity",
-          "iam:ListRoles",
+          "iam:ListRoles"
         ]
         Resource = "*"
       }
     ]
   })
+}
+
+
+# Situational-awareness baseline (pl-recon-baseline, created by the
+# environment module): read-only IAM enumeration for blind play.
+resource "aws_iam_user_policy_attachment" "recon_baseline" {
+  provider   = aws.dev
+  user       = aws_iam_user.starting_user.name
+  policy_arn = var.recon_baseline_policy_arn
 }

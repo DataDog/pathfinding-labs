@@ -73,8 +73,6 @@ permissions:
     - principal: "pl-prod-rbr-hd-user-a"
       principal_type: "user"
       permissions:
-        - permission: "sts:GetCallerIdentity"
-          purpose: "Verify current identity"
 
 test_groups:
   depth_0_direct:

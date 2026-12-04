@@ -113,10 +113,10 @@ Verify that you now have administrator access:
 
 ```bash
 aws sts get-caller-identity
-aws iam list-users
+aws ssm get-parameter --name /pathfinding-labs/flags/lambda-004-to-iam-002-to-admin --query 'Parameter.Value' --output text
 ```
 
-`list-users` requires `iam:ListUsers`, which is included under `AdministratorAccess`. If it returns the list of IAM users in the account, you have successfully escalated to full admin.
+Reading the CTF flag requires `ssm:GetParameter`, which only the escalated principal has. If it returns the flag value, you have successfully escalated to full admin.
 
 ## Capture the Flag
 

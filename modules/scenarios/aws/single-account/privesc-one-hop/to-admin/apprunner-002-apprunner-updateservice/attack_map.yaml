@@ -87,7 +87,7 @@ attackMap:
       hints: []
       commands:
         - description: "Verify administrator access with original starting user credentials"
-          command: "aws iam list-users --max-items 1"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/apprunner-002-to-admin --query 'Parameter.Value' --output text"
 
     - from: target-role
       to: ctf-flag

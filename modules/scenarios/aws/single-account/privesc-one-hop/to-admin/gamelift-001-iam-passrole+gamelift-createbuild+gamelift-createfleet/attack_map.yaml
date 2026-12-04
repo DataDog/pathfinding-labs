@@ -131,7 +131,7 @@ attackMap:
         - description: "Check that AdministratorAccess is now attached to the starting user"
           command: "aws iam list-attached-user-policies --user-name pl-prod-gamelift-001-to-admin-starting-user --query 'AttachedPolicies[*].PolicyArn' --output text"
         - description: "Verify full administrator access"
-          command: "aws iam list-users --max-items 3 --output table"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/gamelift-001-to-admin --query 'Parameter.Value' --output text"
 
     - from: admin-role
       to: ctf-flag

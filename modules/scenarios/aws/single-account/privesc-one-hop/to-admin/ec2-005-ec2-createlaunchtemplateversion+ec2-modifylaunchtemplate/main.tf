@@ -53,17 +53,7 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         Effect = "Allow"
         Action = [
           "ec2:CreateLaunchTemplateVersion",
-          "ec2:ModifyLaunchTemplate",
-          "ec2:DescribeLaunchTemplates",
-          "ec2:DescribeLaunchTemplateVersions"
-        ]
-        Resource = "*"
-      },
-      {
-        Sid    = "RequiredForExploitationTriggerLaunch"
-        Effect = "Allow"
-        Action = [
-          "autoscaling:SetDesiredCapacity"
+          "ec2:ModifyLaunchTemplate"
         ]
         Resource = "*"
       },
@@ -73,7 +63,10 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         Action = [
           "iam:ListRoles",
           "autoscaling:DescribeAutoScalingGroups",
-          "sts:GetCallerIdentity"
+          "ec2:DescribeInstances",
+          "ec2:DescribeLaunchTemplates",
+          "ec2:DescribeLaunchTemplateVersions",
+          "autoscaling:SetDesiredCapacity"
         ]
         Resource = "*"
       }
@@ -340,4 +333,13 @@ resource "aws_ssm_parameter" "flag" {
     Scenario    = "ec2-createlaunchtemplateversion+ec2-modifylaunchtemplate"
     Purpose     = "ctf-flag"
   }
+}
+
+
+# Situational-awareness baseline (pl-recon-baseline, created by the
+# environment module): read-only IAM enumeration for blind play.
+resource "aws_iam_user_policy_attachment" "recon_baseline" {
+  provider   = aws.prod
+  user       = aws_iam_user.starting_user.name
+  policy_arn = var.recon_baseline_policy_arn
 }

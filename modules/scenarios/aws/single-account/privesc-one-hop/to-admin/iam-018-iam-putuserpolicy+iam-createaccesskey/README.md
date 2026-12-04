@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-iam-018-to-admin-starting-user`):
 - `iam:PutUserPolicy` on `arn:aws:iam::*:user/pl-prod-iam-018-to-admin-target-user` -- modify the target user's inline policies to grant admin access
 - `iam:CreateAccessKey` on `arn:aws:iam::*:user/pl-prod-iam-018-to-admin-target-user` -- create credentials for the target user after elevating their permissions
@@ -35,6 +37,7 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `iam:ListUserPolicies` -- list inline policies on target user
 - `iam:GetUserPolicy` -- view target user's inline policies
 - `iam:ListAccessKeys` -- list existing access keys for target user
+- `iam:GetLoginProfile` -- Check whether target users have console login profiles
 
 ## Self-hosted Lab Setup
 

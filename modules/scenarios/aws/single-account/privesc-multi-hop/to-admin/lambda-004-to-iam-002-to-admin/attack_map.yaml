@@ -115,7 +115,7 @@ attackMap:
         - description: "Create access keys for the admin user"
           command: "aws iam create-access-key --user-name pl-prod-lambda-004-to-iam-002-admin-user"
         - description: "Verify admin access"
-          command: "aws iam list-users"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/lambda-004-to-iam-002-to-admin --query 'Parameter.Value' --output text"
 
     - from: target-admin
       to: ctf-flag

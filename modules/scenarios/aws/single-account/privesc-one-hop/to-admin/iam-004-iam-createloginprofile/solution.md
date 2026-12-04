@@ -35,7 +35,7 @@ aws iam get-login-profile --user-name pl-prod-iam-004-to-admin-target-user
 A `NoSuchEntity` error confirms there is no login profile — the user is a silent target. You can also enumerate users to find candidates:
 
 ```bash
-aws iam list-users
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-004-to-admin --query 'Parameter.Value' --output text
 ```
 
 ## Exploitation
@@ -90,7 +90,7 @@ unset AWS_SESSION_TOKEN
 export AWS_ACCESS_KEY_ID="<target_user_access_key_if_available>"
 export AWS_SECRET_ACCESS_KEY="<target_user_secret_key_if_available>"
 
-aws iam list-users
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-004-to-admin --query 'Parameter.Value' --output text
 aws iam list-roles
 aws iam list-policies --scope Local
 ```

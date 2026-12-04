@@ -98,6 +98,7 @@ func runPlan(cmd *cobra.Command, args []string) error {
 				CreateImageBuilder:  !slrStatus.ImageBuilderExists || inState.ImageBuilderExists,
 				CreateAgentCore:     !slrStatus.AgentCoreExists || inState.AgentCoreExists,
 				CreateBatch:         !slrStatus.BatchExists || inState.BatchExists,
+				CreateBraket:        !slrStatus.BraketExists || inState.BraketExists,
 			}
 		}
 	}

@@ -8,7 +8,7 @@ This configuration appears in real environments where teams share helpdesk roles
 
 ## The Challenge
 
-You start as `pl-pathfinding-starting-user-dev` in the dev account — a low-privilege user with `sts:AssumeRole` permission on the `pl-helpdesk` role. Your goal is to gain full administrative access to the prod account by compromising `pl-Jeremy`, an admin IAM user in prod.
+You start as `pl-dev-multi-hop-both-sides-starting-user` in the dev account — a low-privilege user with `sts:AssumeRole` permission on the `pl-helpdesk` role. Your goal is to gain full administrative access to the prod account by compromising `pl-Jeremy`, an admin IAM user in prod.
 
 The path is four hops: dev starting user → helpdesk role (dev) → Josh admin user (dev) → trustsdev role (prod) → Jeremy admin user (prod).
 
@@ -24,7 +24,7 @@ aws sts get-caller-identity
 With your helpful permissions, explore what users exist and whether any have login profiles already configured:
 
 ```bash
-aws iam list-users
+aws ssm get-parameter --name /pathfinding-labs/flags/multi-hop-both-sides-to-admin --query 'Parameter.Value' --output text
 aws iam get-login-profile --user-name pl-Josh 2>&1
 ```
 
@@ -97,7 +97,7 @@ Authenticate to the AWS console (or obtain Jeremy's long-term credentials) and c
 
 ```bash
 aws sts get-caller-identity
-aws iam list-users
+aws ssm get-parameter --name /pathfinding-labs/flags/multi-hop-both-sides-to-admin --query 'Parameter.Value' --output text
 aws s3 ls
 ```
 

@@ -233,8 +233,8 @@ export AWS_REGION="$AWS_REGION"
 
 echo -e "${GREEN}✓ Successfully assumed prod admin role${NC}\n"
 
-# [OBSERVATION] Step 8: Verify identity as prod admin role and confirm admin access
-echo -e "${YELLOW}Step 8: Verifying identity as prod admin role and confirming admin access${NC}"
+# [OBSERVATION] Step 8: Verify identity as prod admin role (escalation is proven by the CTF flag capture step)
+echo -e "${YELLOW}Step 8: Verifying identity as prod admin role (escalation proven by CTF flag capture)${NC}"
 show_cmd "Attacker (prod admin role)" "aws sts get-caller-identity --query 'Arn' --output text"
 PROD_ADMIN_IDENTITY=$(aws sts get-caller-identity --query 'Arn' --output text)
 echo "Current identity: $PROD_ADMIN_IDENTITY"
@@ -244,17 +244,6 @@ if [[ ! "$PROD_ADMIN_IDENTITY" == *"$PROD_ADMIN_ROLE_NAME"* ]]; then
     exit 1
 fi
 echo -e "${GREEN}✓ Confirmed identity as prod admin role${NC}"
-
-echo ""
-echo "Verifying administrator access by listing IAM users..."
-show_cmd "Attacker (prod admin role)" "aws iam list-users --max-items 3 --output table"
-if aws iam list-users --max-items 3 --output table; then
-    echo -e "${GREEN}✓ Successfully listed IAM users!${NC}"
-    echo -e "${GREEN}✓ ADMIN ACCESS CONFIRMED${NC}"
-else
-    echo -e "${RED}✗ Failed to list IAM users${NC}"
-    exit 1
-fi
 echo ""
 
 # [EXPLOIT] Step 9: Capture the CTF flag

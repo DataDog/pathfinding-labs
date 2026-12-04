@@ -1,3 +1,25 @@
+# Scenario-specific starting user in the dev account. Replaces the deprecated
+# shared pl-pathfinding-starting-user-dev environment user and the CLI-profile
+# auth mechanism: credentials come from Terraform outputs like every other
+# scenario.
+resource "aws_iam_user" "starting_user" {
+  provider      = aws.dev
+  force_destroy = true
+  name          = "pl-dev-passrole-lambda-admin-starting-user"
+
+  tags = {
+    Name        = "pl-dev-passrole-lambda-admin-starting-user"
+    Environment = "dev"
+    Scenario    = "passrole-lambda-admin"
+    Purpose     = "starting-user"
+  }
+}
+
+resource "aws_iam_access_key" "starting_user" {
+  provider = aws.dev
+  user     = aws_iam_user.starting_user.name
+}
+
 terraform {
   required_providers {
     aws = {
@@ -21,7 +43,7 @@ resource "aws_iam_role" "lambda_prod_updater" {
         Sid    = "AllowStartingUserToAssume"
         Effect = "Allow"
         Principal = {
-          AWS = "arn:aws:iam::${var.dev_account_id}:user/pl-pathfinding-starting-user-dev"
+          AWS = "arn:aws:iam::${var.dev_account_id}:user/${aws_iam_user.starting_user.name}"
         }
         Action = "sts:AssumeRole"
       }
@@ -46,4 +68,13 @@ resource "aws_iam_role_policy" "lambda_prod_updater" {
       }
     ]
   })
+}
+
+
+# Situational-awareness baseline (pl-recon-baseline, created by the
+# environment module): read-only IAM enumeration for blind play.
+resource "aws_iam_user_policy_attachment" "recon_baseline" {
+  provider   = aws.dev
+  user       = aws_iam_user.starting_user.name
+  policy_arn = var.recon_baseline_policy_arn
 }

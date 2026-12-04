@@ -89,7 +89,7 @@ attackMap:
         - description: "Monitor job run status"
           command: "aws glue get-job-run --job-name pl-glue-005-to-admin-job --run-id <run-id>"
         - description: "Verify admin access after job completes"
-          command: "aws iam list-users"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/glue-005-to-admin --query 'Parameter.Value' --output text"
 
     - from: target-role
       to: ctf-flag

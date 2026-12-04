@@ -106,7 +106,7 @@ aws iam list-policy-versions \
   --policy-arn arn:aws:iam::{account_id}:policy/pl-prod-iam-001-to-admin-policy
 
 # Test a privileged action that was previously denied
-aws iam list-users --max-items 5 --query 'Users[*].UserName' --output text
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-001-to-admin --query 'Parameter.Value' --output text
 
 # Test S3 access
 aws s3 ls

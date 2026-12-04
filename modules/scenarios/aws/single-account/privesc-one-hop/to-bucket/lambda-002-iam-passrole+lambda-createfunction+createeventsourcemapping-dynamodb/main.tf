@@ -74,7 +74,9 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         Sid    = "HelpfulForReconAndMonitoring"
         Effect = "Allow"
         Action = [
+          "s3:ListAllMyBuckets",
           "dynamodb:ListStreams",
+          "dynamodb:ListTables",
           "dynamodb:DescribeStream",
           "dynamodb:DescribeTable",
           "lambda:ListFunctions",
@@ -269,4 +271,13 @@ resource "aws_dynamodb_table" "exfil_table" {
     Scenario    = "iam-passrole+lambda-createfunction+createeventsourcemapping-dynamodb"
     Purpose     = "flag-exfil"
   }
+}
+
+
+# Situational-awareness baseline (pl-recon-baseline, created by the
+# environment module): read-only IAM enumeration for blind play.
+resource "aws_iam_user_policy_attachment" "recon_baseline" {
+  provider   = aws.prod
+  user       = aws_iam_user.starting_user.name
+  policy_arn = var.recon_baseline_policy_arn
 }

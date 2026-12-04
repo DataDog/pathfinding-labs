@@ -8,7 +8,7 @@ The attack is also notable for a subtle IAM behavior: a principal does not need 
 
 ## The Challenge
 
-You start as `pl-prod-iam-019-to-admin-starting-user`, an IAM user with two targeted permissions: `iam:AttachRolePolicy` and `iam:UpdateAssumeRolePolicy`, both scoped to `pl-prod-iam-019-to-admin-target-role`. You cannot list IAM users, you cannot assume roles, and you have no administrative access.
+You start as `pl-prod-iam-019-to-admin-starting-user`, an IAM user with two targeted permissions: `iam:AttachRolePolicy` and `iam:UpdateAssumeRolePolicy`, both scoped to `pl-prod-iam-019-to-admin-target-role`. You cannot you cannot assume roles, and you have no administrative access.
 
 Your goal is to gain full administrative control over the AWS account by assuming `pl-prod-iam-019-to-admin-target-role` after transforming it into an admin role that trusts you.
 
@@ -31,7 +31,7 @@ unset AWS_SESSION_TOKEN
 aws sts get-caller-identity --query 'Arn' --output text
 # arn:aws:iam::<account_id>:user/pl-prod-iam-019-to-admin-starting-user
 
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-019-to-admin --query 'Parameter.Value' --output text
 # An error occurred (AccessDenied) -- good, no admin access yet
 ```
 
@@ -124,7 +124,7 @@ With the role credentials active, verify that you now have administrative access
 aws sts get-caller-identity --query 'Arn' --output text
 # arn:aws:iam::<account_id>:assumed-role/pl-prod-iam-019-to-admin-target-role/escalation-session
 
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-019-to-admin --query 'Parameter.Value' --output text
 # Successfully lists IAM users -- admin access confirmed
 ```
 

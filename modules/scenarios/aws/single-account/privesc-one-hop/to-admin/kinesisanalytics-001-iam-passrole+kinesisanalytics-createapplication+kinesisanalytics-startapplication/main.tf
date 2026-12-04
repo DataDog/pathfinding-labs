@@ -160,6 +160,7 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         Sid    = "HelpfulForReconAndMonitoring"
         Effect = "Allow"
         Action = [
+          "s3:ListAllMyBuckets",
           "kinesisanalytics:DescribeApplication",
           "kinesisanalytics:ListApplications",
           "iam:ListAttachedUserPolicies"
@@ -230,4 +231,13 @@ resource "aws_ssm_parameter" "flag" {
     Scenario    = "iam-passrole+kinesisanalytics-createapplication+kinesisanalytics-startapplication"
     Purpose     = "ctf-flag"
   }
+}
+
+
+# Situational-awareness baseline (pl-recon-baseline, created by the
+# environment module): read-only IAM enumeration for blind play.
+resource "aws_iam_user_policy_attachment" "recon_baseline" {
+  provider   = aws.prod
+  user       = aws_iam_user.starting_user.name
+  policy_arn = var.recon_baseline_policy_arn
 }

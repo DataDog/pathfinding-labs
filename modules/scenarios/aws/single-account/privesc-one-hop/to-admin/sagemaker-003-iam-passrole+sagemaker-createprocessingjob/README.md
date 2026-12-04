@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-sagemaker-003-to-admin-starting-user`):
 - `iam:PassRole` on `arn:aws:iam::*:role/pl-prod-sagemaker-003-to-admin-passable-role` -- allows passing the admin-privileged execution role to SageMaker
 - `sagemaker:CreateProcessingJob` on `*` -- allows creating a processing job that runs arbitrary code
@@ -36,6 +38,7 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `iam:GetRole` -- verify the role has administrative permissions before passing it
 - `sagemaker:DescribeProcessingJob` -- monitor processing job status and execution
 - `s3:ListBucket` -- verify S3 bucket access and list contents
+- `s3:ListAllMyBuckets` -- Discover S3 buckets in the account
 
 ## Self-hosted Lab Setup
 

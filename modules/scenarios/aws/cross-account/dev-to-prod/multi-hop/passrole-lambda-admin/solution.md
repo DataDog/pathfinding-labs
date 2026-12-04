@@ -8,9 +8,9 @@ The key insight here is that `iam:PassRole + lambda:CreateFunction + lambda:Invo
 
 ## The Challenge
 
-You start as `pl-pathfinding-starting-user-dev`, an IAM user in the dev account. Your goal is to achieve administrative access in the prod account.
+You start as `pl-dev-passrole-lambda-admin-starting-user`, an IAM user in the dev account. Your goal is to achieve administrative access in the prod account.
 
-Your starting credentials are in the `pl-pathfinding-starting-user-dev` AWS CLI profile.
+Your starting credentials are in the `pl-dev-passrole-lambda-admin-starting-user` AWS CLI profile.
 
 The target is `arn:aws:iam::{prod_account_id}:role/pl-Lambda-admin` — an IAM role with `AdministratorAccess` in the prod account. You need to prove you can execute API calls as that role (or as a principal running with its permissions).
 
@@ -26,14 +26,14 @@ Before exploiting anything, verify your starting identity and look for what you 
 
 ```bash
 # Who are you?
-aws sts get-caller-identity --profile pl-pathfinding-starting-user-dev
+aws sts get-caller-identity --profile pl-dev-passrole-lambda-admin-starting-user
 ```
 
 From the output, note the dev account ID. Now look for roles this user can assume:
 
 ```bash
 # List roles you might be able to assume (requires iam:ListRoles, which helpful permissions include)
-aws iam list-roles --profile pl-pathfinding-starting-user-dev \
+aws iam list-roles --profile pl-dev-passrole-lambda-admin-starting-user \
   --query 'Roles[?contains(RoleName, `lambda`)].[RoleName, Arn]' \
   --output table
 ```
@@ -42,7 +42,7 @@ You should see `pl-lambda-prod-updater` listed. Inspect its trust policy to conf
 
 ```bash
 aws iam get-role --role-name pl-lambda-prod-updater \
-  --profile pl-pathfinding-starting-user-dev \
+  --profile pl-dev-passrole-lambda-admin-starting-user \
   --query 'Role.AssumeRolePolicyDocument'
 ```
 
@@ -56,7 +56,7 @@ Assume `pl-lambda-prod-updater` from the starting user:
 
 ```bash
 DEV_CREDS=$(aws sts assume-role \
-  --profile pl-pathfinding-starting-user-dev \
+  --profile pl-dev-passrole-lambda-admin-starting-user \
   --role-arn arn:aws:iam::{DEV_ACCOUNT_ID}:role/pl-lambda-prod-updater \
   --role-session-name hop1 \
   --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' \

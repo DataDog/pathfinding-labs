@@ -20,7 +20,7 @@ Let's figure out what we're working with. First, confirm your starting identity 
 aws sts get-caller-identity
 # Should show pl-prod-sagemaker-004-to-admin-starting-user
 
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/sagemaker-004-to-admin --query 'Parameter.Value' --output text
 # Expected: AccessDenied — confirms you are not yet an admin
 ```
 
@@ -82,7 +82,7 @@ Back in your original terminal, wait about 15 seconds for IAM propagation, then 
 
 ```bash
 # Now running as the starting user again
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/sagemaker-004-to-admin --query 'Parameter.Value' --output text
 ```
 
 If the command succeeds and returns a list of IAM users, you have full administrator access. The escalation is complete.

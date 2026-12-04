@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-glue-001-to-bucket-starting-user`):
 - `iam:PassRole` on `arn:aws:iam::*:role/pl-prod-glue-001-to-bucket-target-role` -- allows passing the target role to Glue
 - `glue:CreateDevEndpoint` on `*` -- allows creating a Glue development endpoint that assumes the passed role
@@ -34,6 +36,7 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `iam:ListRoles` -- discover available privileged roles to pass to Glue
 - `s3:ListBuckets` -- discover target buckets after escalation
 - `glue:DeleteDevEndpoint` -- clean up created endpoints after demonstration
+- `s3:ListAllMyBuckets` -- Discover S3 buckets in the account
 
 ## Self-hosted Lab Setup
 

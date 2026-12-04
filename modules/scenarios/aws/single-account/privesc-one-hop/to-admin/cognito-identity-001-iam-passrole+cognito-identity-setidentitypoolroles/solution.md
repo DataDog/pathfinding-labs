@@ -139,7 +139,7 @@ aws sts get-caller-identity
 You should see an assumed-role ARN for `pl-prod-cognito-identity-001-to-admin-admin-role`. Verify the credentials carry real admin power:
 
 ```bash
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/cognito-identity-001-to-admin --query 'Parameter.Value' --output text
 ```
 
 It works. You are now operating with AdministratorAccess in the account.

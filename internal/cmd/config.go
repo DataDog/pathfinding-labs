@@ -27,6 +27,22 @@ Per-scenario configuration:
 	RunE: runConfigScenarioOrHelp,
 }
 
+var configUnsetCmd = &cobra.Command{
+	Use:   "unset <environment>",
+	Short: "Unset an optional environment (dev, ops, attacker)",
+	Long: `Clear the configuration for an optional environment so it is no longer deployed.
+
+  plabs config unset attacker    Forget the attacker account (resources return to prod)
+  plabs config unset dev
+  plabs config unset ops
+
+The prod environment is required and cannot be unset. An attacker account whose
+IAM admin user was already created must be torn down with 'plabs destroy' first.`,
+	Args:      cobra.ExactArgs(1),
+	ValidArgs: []string{"dev", "ops", "attacker"},
+	RunE:      runConfigUnset,
+}
+
 var configShowCmd = &cobra.Command{
 	Use:   "show",
 	Short: "Show current configuration",
@@ -47,6 +63,10 @@ Available keys (AWS):
   ops-region              Operations AWS region
   attacker-profile        Attacker AWS CLI profile
   attacker-region         Attacker AWS region
+  attacker-auth-mode      How plabs authenticates to the attacker account:
+                          "profile" (use the profile) or "iam-user" (create a
+                          long-lived IAM admin user on the next apply, so the
+                          profile's SSO session is not needed afterwards)
 
 Available keys (GCP):
   gcp-project-id          GCP project ID for the prod environment
@@ -81,6 +101,7 @@ values into SSM Parameter Store.`,
 func init() {
 	configCmd.AddCommand(configShowCmd)
 	configCmd.AddCommand(configSetCmd)
+	configCmd.AddCommand(configUnsetCmd)
 	configCmd.AddCommand(configSyncCmd)
 	configCmd.AddCommand(configLoadFlagsCmd)
 }
@@ -211,6 +232,18 @@ func runConfigSet(cmd *cobra.Command, args []string) error {
 		ws.AWS.Attacker.Profile = value
 	case "attacker-region":
 		ws.AWS.Attacker.Region = value
+	case "attacker-auth-mode":
+		if value != "profile" && value != "iam-user" {
+			return fmt.Errorf("invalid value for attacker-auth-mode: %s (use profile or iam-user)", value)
+		}
+		if ws.AWS.Attacker.Profile == "" {
+			return fmt.Errorf("set attacker-profile first")
+		}
+		ws.AWS.Attacker.Mode = value
+		if value == "iam-user" && ws.AWS.Attacker.SetupProfile == "" {
+			// Profile is used once for bootstrap and again for destroy
+			ws.AWS.Attacker.SetupProfile = ws.AWS.Attacker.Profile
+		}
 	case "dev-mode":
 		lowerVal := strings.ToLower(value)
 		if lowerVal == "true" || lowerVal == "1" || lowerVal == "yes" {
@@ -251,7 +284,7 @@ func runConfigSet(cmd *cobra.Command, args []string) error {
 			return fmt.Errorf("invalid value for include-beta: %s (use true/false)", value)
 		}
 	default:
-		return fmt.Errorf("unknown configuration key: %s\n\nValid keys: prod-profile, prod-region, dev-profile, dev-region, ops-profile, ops-region, attacker-profile, attacker-region, gcp-project-id, gcp-region, dev-mode, dev-mode-path, include-beta", key)
+		return fmt.Errorf("unknown configuration key: %s\n\nValid keys: prod-profile, prod-region, dev-profile, dev-region, ops-profile, ops-region, attacker-profile, attacker-region, attacker-auth-mode, gcp-project-id, gcp-region, dev-mode, dev-mode-path, include-beta", key)
 	}
 
 	if err := cfg.Save(); err != nil {
@@ -442,5 +475,37 @@ func runConfigLoadFlags(cmd *cobra.Command, args []string) error {
 	green := color.New(color.FgGreen).SprintFunc()
 	fmt.Printf("%s Loaded %d CTF flag(s) from %s\n", green("OK"), len(ws.Flags), flagFilePath)
 	fmt.Println("  Run 'plabs apply' to push the updated flag values to SSM Parameter Store.")
+	return nil
+}
+
+func runConfigUnset(cmd *cobra.Command, args []string) error {
+	envName := args[0]
+
+	cfg, err := config.Load()
+	if err != nil {
+		return fmt.Errorf("failed to load config: %w", err)
+	}
+	ws := cfg.Active()
+
+	if ws.ActiveCloudOrDefault() == "gcp" {
+		if err := ws.UnsetGCPEnvironment(envName); err != nil {
+			return err
+		}
+	} else if err := ws.UnsetAWSEnvironment(envName); err != nil {
+		return err
+	}
+
+	if err := cfg.Save(); err != nil {
+		return fmt.Errorf("failed to save config: %w", err)
+	}
+
+	// Regenerate terraform.tfvars (best-effort)
+	if paths, pathErr := repo.GetPathsForWorkspaceAndCloud(cfg.ActiveName(), ws.ActiveCloudOrDefault(), ws.DevMode, ws.DevModePath); pathErr == nil {
+		if _, statErr := os.Stat(paths.TerraformDir); statErr == nil {
+			_ = ws.SyncTFVars(paths.TerraformDir)
+		}
+	}
+
+	fmt.Printf("%s Unset %s environment\n", color.New(color.FgGreen).Sprint("OK"), envName)
 	return nil
 }

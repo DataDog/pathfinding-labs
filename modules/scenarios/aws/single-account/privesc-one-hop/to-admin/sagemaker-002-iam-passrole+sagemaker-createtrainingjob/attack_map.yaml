@@ -124,7 +124,7 @@ attackMap:
         - description: "Verify admin access was granted to the starting user"
           command: "aws iam list-attached-user-policies --user-name pl-prod-sagemaker-002-to-admin-starting-user"
         - description: "Confirm administrator access with a privileged API call"
-          command: "aws iam list-users --max-items 3 --output table"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/sagemaker-002-to-admin --query 'Parameter.Value' --output text"
 
     - from: target-role
       to: ctf-flag

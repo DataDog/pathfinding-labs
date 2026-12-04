@@ -108,7 +108,7 @@ attackMap:
         - description: Verify admin identity
           command: aws sts get-caller-identity
         - description: Confirm admin access
-          command: aws iam list-users --max-items 3
+          command: aws ssm get-parameter --name /pathfinding-labs/flags/bedrock-004-to-admin --query 'Parameter.Value' --output text
 
     - from: target-role
       to: ctf-flag

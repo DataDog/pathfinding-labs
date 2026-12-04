@@ -24,7 +24,7 @@ aws sts get-caller-identity --query 'Arn' --output text
 Try something that requires admin privileges to confirm we start without them:
 
 ```bash
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/datapipeline-001-to-admin --query 'Parameter.Value' --output text
 # AccessDenied -- as expected
 ```
 
@@ -148,7 +148,7 @@ Now confirm that we actually have admin access by running a privileged command a
 export AWS_ACCESS_KEY_ID="<starting_user_access_key_id>"
 export AWS_SECRET_ACCESS_KEY="<starting_user_secret_access_key>"
 
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/datapipeline-001-to-admin --query 'Parameter.Value' --output text
 # Successfully lists users -- admin access confirmed
 ```
 

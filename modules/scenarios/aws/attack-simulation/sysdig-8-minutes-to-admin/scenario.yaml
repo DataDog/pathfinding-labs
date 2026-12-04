@@ -93,8 +93,6 @@ permissions:
           purpose: "Discover SSM parameters containing sensitive configuration"
         - permission: "secretsmanager:ListSecrets"
           purpose: "Discover secrets available for data collection"
-        - permission: "sts:GetCallerIdentity"
-          purpose: "Verify current identity at each stage of the attack chain"
         - permission: "sts:AssumeRole"
           purpose: "Assume low-privilege roles (sysadmin, developer, account) for reconnaissance"
 

@@ -22,7 +22,7 @@ First, confirm your identity and verify you cannot perform admin actions directl
 aws sts get-caller-identity
 # Should show pl-prod-cloudformation-001-to-admin-starting-user
 
-aws iam list-users
+aws ssm get-parameter --name /pathfinding-labs/flags/cloudformation-001-to-admin --query 'Parameter.Value' --output text
 # Should fail with AccessDenied
 ```
 
@@ -118,7 +118,7 @@ Confirm you now have administrator access:
 aws sts get-caller-identity
 # Should show pl-prod-cloudformation-001-to-admin-escalated-role
 
-aws iam list-users
+aws ssm get-parameter --name /pathfinding-labs/flags/cloudformation-001-to-admin --query 'Parameter.Value' --output text
 # Should succeed and list all IAM users in the account
 ```
 

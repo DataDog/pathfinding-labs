@@ -40,6 +40,8 @@ permissions:
           purpose: "Discover available privileged roles"
         - permission: "lambda:GetFunction"
           purpose: "Verify function creation"
+        - permission: "s3:ListAllMyBuckets"
+          purpose: "Discover S3 buckets in the account"
 
 mitre_attack:
   tactics:

@@ -74,6 +74,8 @@ resource "aws_iam_user_policy" "starting_user_required" {
         Sid    = "HelpfulForExploitation"
         Effect = "Allow"
         Action = [
+          "ecs:ListClusters",
+          "ecs:DescribeClusters",
           "ecs:DescribeServices",
           "ecs:DescribeTasks",
           "ecs:DeleteService",
@@ -83,8 +85,8 @@ resource "aws_iam_user_policy" "starting_user_required" {
           "ec2:DescribeVpcs",
           "ec2:DescribeSubnets",
           "iam:DetachUserPolicy",
-          "iam:ListAttachedUserPolicies",
-          "sts:GetCallerIdentity"
+          "iam:ListAttachedUserPolicies"
+
         ]
         Resource = "*"
       }
@@ -170,4 +172,13 @@ resource "aws_ecs_cluster" "cluster" {
     Scenario    = "iam-passrole+ecs-registertaskdefinition+ecs-createservice"
     Purpose     = "ecs-cluster"
   }
+}
+
+
+# Situational-awareness baseline (pl-recon-baseline, created by the
+# environment module): read-only IAM enumeration for blind play.
+resource "aws_iam_user_policy_attachment" "recon_baseline" {
+  provider   = aws.prod
+  user       = aws_iam_user.starting_user.name
+  policy_arn = var.recon_baseline_policy_arn
 }

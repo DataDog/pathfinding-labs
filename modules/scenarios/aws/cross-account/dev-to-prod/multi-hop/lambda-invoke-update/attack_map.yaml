@@ -4,7 +4,7 @@ attackMap:
       label: "Dev Starting User"
       type: principal
       subType: iam-user
-      arn: "arn:aws:iam::{dev_account_id}:user/pl-pathfinding-starting-user-dev"
+      arn: "arn:aws:iam::{dev_account_id}:user/pl-dev-lambda-invoke-update-starting-user"
       access:
         type: assumed-breach-credentials
       description: >
@@ -152,7 +152,7 @@ attackMap:
             aws sts get-caller-identity
         - description: "Confirm full administrative access"
           command: |
-            aws iam list-users --max-items 5
+            aws ssm get-parameter --name /pathfinding-labs/flags/lambda-invoke-update-to-admin --query 'Parameter.Value' --output text
 
     - from: target-role
       to: ctf-flag

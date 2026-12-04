@@ -221,7 +221,7 @@ resource "aws_s3_bucket_policy" "target" {
     aws_iam_role.policy_granted,
     aws_iam_user.denied_reader,
     aws_iam_user.denied_admin,
-    aws_s3_bucket_public_access_block.target,
+    aws_s3_bucket_public_access_block.target
   ]
   policy = jsonencode({
     Version = "2012-10-17"

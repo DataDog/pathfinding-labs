@@ -22,7 +22,7 @@ Confirm your identity and verify you do not yet have admin access:
 aws sts get-caller-identity --query 'Arn' --output text
 # arn:aws:iam::<account_id>:user/pl-prod-ecs-001-to-admin-starting-user
 
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/ecs-001-to-admin --query 'Parameter.Value' --output text
 # An error occurred (AccessDenied) ...
 ```
 
@@ -173,7 +173,7 @@ Once the task is stopped, wait 15 seconds for IAM policy propagation.
 Now verify you have administrator access using your original starting user credentials:
 
 ```bash
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/ecs-001-to-admin --query 'Parameter.Value' --output text
 ```
 
 If the table renders successfully, the `AdministratorAccess` policy has been attached to `pl-prod-ecs-001-to-admin-starting-user` and the privilege escalation is complete.

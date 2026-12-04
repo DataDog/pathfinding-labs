@@ -24,7 +24,7 @@ First, confirm your current identity and verify you have no admin access yet:
 aws sts get-caller-identity --query 'Arn' --output text
 # arn:aws:iam::{account_id}:user/pl-prod-iam-017-to-admin-starting-user
 
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-017-to-admin --query 'Parameter.Value' --output text
 # An error occurred (AccessDenied) -- as expected
 ```
 
@@ -98,7 +98,7 @@ With the assumed role credentials active, confirm you now have administrator acc
 aws sts get-caller-identity --query 'Arn' --output text
 # arn:aws:sts::{account_id}:assumed-role/pl-prod-iam-017-to-admin-target-role/privesc-session
 
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/iam-017-to-admin --query 'Parameter.Value' --output text
 # Returns a table of IAM users -- admin access confirmed
 ```
 

@@ -42,6 +42,8 @@ permissions:
           purpose: "Verify resource-based policy was added"
         - permission: "lambda:ListFunctions"
           purpose: "Discover available Lambda functions"
+        - permission: "s3:ListAllMyBuckets"
+          purpose: "Discover S3 buckets in the account"
 
 mitre_attack:
   tactics:

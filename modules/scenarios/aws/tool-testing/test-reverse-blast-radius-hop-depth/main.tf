@@ -110,13 +110,7 @@ resource "aws_iam_user_policy" "user_a_policy" {
         Effect   = "Allow"
         Action   = ["s3:ListBucket"]
         Resource = aws_s3_bucket.target_bucket.arn
-      },
-      {
-        Sid      = "HelpfulForReconAndMonitoring"
-        Effect   = "Allow"
-        Action   = ["sts:GetCallerIdentity"]
-        Resource = "*"
-      },
+      }
     ]
   })
 }
@@ -142,7 +136,7 @@ resource "aws_iam_role" "role_r1" {
       Principal = {
         AWS = [
           aws_iam_user.user_b.arn,
-          aws_iam_role.role_r2.arn,
+          aws_iam_role.role_r2.arn
         ]
       }
       Action = "sts:AssumeRole"
@@ -176,7 +170,7 @@ resource "aws_iam_role_policy" "role_r1_policy" {
         Effect   = "Allow"
         Action   = ["s3:ListBucket"]
         Resource = aws_s3_bucket.target_bucket.arn
-      },
+      }
     ]
   })
 }
@@ -217,7 +211,7 @@ resource "aws_iam_user_policy" "user_b_policy" {
         Effect   = "Allow"
         Action   = ["sts:AssumeRole"]
         Resource = aws_iam_role.role_r1.arn
-      },
+      }
     ]
   })
 }
@@ -264,7 +258,7 @@ resource "aws_iam_role_policy" "role_r2_policy" {
         Effect   = "Allow"
         Action   = ["sts:AssumeRole"]
         Resource = aws_iam_role.role_r1.arn
-      },
+      }
     ]
   })
 }
@@ -305,7 +299,7 @@ resource "aws_iam_user_policy" "user_c_policy" {
         Effect   = "Allow"
         Action   = ["sts:AssumeRole"]
         Resource = aws_iam_role.role_r2.arn
-      },
+      }
     ]
   })
 }

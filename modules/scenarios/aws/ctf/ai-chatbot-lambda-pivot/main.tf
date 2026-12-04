@@ -79,7 +79,6 @@ resource "aws_iam_role_policy" "chatbot_role_policy" {
         Effect = "Allow"
         Action = [
           "lambda:GetFunction",
-          "sts:GetCallerIdentity",
           "ec2:DescribeRegions"
         ]
         Resource = "*"
@@ -260,7 +259,6 @@ resource "aws_iam_user_policy" "starting_user_policy" {
           "lambda:ListFunctions",
           "lambda:GetFunction",
           "lambda:GetFunctionUrlConfig",
-          "sts:GetCallerIdentity",
           "iam:GetUser",
           "ec2:DescribeRegions"
         ]

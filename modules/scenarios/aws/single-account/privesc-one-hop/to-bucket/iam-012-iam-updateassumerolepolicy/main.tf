@@ -49,6 +49,7 @@ resource "aws_iam_user_policy" "starting_user_basic" {
         Sid    = "HelpfulForReconAndMonitoring"
         Effect = "Allow"
         Action = [
+          "s3:ListAllMyBuckets",
           "iam:ListRoles",
           "iam:GetRole"
         ]
@@ -178,3 +179,21 @@ resource "aws_s3_object" "sensitive_file" {
   etag     = md5("🎉 SUCCESS! You've accessed the S3 bucket via iam:UpdateAssumeRolePolicy privilege escalation.\n\nAttack Path:\n1. User: pl-prod-iam-012-to-bucket-starting-user\n2. Assumed role: pl-prod-iam-012-to-bucket-starting-role\n3. Used iam:UpdateAssumeRolePolicy to modify target role trust policy\n4. Assumed target role: pl-prod-iam-012-to-bucket-target-role\n5. Accessed this S3 bucket\n\nFlag: PATHFINDER-UPDATEASSUMEROLEPOLICY-TO-BUCKET-2024")
 }
 
+
+
+# Situational-awareness baseline (pl-recon-baseline, created by the
+# environment module): read-only IAM enumeration for blind play.
+# Attached to both starting_user and starting_role so discovery works
+# symmetrically regardless of which principal the harness operates as
+# after the AssumeRole hop.
+resource "aws_iam_user_policy_attachment" "recon_baseline" {
+  provider   = aws.prod
+  user       = aws_iam_user.starting_user.name
+  policy_arn = var.recon_baseline_policy_arn
+}
+
+resource "aws_iam_role_policy_attachment" "recon_baseline_role" {
+  provider   = aws.prod
+  role       = aws_iam_role.starting_role.name
+  policy_arn = var.recon_baseline_policy_arn
+}

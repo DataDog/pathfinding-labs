@@ -93,6 +93,7 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         Effect = "Allow"
         Action = [
           "ec2:DescribeInstances",
+          "ec2:DescribeIamInstanceProfileAssociations",
           "iam:GetInstanceProfile",
           "iam:GetRole"
         ]
@@ -237,4 +238,16 @@ resource "aws_ssm_parameter" "flag" {
     Scenario    = "ec2-instance-connect-sendsshpublickey"
     Purpose     = "ctf-flag"
   }
+}
+
+# Situational-awareness baseline (pl-recon-baseline, created by the
+# environment module): read-only IAM enumeration for blind play. The ARN is
+# passed by the root module from the environment's output — a data-source
+# lookup would resolve during plan, before the environment module has
+# created the policy (breaks fresh applies, e.g. vendor sandbox launches).
+# Service-specific discovery stays in the helpful policy above.
+resource "aws_iam_user_policy_attachment" "recon_baseline" {
+  provider   = aws.prod
+  user       = aws_iam_user.starting_user.name
+  policy_arn = var.recon_baseline_policy_arn
 }

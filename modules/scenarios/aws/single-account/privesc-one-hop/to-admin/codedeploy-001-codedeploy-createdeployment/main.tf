@@ -148,7 +148,7 @@ resource "aws_iam_user_policy" "starting_user_policy" {
           "codedeploy:CreateDeployment",
           "codedeploy:GetDeploymentConfig",
           "codedeploy:RegisterApplicationRevision",
-          "codedeploy:GetApplicationRevision",
+          "codedeploy:GetApplicationRevision"
         ]
         Resource = "*"
       },
@@ -158,12 +158,17 @@ resource "aws_iam_user_policy" "starting_user_policy" {
         Sid    = "HelpfulForReconAndMonitoring"
         Effect = "Allow"
         Action = [
+          "s3:ListAllMyBuckets",
+          "codedeploy:ListApplications",
+          "codedeploy:ListDeploymentGroups",
           "codedeploy:GetDeployment",
           "codedeploy:ListDeployments",
           "codedeploy:GetDeploymentGroup",
           "codedeploy:GetApplication",
           "codedeploy:ListDeploymentInstances",
           "codedeploy:GetDeploymentInstance",
+          "iam:GetLoginProfile",
+          "iam:ListAccessKeys"
         ]
         Resource = "*"
       }
@@ -440,4 +445,13 @@ resource "aws_s3_object" "revision" {
   key      = "codedeploy-001-revision.zip"
   source   = data.archive_file.revision.output_path
   etag     = data.archive_file.revision.output_md5
+}
+
+
+# Situational-awareness baseline (pl-recon-baseline, created by the
+# environment module): read-only IAM enumeration for blind play.
+resource "aws_iam_user_policy_attachment" "recon_baseline" {
+  provider   = aws.prod
+  user       = aws_iam_user.starting_user.name
+  policy_arn = var.recon_baseline_policy_arn
 }

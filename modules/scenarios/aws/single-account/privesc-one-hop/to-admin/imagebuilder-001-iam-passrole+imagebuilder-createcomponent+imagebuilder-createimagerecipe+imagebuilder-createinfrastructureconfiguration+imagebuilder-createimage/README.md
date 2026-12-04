@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-imagebuilder-001-to-admin-starting-user`):
 - `iam:PassRole` on `arn:aws:iam::*:role/pl-prod-imagebuilder-001-to-admin-admin-role` -- allows passing the admin role's instance profile to the Image Builder infrastructure configuration (`requestParameters.instanceProfileName` in `imagebuilder:CreateInfrastructureConfiguration`)
 - `imagebuilder:CreateComponent` on `*` -- allows creating a component with arbitrary shell commands that will execute on the build instance
@@ -39,8 +41,12 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `ec2:DescribeImages` on `*` -- AWS-enforced dependent action required by `CreateImageRecipe`
 
 **Helpful** (`pl-prod-imagebuilder-001-to-admin-starting-user`):
+- `iam:ListInstanceProfiles` -- discover the admin instance profile name to attach to the infrastructure configuration
+- `iam:ListInstanceProfilesForRole` -- discover the instance profile attached to the admin role by listing profiles for that role
 - `imagebuilder:ListImages` -- list existing image builds to monitor build status
 - `iam:ListAttachedUserPolicies` -- verify privilege escalation success by listing attached policies on the starting user
+- `ec2:DescribeSecurityGroups` -- Discover security groups for the Image Builder infrastructure configuration
+- `ec2:DescribeSubnets` -- Discover subnets for the Image Builder infrastructure configuration
 
 ## Self-hosted Lab Setup
 

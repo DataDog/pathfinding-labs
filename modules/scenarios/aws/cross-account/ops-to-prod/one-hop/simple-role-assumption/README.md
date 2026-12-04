@@ -17,17 +17,17 @@
 
 ## Objective
 
-Your objective is to learn how to exploit a privilege escalation vulnerability that allows you to move from the `pl-pathfinding-starting-user-operations` IAM user in the operations account to the `pl-x-account-prod-target-role` administrative role in the production account by assuming the operations role (which has `sts:AssumeRole` on `*`) and then using it to perform cross-account role assumption into any prod role that trusts the operations account.
+Your objective is to learn how to exploit a privilege escalation vulnerability that allows you to move from the `pl-ops-simple-role-assumption-starting-user` IAM user in the operations account to the `pl-x-account-prod-target-role` administrative role in the production account by assuming the operations role (which has `sts:AssumeRole` on `*`) and then using it to perform cross-account role assumption into any prod role that trusts the operations account.
 
-- **Start:** `arn:aws:iam::{operations_account_id}:user/pl-pathfinding-starting-user-operations`
+- **Start:** `arn:aws:iam::{operations_account_id}:user/pl-ops-simple-role-assumption-starting-user`
 - **Destination resource:** `arn:aws:iam::{prod_account_id}:role/pl-x-account-prod-target-role`
 
 ### Starting Permissions
 
-**Required** (`pl-pathfinding-starting-user-operations`):
+**Required** (`pl-ops-simple-role-assumption-starting-user`):
 - `sts:AssumeRole` on `*` -- allows the starting user to assume `pl-x-account-ops-role-with-assume-role-star`, which itself carries an unrestricted `sts:AssumeRole` on `*` enabling cross-account role assumption into any prod role that trusts the operations account
 
-**Helpful** (`pl-pathfinding-starting-user-operations`):
+**Helpful** (`pl-ops-simple-role-assumption-starting-user`):
 - `iam:ListRoles` -- discover roles in the prod account to identify assumable targets
 - `iam:GetRole` -- view role trust policies and permissions to select the most privileged target
 
@@ -66,7 +66,7 @@ plabs apply
 
 | ARN | Purpose |
 |-----|---------|
-| `arn:aws:iam::{operations_account_id}:user/pl-pathfinding-starting-user-operations` | Starting user in the operations account |
+| `arn:aws:iam::{operations_account_id}:user/pl-ops-simple-role-assumption-starting-user` | Starting user in the operations account |
 | `arn:aws:iam::{operations_account_id}:role/pl-x-account-ops-role-with-assume-role-star` | Operations role with unrestricted sts:AssumeRole |
 | `arn:aws:iam::{prod_account_id}:role/pl-x-account-prod-target-role` | Target prod role that trusts the operations account |
 | `arn:aws:ssm:{region}:{prod_account_id}:parameter/pathfinding-labs/flags/ops-to-prod-simple-role-assumption-to-admin` | CTF flag stored in SSM Parameter Store; retrievable by any admin-equivalent principal in the prod account |

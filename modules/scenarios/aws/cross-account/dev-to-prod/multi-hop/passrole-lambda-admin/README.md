@@ -17,19 +17,19 @@
 
 ## Objective
 
-Your objective is to learn how to exploit a privilege escalation vulnerability that allows you to move from the `pl-pathfinding-starting-user-dev` IAM user in the dev account to the `pl-Lambda-admin` administrative role in the prod account by chaining three role assumptions — including a cross-account hop — and then abusing `iam:PassRole` to create a Lambda function that executes with full admin privileges.
+Your objective is to learn how to exploit a privilege escalation vulnerability that allows you to move from the `pl-dev-passrole-lambda-admin-starting-user` IAM user in the dev account to the `pl-Lambda-admin` administrative role in the prod account by chaining three role assumptions — including a cross-account hop — and then abusing `iam:PassRole` to create a Lambda function that executes with full admin privileges.
 
-- **Start:** `arn:aws:iam::{dev_account_id}:user/pl-pathfinding-starting-user-dev`
+- **Start:** `arn:aws:iam::{dev_account_id}:user/pl-dev-passrole-lambda-admin-starting-user`
 - **Destination resource:** `arn:aws:iam::{prod_account_id}:role/pl-Lambda-admin`
 
 ### Starting Permissions
 
-**Required** (`pl-pathfinding-starting-user-dev`):
+**Required** (`pl-dev-passrole-lambda-admin-starting-user`):
 - `iam:PassRole` on `arn:aws:iam::{prod_account_id}:role/pl-Lambda-admin` -- allows passing the admin role to the Lambda service when creating a function
 - `lambda:CreateFunction` on `*` -- allows creating the Lambda function with the passed admin role
 - `lambda:InvokeFunction` on `*` -- allows invoking the Lambda function to execute as the admin role
 
-**Helpful** (`pl-pathfinding-starting-user-dev`):
+**Helpful** (`pl-dev-passrole-lambda-admin-starting-user`):
 - `iam:ListRoles` -- discover roles that can be passed to Lambda
 - `lambda:ListFunctions` -- view existing Lambda functions
 - `iam:GetRole` -- view role permissions and trust policies

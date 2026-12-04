@@ -23,10 +23,10 @@ aws sts get-caller-identity --query 'Arn' --output text
 # arn:aws:iam::{account_id}:user/pl-prod-lambda-004-to-admin-starting-user
 ```
 
-Confirm you don't yet have admin access — trying to list IAM users should fail:
+Confirm you don't yet have admin access — trying to read the CTF flag from SSM should fail:
 
 ```bash
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/lambda-004-to-admin --query 'Parameter.Value' --output text
 # AccessDenied
 ```
 
@@ -104,7 +104,7 @@ aws iam list-attached-user-policies \
   --user-name pl-prod-lambda-004-to-admin-starting-user
 # Should show AdministratorAccess in the policy list
 
-aws iam list-users --max-items 3
+aws ssm get-parameter --name /pathfinding-labs/flags/lambda-004-to-admin --query 'Parameter.Value' --output text
 # Should now succeed where it previously returned AccessDenied
 ```
 

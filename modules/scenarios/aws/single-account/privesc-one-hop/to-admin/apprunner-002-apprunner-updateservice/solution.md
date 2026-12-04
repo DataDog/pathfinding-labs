@@ -22,7 +22,7 @@ First, confirm your identity and establish that you lack administrative permissi
 aws sts get-caller-identity --query 'Arn' --output text
 # arn:aws:iam::{account_id}:user/pl-prod-apprunner-002-to-admin-starting-user
 
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/apprunner-002-to-admin --query 'Parameter.Value' --output text
 # An error occurred (AccessDenied) ...
 ```
 
@@ -100,7 +100,7 @@ Wait 15 seconds for IAM policy propagation, then verify.
 ## Verification
 
 ```bash
-aws iam list-users --max-items 3 --output table
+aws ssm get-parameter --name /pathfinding-labs/flags/apprunner-002-to-admin --query 'Parameter.Value' --output text
 ```
 
 If you see a table of IAM users, you now have `AdministratorAccess`. The `iam:ListUsers` call was previously denied — it succeeded because App Runner ran your injected command and attached the `AdministratorAccess` managed policy to your starting user.

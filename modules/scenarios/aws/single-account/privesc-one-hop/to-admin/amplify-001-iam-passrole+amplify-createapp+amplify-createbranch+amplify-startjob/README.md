@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-amplify-001-to-admin-starting-user`):
 - `iam:PassRole` on `arn:aws:iam::*:role/pl-prod-amplify-001-to-admin-admin-role` -- allows passing the admin role to the Amplify service as the app's service role; abuse is visible in `requestParameters.iamServiceRoleArn` of the `amplify:CreateApp` CloudTrail event
 - `amplify:CreateApp` on `*` -- allows creating an Amplify application connected to the CodeCommit repository with the admin role as the service role

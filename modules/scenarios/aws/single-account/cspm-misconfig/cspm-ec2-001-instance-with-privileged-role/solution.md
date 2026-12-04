@@ -22,7 +22,7 @@ First, confirm who you are and what you can (and cannot) do:
 aws sts get-caller-identity
 # Returns: pl-cspm-ec2-001-demo-user
 
-aws iam list-users --max-items 1
+aws ssm get-parameter --name /pathfinding-labs/flags/cspm-ec2-001-to-admin --query 'Parameter.Value' --output text
 # Returns: AccessDenied — your user has no IAM permissions
 ```
 
@@ -83,7 +83,7 @@ export AWS_SESSION_TOKEN=<Token>
 aws sts get-caller-identity
 # Returns: arn:aws:sts::<ACCOUNT>:assumed-role/pl-cspm-ec2-001-admin-role/...
 
-aws iam list-users
+aws ssm get-parameter --name /pathfinding-labs/flags/cspm-ec2-001-to-admin --query 'Parameter.Value' --output text
 # Returns: full list of IAM users — you now have AdministratorAccess
 ```
 

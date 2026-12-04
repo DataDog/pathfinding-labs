@@ -25,6 +25,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 ### Starting Permissions
 
+*Every starting principal also carries the `pl-recon-baseline` situational-awareness policy (read-only IAM enumeration) so a blind player can discover attack paths.*
+
 **Required** (`pl-prod-kinesisanalytics-001-to-admin-starting-user`):
 - `iam:PassRole` on `arn:aws:iam::*:role/pl-prod-kinesisanalytics-001-to-admin-admin-role` -- allows passing the admin role to the Kinesis Analytics service as the service execution role when creating the Flink application; `requestParameters.serviceExecutionRole` in `kinesisanalyticsv2:CreateApplication` carries this ARN
 - `kinesisanalytics:CreateApplication` on `*` -- allows creating a Managed Apache Flink application that specifies the admin role as `ServiceExecutionRole` and the pre-staged malicious JAR as the S3 content location
@@ -34,6 +36,7 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 - `kinesisanalytics:DescribeApplication` -- check application status and verify it is running
 - `kinesisanalytics:ListApplications` -- list existing Flink applications
 - `iam:ListAttachedUserPolicies` -- verify privilege escalation success by listing attached policies
+- `s3:ListAllMyBuckets` -- Discover S3 buckets in the account
 
 ## Self-hosted Lab Setup
 

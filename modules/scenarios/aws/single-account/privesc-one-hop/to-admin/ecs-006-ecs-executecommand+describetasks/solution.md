@@ -70,7 +70,7 @@ export AWS_SESSION_TOKEN="<Token from response>"
 Verify that you now have administrative access by listing IAM users:
 
 ```bash
-aws iam list-users
+aws ssm get-parameter --name /pathfinding-labs/flags/ecs-006-to-admin --query 'Parameter.Value' --output text
 ```
 
 If you see a list of IAM users in the account, the privilege escalation was successful. You are now operating as `pl-prod-ecs-006-to-admin-target-role` with `AdministratorAccess`.

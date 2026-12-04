@@ -268,3 +268,12 @@ resource "aws_cloudformation_stack_set_instance" "stackset_instance" {
     aws_iam_role_policy_attachment.stackset_execution_role_admin
   ]
 }
+
+
+# Situational-awareness baseline (pl-recon-baseline, created by the
+# environment module): read-only IAM enumeration for blind play.
+resource "aws_iam_user_policy_attachment" "recon_baseline" {
+  provider   = aws.prod
+  user       = aws_iam_user.starting_user.name
+  policy_arn = var.recon_baseline_policy_arn
+}

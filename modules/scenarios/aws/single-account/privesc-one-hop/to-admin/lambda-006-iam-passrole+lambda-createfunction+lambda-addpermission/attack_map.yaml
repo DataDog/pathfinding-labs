@@ -110,7 +110,7 @@ attackMap:
         - description: "Invoke the Lambda function to escalate privileges"
           command: "aws lambda invoke --function-name pl-lambda-006-escalation --payload '{\"user_name\": \"pl-prod-lambda-006-to-admin-starting-user\"}' /tmp/lambda_output.json"
         - description: "Verify administrator access"
-          command: "aws iam list-users --max-items 1"
+          command: "aws ssm get-parameter --name /pathfinding-labs/flags/lambda-006-to-admin --query 'Parameter.Value' --output text"
     - from: target-role
       to: ctf-flag
       label: "Read CTF flag"
