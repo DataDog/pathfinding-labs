@@ -94,9 +94,9 @@ module "gcp_ops_environment" {
 # ../modules/scenarios/gcp/... and gated by their own enable_* boolean,
 # following the same convention as the AWS root's scenario modules.
 
-module "gcp_single_account_privesc_one_hop_to_admin_gcp_cloudfunctions_001_iam_serviceaccountsactas_cloudfunctions_functionscreate" {
-  count  = var.enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudfunctions_001_iam_serviceaccountsactas_cloudfunctions_functionscreate ? 1 : 0
-  source = "../modules/scenarios/gcp/single-account/privesc-one-hop/to-admin/gcp-cloudfunctions-001-iam-serviceaccountsactas+cloudfunctions-functionscreate"
+module "gcp_single_account_privesc_one_hop_to_admin_gcp_cloudrunservicefunctions_001_iam_serviceaccountsactas_cloudfunctions_functionscreate" {
+  count  = var.enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudrunservicefunctions_001_iam_serviceaccountsactas_cloudfunctions_functionscreate ? 1 : 0
+  source = "../modules/scenarios/gcp/single-account/privesc-one-hop/to-admin/gcp-cloudrunservicefunctions-001-iam-serviceaccountsactas+cloudfunctions-functionscreate"
 
   providers = {
     google.prod = google.prod
@@ -106,12 +106,12 @@ module "gcp_single_account_privesc_one_hop_to_admin_gcp_cloudfunctions_001_iam_s
   environment     = "prod"
   resource_suffix = random_string.resource_suffix.result
   region          = var.gcp_region
-  flag_value      = lookup(var.scenario_flags, "gcp-cloudfunctions-001-to-admin", "flag{MISSING}")
+  flag_value      = lookup(var.scenario_flags, "gcp-cloudrunservicefunctions-001-to-admin", "flag{MISSING}")
 }
 
-module "gcp_single_account_privesc_one_hop_to_admin_gcp_cloudfunctions_002_cloudfunctions_functionsupdate" {
-  count  = var.enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudfunctions_002_cloudfunctions_functionsupdate ? 1 : 0
-  source = "../modules/scenarios/gcp/single-account/privesc-one-hop/to-admin/gcp-cloudfunctions-002-cloudfunctions-functionsupdate"
+module "gcp_single_account_privesc_one_hop_to_admin_gcp_cloudrunservicefunctions_002_cloudfunctions_functionsupdate" {
+  count  = var.enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudrunservicefunctions_002_cloudfunctions_functionsupdate ? 1 : 0
+  source = "../modules/scenarios/gcp/single-account/privesc-one-hop/to-admin/gcp-cloudrunservicefunctions-002-cloudfunctions-functionsupdate"
 
   providers = {
     google.prod = google.prod
@@ -121,12 +121,12 @@ module "gcp_single_account_privesc_one_hop_to_admin_gcp_cloudfunctions_002_cloud
   environment     = "prod"
   resource_suffix = random_string.resource_suffix.result
   region          = var.gcp_region
-  flag_value      = lookup(var.scenario_flags, "gcp-cloudfunctions-002-to-admin", "flag{MISSING}")
+  flag_value      = lookup(var.scenario_flags, "gcp-cloudrunservicefunctions-002-to-admin", "flag{MISSING}")
 }
 
-module "gcp_single_account_privesc_one_hop_to_admin_gcp_cloudrun_001_iam_serviceaccountsactas_run_servicescreate" {
-  count  = var.enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudrun_001_iam_serviceaccountsactas_run_servicescreate ? 1 : 0
-  source = "../modules/scenarios/gcp/single-account/privesc-one-hop/to-admin/gcp-cloudrun-001-iam-serviceaccountsactas+run-servicescreate"
+module "gcp_single_account_privesc_one_hop_to_admin_gcp_cloudfunctionsv1_001_iam_serviceaccountsactas_cloudfunctions_functionscreate" {
+  count  = var.enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudfunctionsv1_001_iam_serviceaccountsactas_cloudfunctions_functionscreate ? 1 : 0
+  source = "../modules/scenarios/gcp/single-account/privesc-one-hop/to-admin/gcp-cloudfunctionsv1-001-iam-serviceaccountsactas+cloudfunctions-functionscreate"
 
   providers = {
     google.prod = google.prod
@@ -136,7 +136,52 @@ module "gcp_single_account_privesc_one_hop_to_admin_gcp_cloudrun_001_iam_service
   environment     = "prod"
   resource_suffix = random_string.resource_suffix.result
   region          = var.gcp_region
-  flag_value      = lookup(var.scenario_flags, "gcp-cloudrun-001-to-admin", "flag{MISSING}")
+  flag_value      = lookup(var.scenario_flags, "gcp-cloudfunctionsv1-001-to-admin", "flag{MISSING}")
+}
+
+module "gcp_single_account_privesc_one_hop_to_admin_gcp_cloudfunctionsv1_002_cloudfunctions_functionsupdate" {
+  count  = var.enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudfunctionsv1_002_cloudfunctions_functionsupdate ? 1 : 0
+  source = "../modules/scenarios/gcp/single-account/privesc-one-hop/to-admin/gcp-cloudfunctionsv1-002-cloudfunctions-functionsupdate"
+
+  providers = {
+    google.prod = google.prod
+  }
+
+  project_id      = var.prod_project_id
+  environment     = "prod"
+  resource_suffix = random_string.resource_suffix.result
+  region          = var.gcp_region
+  flag_value      = lookup(var.scenario_flags, "gcp-cloudfunctionsv1-002-to-admin", "flag{MISSING}")
+}
+
+module "gcp_single_account_privesc_one_hop_to_admin_gcp_cloudrunserviceimages_001_iam_serviceaccountsactas_run_servicescreate" {
+  count  = var.enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudrunserviceimages_001_iam_serviceaccountsactas_run_servicescreate ? 1 : 0
+  source = "../modules/scenarios/gcp/single-account/privesc-one-hop/to-admin/gcp-cloudrunserviceimages-001-iam-serviceaccountsactas+run-servicescreate"
+
+  providers = {
+    google.prod = google.prod
+  }
+
+  project_id      = var.prod_project_id
+  environment     = "prod"
+  resource_suffix = random_string.resource_suffix.result
+  region          = var.gcp_region
+  flag_value      = lookup(var.scenario_flags, "gcp-cloudrunserviceimages-001-to-admin", "flag{MISSING}")
+}
+
+module "gcp_single_account_privesc_one_hop_to_admin_gcp_cloudrunserviceimages_002_iam_serviceaccountsactas_run_servicesupdate" {
+  count  = var.enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudrunserviceimages_002_iam_serviceaccountsactas_run_servicesupdate ? 1 : 0
+  source = "../modules/scenarios/gcp/single-account/privesc-one-hop/to-admin/gcp-cloudrunserviceimages-002-iam-serviceaccountsactas+run-servicesupdate"
+
+  providers = {
+    google.prod = google.prod
+  }
+
+  project_id      = var.prod_project_id
+  environment     = "prod"
+  resource_suffix = random_string.resource_suffix.result
+  region          = var.gcp_region
+  flag_value      = lookup(var.scenario_flags, "gcp-cloudrunserviceimages-002-to-admin", "flag{MISSING}")
 }
 
 module "gcp_single_account_privesc_one_hop_to_admin_gcp_iam_001_iam_serviceaccountsgetaccesstoken" {
@@ -165,6 +210,51 @@ module "gcp_single_account_privesc_one_hop_to_admin_gcp_iam_002_iam_serviceaccou
   environment     = "prod"
   resource_suffix = random_string.resource_suffix.result
   flag_value      = lookup(var.scenario_flags, "gcp-iam-002-to-admin", "flag{MISSING}")
+}
+
+module "gcp_single_account_privesc_one_hop_to_admin_gcp_cloudbuild_001_iam_serviceaccountsactas_cloudbuild_buildscreate" {
+  count  = var.enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudbuild_001_iam_serviceaccountsactas_cloudbuild_buildscreate ? 1 : 0
+  source = "../modules/scenarios/gcp/single-account/privesc-one-hop/to-admin/gcp-cloudbuild-001-iam-serviceaccountsactas+cloudbuild-buildscreate"
+
+  providers = {
+    google.prod = google.prod
+  }
+
+  project_id      = var.prod_project_id
+  environment     = "prod"
+  resource_suffix = random_string.resource_suffix.result
+  region          = var.gcp_region
+  flag_value      = lookup(var.scenario_flags, "gcp-cloudbuild-001-to-admin", "flag{MISSING}")
+}
+
+module "gcp_single_account_privesc_one_hop_to_admin_gcp_cloudscheduler_001_iam_serviceaccountsactas_cloudscheduler_jobscreate" {
+  count  = var.enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudscheduler_001_iam_serviceaccountsactas_cloudscheduler_jobscreate ? 1 : 0
+  source = "../modules/scenarios/gcp/single-account/privesc-one-hop/to-admin/gcp-cloudscheduler-001-iam-serviceaccountsactas+cloudscheduler-jobscreate"
+
+  providers = {
+    google.prod = google.prod
+  }
+
+  project_id      = var.prod_project_id
+  environment     = "prod"
+  resource_suffix = random_string.resource_suffix.result
+  region          = var.gcp_region
+  flag_value      = lookup(var.scenario_flags, "gcp-cloudscheduler-001-to-admin", "flag{MISSING}")
+}
+
+module "gcp_single_account_privesc_one_hop_to_admin_gcp_cloudscheduler_002_iam_serviceaccountsactas_cloudscheduler_jobsupdate" {
+  count  = var.enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudscheduler_002_iam_serviceaccountsactas_cloudscheduler_jobsupdate ? 1 : 0
+  source = "../modules/scenarios/gcp/single-account/privesc-one-hop/to-admin/gcp-cloudscheduler-002-iam-serviceaccountsactas+cloudscheduler-jobsupdate"
+
+  providers = {
+    google.prod = google.prod
+  }
+
+  project_id      = var.prod_project_id
+  environment     = "prod"
+  resource_suffix = random_string.resource_suffix.result
+  region          = var.gcp_region
+  flag_value      = lookup(var.scenario_flags, "gcp-cloudscheduler-002-to-admin", "flag{MISSING}")
 }
 
 module "gcp_single_account_privesc_self_escalation_to_admin_gcp_iam_003_iam_rolesupdate" {

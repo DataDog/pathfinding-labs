@@ -1,0 +1,106 @@
+# =============================================================================
+# CORE METADATA
+# =============================================================================
+schema_version: "1.11.0"
+name: "gcp-cloudrunservicefunctions-002-cloudfunctions-functionsupdate"
+title: "Gen2 Cloud Function Code Update to Existing Admin SA"
+description: "Service account with cloudfunctions.functions.update and cloudfunctions.functions.sourceCodeSet on an existing 2nd-gen Cloud Function, plus run.routes.invoke and iam.serviceAccounts.actAs on BOTH the function's runtime service account and its separate minimal Cloud Build build service account, can replace its code with a token-exfiltration payload; since the function runs as the privileged target, invoking the updated function leaks that account's OAuth token from the metadata server, granting its roles/owner project permissions. gen2 re-checks actAs on both the runtime and build accounts on a code update, so two distinct actAs grants are required"
+cost_estimate: "$0/mo"
+cost_estimate_when_demo_executed: "$0/mo"
+pathfinding-cloud-id: "gcp-cloudrunservicefunctions-002"
+
+# =============================================================================
+# CLASSIFICATION
+# =============================================================================
+category: "Privilege Escalation"
+sub_category: "existing-actas"
+path_type: "one-hop"
+target: "to-admin"
+points: 10
+environments:
+  - "prod"
+
+# =============================================================================
+# ATTACK PATH
+# =============================================================================
+attack_path:
+  principals:
+    - "//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-cf002-start@{project_id}.iam.gserviceaccount.com"
+    - "//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-cf002-target@{project_id}.iam.gserviceaccount.com"
+
+  summary: "starting_sa -> (cloudfunctions.functions.update + cloudfunctions.functions.sourceCodeSet + run.routes.invoke + iam.serviceAccounts.actAs on target_sa AND build_sa) -> replaces code of existing 2nd-gen Cloud Function that runs as target_sa and builds as the minimal build_sa (gen2 re-checks actAs on both on update) -> invokes updated function via run.routes.invoke -> exfiltrates target_sa's OAuth access token from the function's metadata server -> (roles/owner) -> Project Admin"
+
+# =============================================================================
+# REQUIRED PRECONDITIONS
+# =============================================================================
+# existing-actas: the attack works because a privileged compute resource
+# already exists and the starting principal can update it in place (code-only).
+required_preconditions:
+  - type: "gcp-resource"
+    resource: "Cloud Function"
+    description: "a 2nd-gen Cloud Function that runs as the privileged target service account (serviceConfig.serviceAccountEmail) and builds as a separate minimal build service account (buildConfig.serviceAccount), which the starting principal can update in place (gen2 re-checks actAs on both the runtime and build SA on a code update)"
+  - type: "gcp-resource"
+    resource: "Service Account"
+    description: "the target service account that the existing function runs as holds roles/owner on the project (the privilege the attacker inherits by exfiltrating its token from the function's metadata server)"
+
+# =============================================================================
+# PERMISSIONS
+# =============================================================================
+permissions:
+  required:
+    - principal: "pl-prod-cf002-start"
+      principal_type: "service-account"
+      permissions:
+        - permission: "iam.serviceAccounts.actAs"
+          resource: "//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-cf002-target@{project_id}.iam.gserviceaccount.com"
+          purpose: "Re-attach the privileged runtime SA (serviceConfig.serviceAccountEmail) on the code update — the account whose token is stolen; gen2 re-checks actAs on the existing runtime SA even for a code-only update"
+        - permission: "iam.serviceAccounts.actAs"
+          resource: "//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-cf002-build@{project_id}.iam.gserviceaccount.com"
+          purpose: "Re-attach the separate minimal build SA (buildConfig.serviceAccount) on the code update — gen2 re-checks actAs on the existing build SA when the rebuild runs"
+        - permission: "cloudfunctions.functions.update"
+          resource: "//cloudfunctions.googleapis.com/projects/{project_id}/locations/-/functions/{function_name}"
+        - permission: "cloudfunctions.functions.sourceCodeSet"
+          resource: "//cloudfunctions.googleapis.com/projects/{project_id}/locations/-/functions/{function_name}"
+
+  helpful:
+    - principal: "pl-prod-cf002-start"
+      principal_type: "service-account"
+      permissions:
+        - permission: "cloudfunctions.operations.get"
+          purpose: "Polls the async LRO returned by UpdateFunction to know when the new revision is active — not strictly required, since the startup thread exfiltrates the token before the LRO completes; you can wait a fixed interval instead"
+        - permission: "cloudfunctions.functions.get"
+          purpose: "Required by gcloud functions deploy only — gcloud always calls GetFunction before submitting to read the current config; irreducible gcloud overhead even with --build-service-account; not needed with the raw PATCH API"
+        - permission: "resourcemanager.projects.get"
+          purpose: "Required by gcloud functions deploy only — gcloud calls GET /v1/projects/{id} unconditionally on every deploy; not needed with the raw API"
+        # Demo exfil-readback (DEFAULT no-invoke mode)
+        - permission: "logging.logEntries.list"
+          purpose: "Read target_sa's token back from Cloud Run logs — the new revision's startup thread prints it at deploy time (no-invoke default). Not needed by an attacker exfiltrating via container egress"
+        # Invoke trigger (--invoke mode only)
+        - permission: "run.routes.invoke"
+          purpose: "Invoke the gen2 function's Cloud Run URL to trigger a fresh exfil (--invoke mode only); not required by default — the deploy-time startup thread already exfiltrates with no invocation"
+        # Recon permissions
+        - permission: "iam.serviceAccounts.list"
+          purpose: "Enumerate service accounts in the project to identify which privileged SA is attached to the target function"
+        - permission: "iam.serviceAccounts.getIamPolicy"
+          purpose: "Inspect IAM policy bindings on candidate service accounts to understand their project roles and confirm the attached SA is high-value"
+        - permission: "cloudfunctions.functions.list"
+          purpose: "List existing 2nd-gen Cloud Functions in the project to find the privileged victim function and the service account it runs as"
+
+# =============================================================================
+# MITRE ATT&CK
+# =============================================================================
+mitre_attack:
+  tactics:
+    - "TA0004 - Privilege Escalation"
+    - "TA0006 - Credential Access"
+  techniques:
+    - "T1550.001 - Use Alternate Authentication Material: Application Access Token"
+    - "T1078.004 - Valid Accounts: Cloud Accounts"
+    - "T1525 - Implant Internal Image"
+
+# =============================================================================
+# TERRAFORM
+# =============================================================================
+terraform:
+  variable_name: "enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudrunservicefunctions_002_cloudfunctions_functionsupdate"
+  module_path: "modules/scenarios/gcp/single-account/privesc-one-hop/to-admin/gcp-cloudrunservicefunctions-002-cloudfunctions-functionsupdate"

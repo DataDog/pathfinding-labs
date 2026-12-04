@@ -1,0 +1,83 @@
+# =============================================================================
+# CORE METADATA
+# =============================================================================
+schema_version: "1.2.0"
+name: "gcp-cloudscheduler-002-iam-serviceaccountsactas+cloudscheduler-jobsupdate"
+title: "Cloud Scheduler Job Update with actAs to Admin (Existing Job Hijack)"
+description: "A service account with iam.serviceAccounts.actAs on a privileged service account and cloudscheduler.jobs.update can read (cloudscheduler.jobs.get) and update an existing Cloud Scheduler job that already runs as the privileged SA via oauthToken. The attacker replaces the job's httpTarget to call projects.setIamPolicy AS the target SA, granting themselves roles/owner. This is the existing-actas variant: the attacker does not create a new resource but hijacks an existing one that already has the target SA bound. Cloud Scheduler has two key constraints that apply equally here: (1) job target URIs are restricted to googleapis.com domains only; and (2) the HTTP response from the job is never returned to the attacker — Cloud Scheduler fires the request and discards the response, so even a job targeting secretmanager.googleapis.com would not reveal the secret value. The attack's value is therefore IAM mutation, not token theft or data exfiltration via the job response."
+cost_estimate: "$0/mo"
+cost_estimate_when_demo_executed: "$0/mo"
+pathfinding-cloud-id: "gcp-cloudscheduler-002"
+
+# =============================================================================
+# CLASSIFICATION
+# =============================================================================
+category: "Privilege Escalation"
+sub_category: "existing-actas"
+path_type: "one-hop"
+target: "to-admin"
+points: 10
+environments:
+  - "prod"
+
+# =============================================================================
+# ATTACK PATH
+# =============================================================================
+attack_path:
+  principals:
+    - "//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-cs002-start@{project_id}.iam.gserviceaccount.com"
+    - "//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-cs002-target@{project_id}.iam.gserviceaccount.com"
+
+  summary: "starting_sa -> (iam.serviceAccounts.actAs on target_sa + cloudscheduler.jobs.{get,update} on project, via minimal custom roles) -> reads victim Cloud Scheduler job (pl-cs002-victim-job, runs as target_sa via oauthToken) -> updates its httpTarget to call cloudresourcemanager.googleapis.com/v1/projects/PROJECT_ID:setIamPolicy as target_sa -> force-runs updated job -> IAM mutation adds starting_sa to roles/owner -> starting_sa reads flag with elevated credentials"
+
+# =============================================================================
+# PERMISSIONS
+# =============================================================================
+permissions:
+  required:
+    - principal: "pl-prod-cs002-start"
+      principal_type: "service-account"
+      permissions:
+        - permission: "iam.serviceAccounts.actAs"
+          resource: "//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-cs002-target@{project_id}.iam.gserviceaccount.com"
+          purpose: "Cloud Scheduler enforces actAs at job update time when oauthToken.serviceAccountEmail changes — same check as job creation (actas_required)"
+        - permission: "cloudscheduler.jobs.get"
+          resource: "//cloudscheduler.googleapis.com/projects/{project_id}"
+          purpose: "Read the victim job before updating it (required for PATCH update — need current job state)"
+        - permission: "cloudscheduler.jobs.update"
+          resource: "//cloudscheduler.googleapis.com/projects/{project_id}"
+          purpose: "Replace the victim job's httpTarget with the setIamPolicy call — the core of the existing-actas technique"
+
+  helpful:
+    - principal: "pl-prod-cs002-start"
+      principal_type: "service-account"
+      permissions:
+        - permission: "cloudscheduler.jobs.list"
+          purpose: "Enumerate Cloud Scheduler jobs to find ones with oauthToken SA set to a privileged identity"
+        - permission: "cloudscheduler.jobs.run"
+          purpose: "Force-trigger the updated job immediately without waiting for the schedule"
+        - permission: "resourcemanager.projects.getIamPolicy"
+          purpose: "Read the current project IAM policy to build the setIamPolicy body without overwriting existing bindings"
+        - permission: "resourcemanager.projects.get"
+          purpose: "Required by gcloud scheduler jobs update (gcloud-mechanic overhead)"
+        - permission: "iam.serviceAccounts.list"
+          purpose: "Enumerate SAs in the project to identify jobs with privileged oauthToken SAs"
+        - permission: "iam.serviceAccounts.getIamPolicy"
+          purpose: "Inspect SA IAM policies to find accounts on which the attacker holds actAs"
+
+# =============================================================================
+# MITRE ATT&CK
+# =============================================================================
+mitre_attack:
+  tactics:
+    - "TA0004 - Privilege Escalation"
+  techniques:
+    - "T1098.001 - Account Manipulation: Additional Cloud Credentials"
+    - "T1078.004 - Valid Accounts: Cloud Accounts"
+
+# =============================================================================
+# TERRAFORM
+# =============================================================================
+terraform:
+  variable_name: "enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudscheduler_002_iam_serviceaccountsactas_cloudscheduler_jobsupdate"
+  module_path: "modules/scenarios/gcp/single-account/privesc-one-hop/to-admin/gcp-cloudscheduler-002-iam-serviceaccountsactas+cloudscheduler-jobsupdate"

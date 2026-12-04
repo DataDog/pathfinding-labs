@@ -1,0 +1,95 @@
+# =============================================================================
+# CORE METADATA
+# =============================================================================
+schema_version: "1.2.0"
+name: "gcp-cloudrunservicefunctions-001-iam-serviceaccountsactas+cloudfunctions-functionscreate"
+title: "Gen2 Cloud Function Creation with actAs to Admin"
+description: "Service account with iam.serviceAccounts.actAs on BOTH a privileged target service account and a separate minimal Cloud Build build service account, plus cloudfunctions.functions.create/sourceCodeSet and run.routes.invoke, can deploy a new 2nd-gen Cloud Function that runs as the privileged target (serviceConfig.serviceAccountEmail) while building as the minimal build SA (buildConfig.serviceAccount), invoke it, and exfiltrate the target's OAuth token from the metadata server to inherit its roles/owner project permissions. gen2 re-checks actAs on both the runtime and build accounts, so two distinct actAs grants are required"
+cost_estimate: "$0/mo"
+cost_estimate_when_demo_executed: "$0/mo"
+pathfinding-cloud-id: "gcp-cloudrunservicefunctions-001"
+
+# =============================================================================
+# CLASSIFICATION
+# =============================================================================
+category: "Privilege Escalation"
+sub_category: "new-actas"
+path_type: "one-hop"
+target: "to-admin"
+points: 10
+environments:
+  - "prod"
+
+# =============================================================================
+# ATTACK PATH
+# =============================================================================
+attack_path:
+  principals:
+    - "//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-cf001-start@{project_id}.iam.gserviceaccount.com"
+    - "//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-cf001-target@{project_id}.iam.gserviceaccount.com"
+
+  summary: "starting_sa -> (iam.serviceAccounts.actAs on target_sa AND build_sa + cloudfunctions.functions.create/.sourceCodeSet + run.routes.invoke via minimal custom roles) -> deploys and invokes a new 2nd-gen Cloud Function running as target_sa and built by the minimal build_sa -> exfiltrates target_sa's OAuth access token from the function's metadata server -> (roles/owner) -> Project Admin"
+
+# =============================================================================
+# PERMISSIONS
+# =============================================================================
+permissions:
+  required:
+    - principal: "pl-prod-cf001-start"
+      principal_type: "service-account"
+      permissions:
+        - permission: "iam.serviceAccounts.actAs"
+          resource: "//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-cf001-target@{project_id}.iam.gserviceaccount.com"
+          purpose: "Attach the privileged target SA as the gen2 function's runtime identity (serviceConfig.serviceAccountEmail) — the account whose OAuth token is stolen"
+        - permission: "iam.serviceAccounts.actAs"
+          resource: "//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-cf001-build@{project_id}.iam.gserviceaccount.com"
+          purpose: "Attach the separate minimal build SA as the function's Cloud Build build identity (buildConfig.serviceAccount) — a gen2 deploy re-checks actAs on the build account too"
+        - permission: "cloudfunctions.functions.create"
+          resource: "//cloudfunctions.googleapis.com/projects/{project_id}/locations/-"
+        - permission: "cloudfunctions.functions.sourceCodeSet"
+          resource: "//cloudfunctions.googleapis.com/projects/{project_id}/locations/-"
+
+  helpful:
+    - principal: "pl-prod-cf001-start"
+      principal_type: "service-account"
+      permissions:
+        # gcloud-mechanic permissions — needed only when using `gcloud functions
+        # deploy` (the demo's default mode), never with the raw CF v2 API.
+        # --build-service-account eliminates cloudbuild.builds.get,
+        # resourcemanager.projects.getIamPolicy, run.services.getIamPolicy, and
+        # run.services.setIamPolicy, so those are not granted at all.
+        - permission: "cloudfunctions.operations.get"
+          purpose: "Polls the async LRO returned by CreateFunction to know when the new revision is active — not strictly required, since the startup thread exfiltrates the token before the LRO completes; you can wait a fixed interval instead"
+        - permission: "cloudfunctions.functions.get"
+          purpose: "Required by gcloud functions deploy only — gcloud always calls GetFunction before submitting to check whether the function already exists (create vs. update); not needed with the raw API"
+        - permission: "resourcemanager.projects.get"
+          purpose: "Required by gcloud functions deploy only — gcloud calls GET /v1/projects/{id} unconditionally as a preflight; not needed with the raw API"
+        # Demo exfil-readback (DEFAULT no-invoke mode)
+        - permission: "logging.logEntries.list"
+          purpose: "Read target_sa's token back from Cloud Run logs — the container startup thread prints it at deploy time (no-invoke default). Not needed by an attacker exfiltrating via container egress"
+        # Invoke trigger (--invoke mode only)
+        - permission: "run.routes.invoke"
+          purpose: "Invoke the gen2 function's Cloud Run URL to trigger a fresh exfil (--invoke mode only); not required by default — the deploy-time startup thread already exfiltrates with no invocation"
+        # Recon permissions
+        - permission: "iam.serviceAccounts.list"
+          purpose: "Enumerate other service accounts in the project to identify impersonation targets"
+        - permission: "iam.serviceAccounts.getIamPolicy"
+          purpose: "Inspect IAM policy bindings on candidate service accounts to find actAs grants (predefined roles/iam.serviceAccountUser or a custom role granting iam.serviceAccounts.actAs)"
+
+# =============================================================================
+# MITRE ATT&CK
+# =============================================================================
+mitre_attack:
+  tactics:
+    - "TA0004 - Privilege Escalation"
+    - "TA0006 - Credential Access"
+  techniques:
+    - "T1550.001 - Use Alternate Authentication Material: Application Access Token"
+    - "T1078.004 - Valid Accounts: Cloud Accounts"
+
+# =============================================================================
+# TERRAFORM
+# =============================================================================
+terraform:
+  variable_name: "enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudrunservicefunctions_001_iam_serviceaccountsactas_cloudfunctions_functionscreate"
+  module_path: "modules/scenarios/gcp/single-account/privesc-one-hop/to-admin/gcp-cloudrunservicefunctions-001-iam-serviceaccountsactas+cloudfunctions-functionscreate"

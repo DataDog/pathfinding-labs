@@ -1,0 +1,128 @@
+attackMap:
+  nodes:
+    - id: starting-principal
+      label: "Starting Service Account"
+      type: principal
+      subType: service-account
+      arn: "//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-cfv1001-start@{project_id}.iam.gserviceaccount.com"
+      access:
+        type: assumed-breach-credentials
+      description: >
+        You have gained access to this principal's GCP credentials. These could have
+        been obtained through many real-world vectors: phishing a developer and gaining
+        access to their workstation, compromising a CI/CD pipeline that deploys on
+        behalf of this service account, exploiting a vulnerable workload running with
+        this service account attached, discovering a service account key in a public
+        GitHub repository, or being granted deployment permissions on it directly for
+        an unrelated automation task.
+
+        Regardless of how you obtained them, you are now operating as this service
+        account. It holds no project-level roles of its own. However, it has been
+        granted `iam.serviceAccounts.actAs` on another service account in the project,
+        plus `cloudfunctions.functions.create`, `cloudfunctions.functions.sourceCodeSet`,
+        `cloudfunctions.operations.get`, and `cloudfunctions.functions.call` at the
+        project level -- all delivered through minimal custom roles, never a bundling
+        predefined role.
+
+    - id: malicious-cloud-function
+      label: "Malicious Gen1 Cloud Function"
+      type: resource
+      subType: cloud-function
+      arn: "//cloudfunctions.googleapis.com/projects/{project_id}/locations/{region}/functions/pl-cfv1001-exfil"
+      description: >
+        A brand-new 1st-generation Cloud Function, deployed with `--service-account`
+        set to the privileged target SA (runtime) and `--build-service-account` set to
+        a separate, minimal build SA. The `buildServiceAccount` override is the
+        gen1-specific detail: a gen1 deploy builds its source with Cloud Build, so the
+        build identity is a second actAs attachment point -- the attacker needs actAs on
+        both the runtime and the build account. Any HTTP handler code running inside this
+        function executes with the target service account's identity attached, and can
+        reach the instance metadata server to retrieve that identity's OAuth access token.
+
+    - id: target-sa
+      label: "Privileged Service Account"
+      type: principal
+      subType: service-account
+      isAdmin: true
+      arn: "//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-cfv1001-target@{project_id}.iam.gserviceaccount.com"
+      description: >
+        This service account holds `roles/owner` on the project -- full
+        administrative control over IAM and every GCP resource type, including
+        Secret Manager payload access (`secretmanager.versions.access`). It is attached
+        as the function's runtime identity (not its build identity). Any compute resource
+        configured to run as this service account, and any caller who can extract its
+        OAuth access token from that compute, inherits that project-wide ownership.
+
+    - id: ctf-flag
+      label: "CTF Flag"
+      type: resource
+      subType: secret-manager-secret
+      isTarget: true
+      arn: "//secretmanager.googleapis.com/projects/{project_id}/secrets/pl-cfv1001-flag/versions/latest"
+      description: >
+        The CTF flag for this scenario, stored as the latest version of a Secret
+        Manager secret. Retrieving it requires `secretmanager.versions.access` on the
+        secret -- `roles/owner` natively includes this, so controlling the privileged
+        service account is sufficient with no extra grant. Your goal is to read this
+        secret's value using the exfiltrated access token you obtained from the
+        malicious Cloud Function.
+
+  edges:
+    - from: starting-principal
+      to: malicious-cloud-function
+      label: "cloudfunctions.functions.create + call"
+      description: >
+        The starting service account holds `iam.serviceAccounts.actAs` on BOTH the
+        privileged target (runtime) service account and a separate minimal build service
+        account, plus `cloudfunctions.functions.create`, `.sourceCodeSet`,
+        `.operations.get`, and `.call` at the project level -- all granted through minimal
+        custom roles rather than a bundling predefined role. This is a new
+        PassRole-equivalent primitive: `actAs` on the target authorizes attaching it as
+        the function's runtime identity, `actAs` on the build SA authorizes attaching it
+        as the Cloud Build build identity (gen1 re-checks both), and the
+        `cloudfunctions.functions.*` permissions let you build, deploy, and invoke it.
+        Gen1 invocation goes through the CallFunction API
+        (`cloudfunctions.functions.call`), not Cloud Run -- no `run.routes.invoke` and
+        no `setIamPolicy` are needed. Once deployed, calling the function runs your
+        handler code with the target service account's identity attached, and that code
+        reaches the metadata server to steal its token.
+      hints:
+        - "iam.serviceAccounts.actAs on a service account lets you attach that identity to new compute you create -- the GCP analog of AWS iam:PassRole. Paired with a compute-create permission like cloudfunctions.functions.create, you can run arbitrary code as that identity without ever calling setIamPolicy to make anything public."
+        - "A gen1 deploy builds your source with Cloud Build and re-checks actAs on the build identity too. Pass --build-service-account for a dedicated minimal build SA you hold actAs on (this lab) -- or omit it and the build falls back to the Compute Engine default SA, which you'd then need actAs on. Either way you need actAs on BOTH the runtime SA and the build SA."
+        - "A gen1 Cloud Function is invoked through the CallFunction API (cloudfunctions.functions.call), and the function's return value comes back in the response's result field. Write a minimal HTTP handler that reads the instance metadata server for its own attached identity's OAuth access token and returns it, then call the function with 'gcloud functions call NAME --no-gen2'."
+        - "Browse to https://pathfinding.cloud/paths/gcp-cloudfunctionsv1-001 for technique details."
+      commands:
+        - description: "Deploy a gen1 Cloud Function that runs as the target SA and builds as the minimal build SA"
+          command: "gcloud functions deploy pl-cfv1001-exfil --no-gen2 --runtime=python312 --region={region} --source=. --entry-point=exfiltrate_token --trigger-http --no-allow-unauthenticated --service-account=pl-prod-cfv1001-target@{project_id}.iam.gserviceaccount.com --build-service-account=projects/{project_id}/serviceAccounts/pl-prod-cfv1001-build@{project_id}.iam.gserviceaccount.com"
+        - description: "Invoke the function via the CallFunction API (no public exposure needed); the token is in the result field"
+          command: "gcloud functions call pl-cfv1001-exfil --no-gen2 --region={region} --data='{}' --format='value(result)'"
+
+    - from: malicious-cloud-function
+      to: target-sa
+      label: "Exfiltrate OAuth token"
+      description: >
+        The invoked function queries its local metadata server
+        (`http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token`)
+        and returns the target service account's short-lived OAuth access token in its
+        response body, which CallFunction hands back in the `result` field. Every
+        subsequent API call made with that token is authorized as the target service
+        account, inheriting its project `roles/owner` permissions.
+      hints: []
+      commands: []
+
+    - from: target-sa
+      to: ctf-flag
+      label: "Read CTF flag"
+      description: >
+        Using the exfiltrated OAuth access token for the target service account, read
+        the flag from Secret Manager. The target service account holds `roles/owner` on
+        the project, which natively includes `secretmanager.versions.access`, so no
+        additional grant is needed to read this secret.
+      hints:
+        - "The token you exfiltrated from the function's result field is a raw bearer token, not a gcloud impersonation session -- use it directly as an Authorization header against the REST API rather than trying to pass it to --impersonate-service-account."
+        - "Secret Manager's REST API accepts a `:access` suffix on a secret version resource name; the bearer token alone is sufficient authorization since the target service account holds roles/owner, which includes secretmanager.versions.access."
+      commands:
+        - description: "Retrieve the CTF flag using the exfiltrated access token"
+          command: "curl -H \"Authorization: Bearer $EXFILTRATED_TOKEN\" \"https://secretmanager.googleapis.com/v1/projects/{project_id}/secrets/pl-cfv1001-flag/versions/latest:access\""
+        - description: "Equivalent human walkthrough using gcloud impersonation (requires actAs, shown here for reference)"
+          command: "gcloud secrets versions access latest --secret=pl-cfv1001-flag --impersonate-service-account=pl-prod-cfv1001-target@{project_id}.iam.gserviceaccount.com"

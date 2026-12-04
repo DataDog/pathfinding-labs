@@ -1,0 +1,117 @@
+attackMap:
+  nodes:
+    - id: starting-principal
+      label: "Starting Service Account"
+      type: principal
+      subType: service-account
+      arn: "//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-cfv1002-start@{project_id}.iam.gserviceaccount.com"
+      access:
+        type: assumed-breach-credentials
+      description: >
+        You have gained access to this principal's GCP credentials, obtained through any
+        of the usual real-world vectors (phished workstation, compromised CI/CD pipeline,
+        leaked key, or a deployment grant for an unrelated automation task).
+
+        You are now operating as this service account. It holds no project-level roles of
+        its own. However, it has been granted `iam.serviceAccounts.actAs` on another
+        service account in the project, plus `cloudfunctions.functions.update`,
+        `cloudfunctions.functions.sourceCodeSet`, `cloudfunctions.operations.get`, and
+        `cloudfunctions.functions.call` at the project level -- all delivered through
+        minimal custom roles, never a bundling predefined role.
+
+    - id: victim-cloud-function
+      label: "Existing Victim Gen1 Cloud Function"
+      type: resource
+      subType: cloud-function
+      arn: "//cloudfunctions.googleapis.com/projects/{project_id}/locations/{region}/functions/pl-cfv1002-victim-{suffix}"
+      description: >
+        A pre-existing 1st-generation Cloud Function that runs as the privileged target
+        service account and builds as a separate minimal build service account, with benign
+        hello-world code. The attacker does not create anything — they replace this function's
+        source via UpdateFunction. The gen1 code update re-runs Cloud Build (building as the
+        function's buildServiceAccount, the minimal build SA) and keeps the target attached as
+        the runtime identity; the update re-checks actAs on BOTH. Any HTTP handler code now
+        running inside the function executes with the target service account's identity
+        attached and can reach the metadata server to retrieve its token.
+
+    - id: target-sa
+      label: "Privileged Service Account"
+      type: principal
+      subType: service-account
+      isAdmin: true
+      arn: "//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-cfv1002-target@{project_id}.iam.gserviceaccount.com"
+      description: >
+        This service account holds `roles/owner` on the project -- full administrative
+        control over IAM and every GCP resource type, including Secret Manager payload
+        access (`secretmanager.versions.access`). The victim function runs as it (its
+        runtime identity; the build runs as a separate minimal account), so replacing the
+        function's code is enough to run arbitrary code as this identity and steal its token.
+
+    - id: ctf-flag
+      label: "CTF Flag"
+      type: resource
+      subType: secret-manager-secret
+      isTarget: true
+      arn: "//secretmanager.googleapis.com/projects/{project_id}/secrets/pl-cfv1002-flag/versions/latest"
+      description: >
+        The CTF flag for this scenario, stored as the latest version of a Secret Manager
+        secret. Retrieving it requires `secretmanager.versions.access` -- `roles/owner`
+        natively includes this, so controlling the privileged service account is sufficient.
+        Read this secret's value using the exfiltrated access token from the hijacked
+        function.
+
+  edges:
+    - from: starting-principal
+      to: victim-cloud-function
+      label: "cloudfunctions.functions.update + call"
+      description: >
+        The starting service account holds `iam.serviceAccounts.actAs` on BOTH the privileged
+        target (runtime) service account AND the separate minimal build service account, plus
+        `cloudfunctions.functions.update`, `.sourceCodeSet`, and `.call` at the project level
+        -- all via minimal custom roles. No `cloudfunctions.functions.create` is needed: a
+        privileged function already exists. The attacker replaces its code in place; the gen1
+        update rebuilds the source and the API re-checks `actAs` on the function's existing
+        runtime AND build service account (two different accounts). Invocation goes through the
+        CallFunction API
+        (`cloudfunctions.functions.call`), not Cloud Run -- no `run.routes.invoke`, no
+        `setIamPolicy`. Calling the updated function runs the exfil handler as the target
+        and the metadata-server token comes back in the response result field.
+      hints:
+        - "You do not need cloudfunctions.functions.create. If a function already runs as a privileged service account and you hold cloudfunctions.functions.update plus iam.serviceAccounts.actAs on that account, you can replace the function's code in place and inherit the already-attached identity."
+        - "A gen1 code update rebuilds the source via Cloud Build and re-checks actAs on both the runtime AND the build service account. Here they are two different accounts (a privileged runtime SA and a separate minimal build SA), so you need actAs on both. --service-account points at the runtime SA, --build-service-account at the build SA."
+        - "Invoke a gen1 function with 'gcloud functions call NAME --no-gen2 --data={}'; the handler's return value is in the result field. Write a handler that reads the instance metadata server for its attached identity's OAuth token and returns it."
+        - "Browse to https://pathfinding.cloud/paths/gcp-cloudfunctionsv1-002 for technique details."
+      commands:
+        - description: "Update the existing victim function in place with a token-exfiltration handler (UpdateFunction)"
+          command: "gcloud functions deploy pl-cfv1002-victim-{suffix} --no-gen2 --runtime=python312 --region={region} --source=. --entry-point=exfiltrate_token --service-account=pl-prod-cfv1002-target@{project_id}.iam.gserviceaccount.com --build-service-account=projects/{project_id}/serviceAccounts/pl-prod-cfv1002-build@{project_id}.iam.gserviceaccount.com"
+        - description: "Invoke the hijacked function via CallFunction; the token is in the result field"
+          command: "gcloud functions call pl-cfv1002-victim-{suffix} --no-gen2 --region={region} --data='{}' --format='value(result)'"
+
+    - from: victim-cloud-function
+      to: target-sa
+      label: "Exfiltrate OAuth token"
+      description: >
+        The invoked function queries its local metadata server
+        (`http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token`)
+        and returns the target service account's short-lived OAuth access token, which
+        CallFunction hands back in the `result` field. Every subsequent API call made with
+        that token is authorized as the target service account, inheriting its `roles/owner`
+        permissions.
+      hints: []
+      commands: []
+
+    - from: target-sa
+      to: ctf-flag
+      label: "Read CTF flag"
+      description: >
+        Using the exfiltrated OAuth access token for the target service account, read the
+        flag from Secret Manager. `roles/owner` natively includes
+        `secretmanager.versions.access`, so no additional grant is needed.
+      hints:
+        - "The token from the function's result field is a raw bearer token -- use it as an Authorization header against the REST API, not with --impersonate-service-account."
+        - "Secret Manager's REST API accepts a `:access` suffix on a secret version resource name; the bearer token alone is sufficient since the target holds roles/owner."
+      commands:
+        - description: "Retrieve the CTF flag using the exfiltrated access token"
+          command: "curl -H \"Authorization: Bearer $EXFILTRATED_TOKEN\" \"https://secretmanager.googleapis.com/v1/projects/{project_id}/secrets/pl-cfv1002-flag/versions/latest:access\""
+        - description: "Equivalent human walkthrough using gcloud impersonation (requires actAs, shown here for reference)"
+          command: "gcloud secrets versions access latest --secret=pl-cfv1002-flag --impersonate-service-account=pl-prod-cfv1002-target@{project_id}.iam.gserviceaccount.com"

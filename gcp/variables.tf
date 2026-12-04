@@ -58,20 +58,38 @@ variable "scenario_flags" {
 
 # SINGLE-ACCOUNT PRIVESC ONE-HOP TO-ADMIN
 
-variable "enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudfunctions_001_iam_serviceaccountsactas_cloudfunctions_functionscreate" {
-  description = "Enable: gcp single-account → privesc-one-hop → to-admin → gcp-cloudfunctions-001-iam-serviceaccountsactas+cloudfunctions-functionscreate"
+variable "enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudrunservicefunctions_001_iam_serviceaccountsactas_cloudfunctions_functionscreate" {
+  description = "Enable: gcp single-account → privesc-one-hop → to-admin → gcp-cloudrunservicefunctions-001-iam-serviceaccountsactas+cloudfunctions-functionscreate"
   type        = bool
   default     = false
 }
 
-variable "enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudfunctions_002_cloudfunctions_functionsupdate" {
-  description = "Enable: gcp single-account → privesc-one-hop → to-admin → gcp-cloudfunctions-002-cloudfunctions-functionsupdate"
+variable "enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudrunservicefunctions_002_cloudfunctions_functionsupdate" {
+  description = "Enable: gcp single-account → privesc-one-hop → to-admin → gcp-cloudrunservicefunctions-002-cloudfunctions-functionsupdate"
   type        = bool
   default     = false
 }
 
-variable "enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudrun_001_iam_serviceaccountsactas_run_servicescreate" {
-  description = "Enable: gcp single-account → privesc-one-hop → to-admin → gcp-cloudrun-001-iam-serviceaccountsactas+run-servicescreate"
+variable "enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudfunctionsv1_001_iam_serviceaccountsactas_cloudfunctions_functionscreate" {
+  description = "Enable: gcp single-account → privesc-one-hop → to-admin → gcp-cloudfunctionsv1-001-iam-serviceaccountsactas+cloudfunctions-functionscreate"
+  type        = bool
+  default     = false
+}
+
+variable "enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudfunctionsv1_002_cloudfunctions_functionsupdate" {
+  description = "Enable: gcp single-account → privesc-one-hop → to-admin → gcp-cloudfunctionsv1-002-cloudfunctions-functionsupdate"
+  type        = bool
+  default     = false
+}
+
+variable "enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudrunserviceimages_001_iam_serviceaccountsactas_run_servicescreate" {
+  description = "Enable: gcp single-account → privesc-one-hop → to-admin → gcp-cloudrunserviceimages-001-iam-serviceaccountsactas+run-servicescreate"
+  type        = bool
+  default     = false
+}
+
+variable "enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudrunserviceimages_002_iam_serviceaccountsactas_run_servicesupdate" {
+  description = "Enable: gcp single-account → privesc-one-hop → to-admin → gcp-cloudrunserviceimages-002-iam-serviceaccountsactas+run-servicesupdate"
   type        = bool
   default     = false
 }
@@ -84,6 +102,24 @@ variable "enable_gcp_single_account_privesc_one_hop_to_admin_gcp_iam_001_iam_ser
 
 variable "enable_gcp_single_account_privesc_one_hop_to_admin_gcp_iam_002_iam_serviceaccountssetiampolicy" {
   description = "Enable: gcp single-account → privesc-one-hop → to-admin → gcp-iam-002-iam-serviceaccountssetiampolicy"
+  type        = bool
+  default     = false
+}
+
+variable "enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudbuild_001_iam_serviceaccountsactas_cloudbuild_buildscreate" {
+  description = "Enable: gcp single-account → privesc-one-hop → to-admin → gcp-cloudbuild-001-iam-serviceaccountsactas+cloudbuild-buildscreate"
+  type        = bool
+  default     = false
+}
+
+variable "enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudscheduler_001_iam_serviceaccountsactas_cloudscheduler_jobscreate" {
+  description = "Enable: gcp single-account → privesc-one-hop → to-admin → gcp-cloudscheduler-001-iam-serviceaccountsactas+cloudscheduler-jobscreate"
+  type        = bool
+  default     = false
+}
+
+variable "enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudscheduler_002_iam_serviceaccountsactas_cloudscheduler_jobsupdate" {
+  description = "Enable: gcp single-account → privesc-one-hop → to-admin → gcp-cloudscheduler-002-iam-serviceaccountsactas+cloudscheduler-jobsupdate"
   type        = bool
   default     = false
 }

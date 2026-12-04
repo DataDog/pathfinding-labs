@@ -14,6 +14,8 @@
 
 set -e
 
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
@@ -24,7 +26,7 @@ echo -e "${GREEN}Cleanup: gcp-iam-001-iam-serviceaccountsgetaccesstoken${NC}"
 echo -e "${GREEN}========================================${NC}\n"
 
 echo -e "${YELLOW}Step 1: Getting cleanup identity from Terraform${NC}"
-cd ../../../../../../../gcp  # scenario dir -> gcp/ (terraform root)
+cd "$SCRIPT_DIR/../../../../../../../gcp"  # scenario dir -> gcp/ (terraform root)
 
 ENV_OUTPUT=$(terraform output -json 2>/dev/null | jq -r '.gcp_prod_environment.value // empty')
 PROJECT_ID=$(terraform output -raw gcp_project_id 2>/dev/null)

@@ -57,6 +57,8 @@ The schema follows semantic versioning:
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.12.1 | 2026-12-01 | Documentation clarification of GCP LRO-polling permissions (no schema change): `operations.get` is `required` only when the attack depends on the operation's result, and `helpful` when the technique completes without waiting (e.g. startup-thread token exfiltration). Previously documented as always `required`. |
+| 1.12.0 | 2026-11-25 | Added GCP-specific `sub_category` values: `"new-actas"` (GCP analog of `new-passrole` — attacker uses `iam.serviceAccounts.actAs` to deploy a new resource that runs as a privileged SA) and `"existing-actas"` (GCP analog of `existing-passrole` — attacker updates an existing resource already running as a privileged SA). All GCP `one-hop` actAs scenarios updated from `new-passrole`/`existing-passrole` to the new values. |
 | 1.11.0 | 2026-11-12 | Added the `"gcp-resource"` value to the `required_preconditions` `type` enum, the GCP analog of `"aws-resource"`: a GCP resource of a specific type must already exist with specific properties. Like `"aws-resource"`, it takes a `resource` name (e.g. `"Cloud Function"`, `"Service Account"`, `"Cloud Run Service"`). Needed because GCP `existing-passrole` labs exploit pre-existing GCP resources (e.g. a 2nd-gen Cloud Function already running as a privileged service account) and `"aws-resource"` was the only resource-type value. First consumer: gcp-cloudfunctions-002-cloudfunctions-functionsupdate. Motivated by the GCP lab audit before authoring pathfinding.cloud paths. |
 | 1.10.1 | 2026-11-01 | Documentation clarification of the GCP gcloud-mechanic permission sub-type (no schema change): examples updated to the two irreducible `--build-service-account` mechanics (`cloudfunctions.functions.get`, `resourcemanager.projects.get`) instead of the preflight permissions that flag eliminates; stated explicitly that gcloud-mechanic permissions live ONLY in `permissions.helpful` with marker purposes — no `required_with_gcloud`/`gcloud_required` field exists or may be added — and that raw-API-required permissions such as `cloudfunctions.operations.get` (async LRO polling) belong in `permissions.required`; and documented that helpful permissions (gcloud mechanics + recon) are granted to the starting SA in Terraform via a single `_help` custom role mirroring `permissions.helpful` 1:1, so the starting SA can recon as itself. Motivated by the gcp-cloudfunctions-001/002 permission-shape audit. |
 | 1.10.0 | 2026-10-16 | Added the required `points` integer field: the lab's value on the pathfinding.cloud labs leaderboard, which now ranks learners by total points instead of lab count. Seeded from principal-hop count (single-hop 10, two-hop 20, three-hop 30); CTF labs are set higher by hand. Mirrors the README's `* **Points:**` field (README schema 4.8.0), which is what the site's `generate-labs-json.py` reads. All scenarios were given a value in the same change. |
@@ -198,6 +200,8 @@ environments:
 
 These values align with [pathfinding.cloud](https://pathfinding.cloud) categories:
 
+**AWS:**
+
 | Value | Description | Example Techniques |
 |-------|-------------|-------------------|
 | `"self-escalation"` | Principal modifies its own permissions | `iam:PutUserPolicy`, `iam:AttachUserPolicy` on self |
@@ -205,6 +209,16 @@ These values align with [pathfinding.cloud](https://pathfinding.cloud) categorie
 | `"new-passrole"` | Pass privileged role to AWS service (create new resource) | `iam:PassRole` + `lambda:CreateFunction`, `iam:PassRole` + `ec2:RunInstances` |
 | `"existing-passrole"` | Access/modify existing resources with privileged roles | `lambda:UpdateFunctionCode`, `ssm:StartSession` to EC2 with admin role |
 | `"credential-access"` | Access to hardcoded credentials within a resource | `ssm:StartSession` to EC2 with hardcoded creds, `lambda:GetFunction` with creds in environment |
+
+**GCP:** GCP uses `iam.serviceAccounts.actAs` instead of `iam:PassRole`. Use the `actas` variants for all GCP `one-hop` scenarios that pivot via service account delegation.
+
+| Value | Description | Example Techniques |
+|-------|-------------|-------------------|
+| `"self-escalation"` | Principal modifies its own permissions | `iam.roles.update` on a custom role the principal holds |
+| `"principal-access"` | Direct access to another principal's credentials | `iam.serviceAccounts.getAccessToken`, `iam.serviceAccounts.setIamPolicy` |
+| `"new-actas"` | actAs a privileged SA to deploy a new resource that exfiltrates the token | `iam.serviceAccounts.actAs` + `cloudfunctions.functions.create`, `run.services.create` |
+| `"existing-actas"` | Exploit an existing resource already running as a privileged SA | `cloudfunctions.functions.update`, `run.services.update` on an existing resource |
+| `"credential-access"` | Access to hardcoded credentials within a resource | `cloudfunctions.functions.get` with creds in env vars |
 
 **Not used for:**
 - `multi-hop` path_type - chains multiple techniques (e.g., self-escalation + new-passrole)
@@ -596,7 +610,7 @@ The `purpose` field for gcloud-mechanic permissions must contain "gcloud" and "o
 **Never add a separate schema field for gcloud mechanics.** There is no `required_with_gcloud`/`gcloud_required` key and one must not be introduced — `helpful` entries with marker purposes are the convention (the README renders the same purpose text). Two further rules settled empirically on gcp-cloudfunctions-001/002:
 
 - `--build-service-account` in `gcloud functions deploy` eliminates four further preflight permissions (`cloudbuild.builds.get`, `resourcemanager.projects.getIamPolicy`, `run.services.getIamPolicy`, `run.services.setIamPolicy`), so demos passing the flag need only the two irreducible mechanics above — do not list or grant the eliminated four.
-- Permissions required even at the raw API level (e.g. `cloudfunctions.operations.get`, needed to poll the async LRO that Cloud Functions v2 create/update returns) belong in `required`, never in `helpful` as a gcloud mechanic.
+- LRO polling permissions (`cloudfunctions.operations.get`, `run.operations.get`) are classified by whether the attack depends on the operation's result. If the technique completes without waiting for the operation (for example startup-thread token exfiltration, where the code runs as soon as the revision starts, before the LRO completes, or a follow-up call that can simply be retried), polling is a convenience: list it under `helpful`, with a purpose saying a fixed wait works instead. If the technique needs the result (the next required call needs the resource to be ACTIVE, or needs a value from the completed operation such as the function URI), it belongs in `required`. A demo that polls for convenience does not make the permission required. Either way an LRO-polling permission is not a gcloud mechanic, so it never carries the "gcloud only" purpose wording.
 
 **Terraform grant:** every helpful permission — gcloud mechanics and recon alike — is granted to the starting service account via a single `_help` custom role in `main.tf`, mirroring `permissions.helpful` 1:1 (a `_required` custom role mirrors `permissions.required` 1:1). The helpful role is not part of the modeled vulnerability, but it is granted: the lab experience is the starting SA doing recon itself (a human impersonating it via `--impersonate-service-account`, or the online-mode shell prepopulated as it), then running the exploit.
 

@@ -1,0 +1,127 @@
+attackMap:
+  nodes:
+    - id: starting-principal
+      label: "Starting Service Account"
+      type: principal
+      subType: service-account
+      arn: "//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-cb001-start@{project_id}.iam.gserviceaccount.com"
+      access:
+        type: assumed-breach-credentials
+      description: >
+        You have gained access to this principal's GCP credentials. These could have
+        been obtained through many real-world vectors: phishing a developer and gaining
+        access to their workstation, compromising a CI/CD pipeline that deploys builds
+        on behalf of this service account, exploiting a vulnerable workload running with
+        this service account attached, discovering a service account key in a public
+        GitHub repository, or being granted build submission permissions directly.
+
+        Regardless of how you obtained them, you are now operating as this service
+        account. It holds no project-level roles of its own. However, it has been
+        granted a minimal custom role delivering `iam.serviceAccounts.actAs`, bound
+        directly on one other service account in the project (and nowhere else),
+        plus a second custom role delivering `cloudbuild.builds.create` and
+        `cloudbuild.builds.get` at the project level (a separate helpful role adds
+        the gcloud-mechanic and log-readback permissions) — never a bundling
+        predefined role like `roles/cloudbuild.builds.editor` or
+        `roles/iam.serviceAccountUser`.
+
+    - id: malicious-cloud-build
+      label: "Malicious Cloud Build Build"
+      type: resource
+      subType: cloud-build-build
+      arn: "//cloudbuild.googleapis.com/projects/{project_id}/locations/{region}/builds/{build_id}"
+      description: >
+        A new Cloud Build build submitted with `serviceAccount` set to the privileged
+        target service account and `options.logging` set to `CLOUD_LOGGING_ONLY`
+        (required when specifying a custom service account — omitting it causes the
+        API to reject the submission). Build steps execute inside a worker with the
+        target service account's identity attached. The worker's GCE metadata server
+        exposes the service account's short-lived OAuth token to any process running
+        in the build.
+
+    - id: target-sa
+      label: "Privileged Service Account"
+      type: principal
+      subType: service-account
+      isAdmin: true
+      arn: "//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-cb001-target@{project_id}.iam.gserviceaccount.com"
+      description: >
+        This service account holds `roles/owner` on the project — full
+        administrative control, including IAM policy management and secret payload
+        access (`secretmanager.versions.access`). Any compute resource configured to
+        run as this service account, and any caller who can extract its OAuth access
+        token from that compute, inherits those permissions.
+
+    - id: ctf-flag
+      label: "CTF Flag"
+      type: resource
+      subType: secret-manager-secret
+      isTarget: true
+      arn: "//secretmanager.googleapis.com/projects/{project_id}/secrets/pl-gcp-cloudbuild-001-flag/versions/latest"
+      description: >
+        The CTF flag for this scenario, stored as the latest version of a Secret
+        Manager secret. Retrieving it requires `secretmanager.versions.access` on the
+        secret — which `roles/owner` includes, so no extra grant is needed. Your goal
+        is to read this secret's value using the exfiltrated access token obtained
+        from the malicious Cloud Build build's logs.
+
+  edges:
+    - from: starting-principal
+      to: malicious-cloud-build
+      label: "cloudbuild.builds.create + iam.serviceAccounts.actAs"
+      description: >
+        The starting service account holds `iam.serviceAccounts.actAs` on the
+        privileged target service account plus `cloudbuild.builds.create` at the
+        project level — both granted through minimal custom roles rather than a
+        bundling predefined role. This is the GCP analog of AWS `iam:PassRole` +
+        `lambda:CreateFunction`: `actAs` is checked at build submission time and
+        authorizes binding the target's identity to the build via
+        `options.serviceAccount`, and `cloudbuild.builds.create` lets you submit
+        the build. The build config must set `options.logging: CLOUD_LOGGING_ONLY`
+        when specifying a custom service account; without it the API rejects the
+        submission. The build step fetches the target's OAuth token and email from
+        the local GCE metadata server and prints them to stdout, which lands in
+        Cloud Logging. The attacker then reads the exfiltrated token from the logs
+        (`logging.logEntries.list`) — the same `--exfil-mode logs` channel gcpwn
+        uses for this technique.
+      hints:
+        - "iam.serviceAccounts.actAs on a service account lets you attach that identity to new compute you create — the GCP analog of AWS iam:PassRole. Paired with cloudbuild.builds.create, you can run arbitrary build steps as that identity. The build config must set options.logging: CLOUD_LOGGING_ONLY when specifying a custom serviceAccount (without it the API returns an error)."
+        - "gcloud builds submit --no-source accepts a --config file with steps, a --service-account as the full resource name (projects/PROJECT_ID/serviceAccounts/SA@...), and a --region. The build step runs as the specified service account; query the metadata server inside the step to retrieve its OAuth token."
+        - "Build stdout lands in Cloud Logging under resource.type=build. After the build completes, read the EXFIL_TOKEN log entries with gcloud logging read or the raw Logging API (entries:list). The token is a raw bearer token you can use directly against Google APIs."
+      commands:
+        - description: "Submit a Cloud Build build pinned to the target service account that exfiltrates its OAuth token via build step stdout to Cloud Logging"
+          command: "gcloud builds submit --no-source --config=/tmp/cloudbuild-exfil.yaml --service-account=projects/{project_id}/serviceAccounts/pl-prod-cb001-target@{project_id}.iam.gserviceaccount.com --region={region} --project={project_id} --impersonate-service-account=pl-prod-cb001-start@{project_id}.iam.gserviceaccount.com"
+        - description: "Read the exfiltrated OAuth token from Cloud Logging after the build finishes"
+          command: "gcloud logging read 'resource.type=\"build\" AND textPayload:\"EXFIL_TOKEN\"' --project={project_id} --limit=10 --format='value(textPayload)' --impersonate-service-account=pl-prod-cb001-start@{project_id}.iam.gserviceaccount.com"
+
+    - from: malicious-cloud-build
+      to: target-sa
+      label: "Build step retrieves metadata token"
+      description: >
+        The malicious build step queries the GCE metadata server at
+        `http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token`
+        (with a `Metadata-Flavor: Google` header) and prints the OAuth access token
+        and email of the identity the build runs as — the target service account —
+        to stdout, which lands in Cloud Logging. The attacker reads that token
+        back with `logging.logEntries.list` and holds a raw bearer token authorized
+        as the target service account, inheriting its project `roles/owner`
+        permissions. The attacker never receives a gcloud impersonation session —
+        this is a raw stolen bearer token usable directly against Google REST APIs.
+      hints: []
+      commands: []
+
+    - from: target-sa
+      to: ctf-flag
+      label: "Read CTF flag using exfiltrated OAuth token"
+      description: >
+        Using the exfiltrated OAuth access token for the target service account, read
+        the flag from Secret Manager. The target service account holds `roles/owner`,
+        which natively includes `secretmanager.versions.access`.
+      hints:
+        - "The token you exfiltrated from the logs is a raw bearer token, not a gcloud impersonation session — use it directly as an Authorization header against the REST API rather than trying to pass it to --impersonate-service-account."
+        - "The target service account holds roles/owner, which includes secretmanager.versions.access — the bearer token alone is sufficient authorization via the Secret Manager REST API's :access suffix on the version resource name."
+      commands:
+        - description: "Retrieve the CTF flag using the exfiltrated access token"
+          command: "curl -H \"Authorization: Bearer $EXFILTRATED_TOKEN\" \"https://secretmanager.googleapis.com/v1/projects/{project_id}/secrets/pl-gcp-cloudbuild-001-flag/versions/latest:access\""
+        - description: "Equivalent human walkthrough using gcloud impersonation (requires Service Account Token Creator on target — which starting_sa deliberately lacks; the exfiltrated raw bearer token avoids needing it)"
+          command: "gcloud secrets versions access latest --secret=pl-gcp-cloudbuild-001-flag --impersonate-service-account=pl-prod-cb001-target@{project_id}.iam.gserviceaccount.com"

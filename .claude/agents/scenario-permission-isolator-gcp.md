@@ -169,7 +169,7 @@ For each HELPFUL permission, check whether it's a known gcloud preflight/polling
 | Permission | gcloud mechanic? | Why |
 |---|---|---|
 | `cloudfunctions.functions.get` | yes | gcloud reads current config before every deploy |
-| `cloudfunctions.operations.get` | **no** | **REQUIRED by the raw API** — the CF v2 PATCH returns an async LRO; polling `GET /v2/{operation_name}` requires this permission regardless of tooling. Always classifies as REQUIRED, not gcloud-mechanic. |
+| `cloudfunctions.operations.get` | **no** | Not a gcloud mechanic: the raw API needs it too to poll the async LRO. Classify by whether the attack depends on the result: REQUIRED if the next call needs the function ACTIVE or a value from the response (e.g. its URI), HELPFUL if the technique completes without waiting (e.g. startup-thread exfiltration, where a fixed wait works). |
 | `resourcemanager.projects.get` | yes | unconditional gcloud preflight on every command |
 | `cloudbuild.builds.get` | yes | gcloud's `GetDefaultServiceAccount` preflight |
 | `resourcemanager.projects.getIamPolicy` | yes | gcloud validates IAM policy during deploy flow |

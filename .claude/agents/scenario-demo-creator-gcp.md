@@ -423,9 +423,10 @@ else
     [ -z "$OPERATION_NAME" ] && { echo -e "${RED}✗ PATCH failed — no operation returned${NC}"; echo "$PATCH_RESPONSE"; exit 1; }
 
     # Step D: Poll the LRO until the function is ACTIVE.
-    # cloudfunctions.operations.get is required for this even with the raw API —
-    # the PATCH returns an async operation and there is no other way to know when
-    # the function is ready to invoke.
+    # Polling needs cloudfunctions.operations.get even with the raw API. Whether it is
+    # `required` or `helpful` depends on the attack: this flow invokes the function
+    # afterwards, so it must know when the function is ready (required). A flow that
+    # exfiltrates from a startup thread could wait a fixed interval instead (helpful).
     echo "Waiting for function update to complete..."
     for i in $(seq 1 30); do
         sleep 10

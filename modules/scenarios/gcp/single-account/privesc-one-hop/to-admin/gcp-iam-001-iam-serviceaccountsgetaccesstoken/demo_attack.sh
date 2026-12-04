@@ -30,6 +30,8 @@ for arg in "$@"; do
     esac
 done
 
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
@@ -71,7 +73,7 @@ echo -e "${GREEN}========================================${NC}\n"
 
 # Step 1: Retrieve scenario configuration from Terraform outputs
 echo -e "${YELLOW}Step 1: Retrieving scenario configuration from Terraform${NC}"
-cd ../../../../../../../gcp  # scenario dir -> gcp/ (terraform root)
+cd "$SCRIPT_DIR/../../../../../../../gcp"  # scenario dir -> gcp/ (terraform root)
 
 MODULE_OUTPUT=$(terraform output -json 2>/dev/null | \
     jq -r '.gcp_single_account_privesc_one_hop_to_admin_gcp_iam_001_iam_serviceaccountsgetaccesstoken.value // empty')

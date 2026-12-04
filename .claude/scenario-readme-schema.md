@@ -1,6 +1,6 @@
 # Pathfinding Labs Scenario README Schema
 
-**Current schema version: `4.9.5`**
+**Current schema version: `4.9.6`**
 
 This file is the canonical reference for the structure and content of all scenario README.md files. Both the `scenario-readme-creator` and `scenario-readme-migrator` agents read this file as their source of truth. Update this file when the standard changes -- bump the version following semver, record the change in `.claude/scenario-readme-changelog.md` (including a `migration:` YAML block with machine-readable rules), then run `/migrate-readmes` to propagate changes to all existing READMEs.
 
@@ -250,7 +250,7 @@ GCP `permissions.helpful` may contain gcloud-mechanic permissions (needed only b
 - `cloudfunctions.functions.get` -- required by `gcloud functions deploy` only: gcloud always calls GetFunction before submitting; not needed with the raw API
 ```
 
-Do not paraphrase the purpose into a generic description that loses the gcloud-vs-raw-API distinction. Raw-API-required permissions (e.g. `cloudfunctions.operations.get` for async LRO polling) always render under Required, never Helpful.
+Do not paraphrase the purpose into a generic description that loses the gcloud-vs-raw-API distinction. Raw-API-required permissions render under Required, never Helpful. LRO polling (`cloudfunctions.operations.get`, `run.operations.get`) renders under whichever list `scenario.yaml` puts it in: Required when the attack depends on the operation's result, Helpful when the technique completes without waiting.
 
 **Public/anonymous starting point (CTF, CSPM Toxic Combo, CSPM Misconfig):**
 
@@ -614,7 +614,7 @@ For single-principal scenarios (most one-hop), the visual difference is small --
 A README is compliant if all of the following are true:
 
 - [ ] `* **Points:** {N}` is present in the metadata block, is a whole number, and matches `points` in `scenario.yaml`
-- [ ] `* **Schema Version:** {version}` is present in the metadata block and matches the current schema version (`4.9.5`)
+- [ ] `* **Schema Version:** {version}` is present in the metadata block and matches the current schema version (`4.9.6`)
 - [ ] `Cost Estimate` and `Cost Estimate When Demo Executed` are each `$0/mo` or `$N/mo` (whole-dollar monthly; no hourly rates, ranges, tildes, or parenthetical prose), and the demo-executed value is >= the idle value
 - [ ] *Tool-testing scenarios only*: `## Objective` contains `### Expected Results` after `### Starting Permissions`, with the graph table, the expected answers table (at least one negative control), per-case Why, and Proven by, and no product-specific query syntax
 - [ ] H2 sections are exactly: `Objective`, `Self-hosted Lab Setup`, `Attack`, `Teardown`, `Defend` (plus optional `References`)
