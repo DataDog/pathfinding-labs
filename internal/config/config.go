@@ -249,6 +249,7 @@ type ServiceLinkedRoleFlags struct {
 	CreateImageBuilder  bool
 	CreateAgentCore     bool
 	CreateBatch         bool
+	CreateBraket        bool
 }
 
 // GetConfigPath returns the path to the config file.
@@ -501,6 +502,58 @@ func (w *WorkspaceConfig) GetAttackerTFVarEnv() []string {
 	}
 }
 
+// ApplyAttackerSetup stores the result of the attacker wizard. In "iam-user"
+// mode the chosen profile is kept as the setup profile (used for the one-time
+// bootstrap and for destroy); IAM credentials are filled in on the next apply.
+func (w *WorkspaceConfig) ApplyAttackerSetup(profile, region, mode string) {
+	w.AWS.Attacker.Profile = profile
+	w.AWS.Attacker.Region = region
+	w.AWS.Attacker.Mode = mode
+	if mode == "iam-user" {
+		w.AWS.Attacker.SetupProfile = profile
+	}
+}
+
+// UnsetAWSEnvironment clears the configuration for an optional AWS
+// environment (dev, ops or attacker) so it is no longer deployed. The prod
+// environment is required and cannot be unset. An attacker account whose IAM
+// admin user has already been bootstrapped is refused: clearing it would lose
+// the only credentials able to tear that user down, so 'plabs destroy' must
+// run first (it clears them itself).
+func (w *WorkspaceConfig) UnsetAWSEnvironment(envName string) error {
+	switch envName {
+	case "dev":
+		w.AWS.Dev = AccountConfig{}
+	case "ops":
+		w.AWS.Ops = AccountConfig{}
+	case "attacker":
+		if w.IsAttackerBootstrapped() {
+			return fmt.Errorf("the attacker IAM admin user has been created in the attacker account; run 'plabs destroy' first so it is cleaned up, then unset the attacker account")
+		}
+		w.AWS.Attacker = AttackerConfig{}
+	case "prod":
+		return fmt.Errorf("the prod environment is required and cannot be unset; change its profile instead")
+	default:
+		return fmt.Errorf("unknown environment: %s", envName)
+	}
+	return nil
+}
+
+// UnsetGCPEnvironment clears the project for an optional GCP environment.
+func (w *WorkspaceConfig) UnsetGCPEnvironment(envName string) error {
+	switch envName {
+	case "dev":
+		w.GCP.Dev = GCPProjectConfig{}
+	case "ops":
+		w.GCP.Ops = GCPProjectConfig{}
+	case "prod":
+		return fmt.Errorf("the prod project is required and cannot be unset; change it instead")
+	default:
+		return fmt.Errorf("unknown environment: %s", envName)
+	}
+	return nil
+}
+
 // IsSingleAccountMode returns true if only the prod account is configured
 func (w *WorkspaceConfig) IsSingleAccountMode() bool {
 	return w.AWS.Dev.Profile == "" && w.AWS.Ops.Profile == ""
@@ -688,6 +741,7 @@ func (w *WorkspaceConfig) GenerateTFVars() string {
 		lines = append(lines, fmt.Sprintf("create_imagebuilder_slr    = %t", w.SLRFlags.CreateImageBuilder))
 		lines = append(lines, fmt.Sprintf("create_agentcore_slr       = %t", w.SLRFlags.CreateAgentCore))
 		lines = append(lines, fmt.Sprintf("create_batch_slr           = %t", w.SLRFlags.CreateBatch))
+		lines = append(lines, fmt.Sprintf("create_braket_slr          = %t", w.SLRFlags.CreateBraket))
 		lines = append(lines, "")
 	}
 

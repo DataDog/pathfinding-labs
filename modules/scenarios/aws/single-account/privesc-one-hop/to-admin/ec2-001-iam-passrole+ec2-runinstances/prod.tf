@@ -86,6 +86,19 @@ resource "aws_iam_user_policy" "starting_user_policy" {
           "iam:ListInstanceProfiles"
         ]
         Resource = "*"
+      },
+      {
+        Sid    = "HelpfulForCleanup"
+        Effect = "Allow"
+        Action = [
+          "ec2:TerminateInstances"
+        ]
+        Resource = "*"
+        Condition = {
+          StringEquals = {
+            "ec2:ResourceTag/ManagedBy" = "Pathrunner"
+          }
+        }
       }
     ]
   })

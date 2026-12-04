@@ -57,6 +57,8 @@ permissions:
           purpose: "Tag resources created during the attack (support)"
         - permission: ec2:DescribeSecurityGroups
           purpose: Discover available security groups when launching an instance
+        - permission: "ec2:TerminateInstances"
+          purpose: "Clean up exploit-launched instances (scoped to ManagedBy=Pathrunner tag)"
 
 # =============================================================================
 # MITRE ATT&CK

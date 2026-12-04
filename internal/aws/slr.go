@@ -19,6 +19,7 @@ type ServiceLinkedRoleStatus struct {
 	ImageBuilderExists      bool
 	AgentCoreExists         bool
 	BatchExists             bool
+	BraketExists            bool
 }
 
 // slrStateAddresses maps each SLR to its canonical Terraform state resource address.
@@ -32,6 +33,7 @@ var slrStateAddresses = map[string]string{
 	"imagebuilder":  "module.prod_environment[0].aws_iam_service_linked_role.imagebuilder[0]",
 	"agentcore":     "module.prod_environment[0].aws_iam_service_linked_role.agentcore[0]",
 	"batch":         "module.prod_environment[0].aws_iam_service_linked_role.batch[0]",
+	"braket":        "module.prod_environment[0].aws_iam_service_linked_role.braket[0]",
 }
 
 // SLRInState returns which service-linked roles are currently in Terraform state
@@ -50,6 +52,7 @@ func SLRInState(stateResources []string) *ServiceLinkedRoleStatus {
 		ImageBuilderExists:  inState[slrStateAddresses["imagebuilder"]],
 		AgentCoreExists:     inState[slrStateAddresses["agentcore"]],
 		BatchExists:         inState[slrStateAddresses["batch"]],
+		BraketExists:        inState[slrStateAddresses["braket"]],
 	}
 }
 
@@ -63,6 +66,7 @@ var serviceLinkedRoleChecks = map[string]string{
 	"imagebuilder":  "AWSServiceRoleForImageBuilder",
 	"agentcore":     "AWSServiceRoleForBedrockAgentCoreGatewayNetwork",
 	"batch":         "AWSServiceRoleForBatch",
+	"braket":        "AWSServiceRoleForAmazonBraket",
 }
 
 // DetectExistingServiceLinkedRoles checks which service-linked roles already exist
@@ -106,6 +110,8 @@ func DetectExistingServiceLinkedRoles(profile string) (*ServiceLinkedRoleStatus,
 			status.AgentCoreExists = exists
 		case "batch":
 			status.BatchExists = exists
+		case "braket":
+			status.BraketExists = exists
 		}
 	}
 

@@ -55,6 +55,8 @@ permissions:
           purpose: "Find instance profiles with privileged roles"
         - permission: "ec2:DescribeSpotInstanceRequests"
           purpose: "Verify spot instance request and get instance details"
+        - permission: "ec2:TerminateInstances"
+          purpose: "Clean up exploit-launched instances (scoped to ManagedBy=Pathrunner tag)"
 # =============================================================================
 # MITRE ATT&CK
 # =============================================================================

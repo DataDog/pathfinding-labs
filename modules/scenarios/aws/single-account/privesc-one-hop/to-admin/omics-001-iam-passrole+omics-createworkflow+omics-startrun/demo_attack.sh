@@ -243,6 +243,10 @@ else
     echo -e "${GREEN}Logged into ECR${NC}"
 
     # 5c: Pull public aws-cli image (force amd64 -- HealthOmics requires x86_64)
+    # Log out of public.ecr.aws first — the private ECR login above writes
+    # credentials to Docker's config that get sent to public ECR too, causing
+    # a 403 Forbidden on the pull.
+    docker logout public.ecr.aws &>/dev/null || true
     echo ""
     echo "Pulling public aws-cli image (amd64 -- HealthOmics requires x86_64)..."
     show_cmd "${ECR_PUSH_IDENTITY^}" "docker pull --platform linux/amd64 public.ecr.aws/aws-cli/aws-cli:latest"

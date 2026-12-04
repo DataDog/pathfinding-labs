@@ -116,6 +116,7 @@ module "prod_environment" {
   create_emr_serverless_slr = var.create_emr_serverless_slr
   create_imagebuilder_slr   = var.create_imagebuilder_slr
   create_batch_slr          = var.create_batch_slr
+  create_braket_slr         = var.create_braket_slr
 }
 
 # Dev environment is optional (for cross-account scenarios)

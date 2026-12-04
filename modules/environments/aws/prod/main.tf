@@ -121,6 +121,14 @@ resource "aws_iam_service_linked_role" "batch" {
   aws_service_name = "batch.amazonaws.com"
 }
 
+# AWSServiceRoleForAmazonBraket — Braket requires this SLR before any
+# CreateJob call. Without it the API returns AccessDeniedException:
+# "AWSServiceRoleForAmazonBraket role doesn't exist."
+resource "aws_iam_service_linked_role" "braket" {
+  count            = var.create_braket_slr ? 1 : 0
+  aws_service_name = "braket.amazonaws.com"
+}
+
 # Create admin user for cleanup scripts
 resource "aws_iam_user" "admin_user_for_cleanup" {
   force_destroy = true
