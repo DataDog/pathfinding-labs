@@ -17,6 +17,7 @@ FROM debian:bookworm-slim
 # plabs prefers its own managed binary (~/.plabs/bin/terraform); this is the
 # system fallback for first-run scenarios before plabs init has been run.
 ARG TERRAFORM_VERSION=1.7.0
+# Keep the per-architecture SHA-256 values in sync with this version. Version-only overrides fail closed.
 ARG TARGETARCH
 
 # Install system dependencies
@@ -36,12 +37,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN set -eux; \
     ARCH=$(dpkg --print-architecture); \
     case "$ARCH" in \
-      amd64) TF_ARCH="amd64" ;; \
-      arm64) TF_ARCH="arm64" ;; \
+      amd64) TF_ARCH="amd64"; TF_SHA256="2bac080244845ebd434baf5e8557bd06d53b3c8bc01b7e496b390a56cb40ac5c" ;; \
+      arm64) TF_ARCH="arm64"; TF_SHA256="33094b8c677460e7c6496a89770ae702bb8d9c6613d4a8485897da006d1919b5" ;; \
       *) echo "Unsupported architecture: $ARCH" && exit 1 ;; \
     esac; \
     curl -fsSL "https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_${TF_ARCH}.zip" \
       -o /tmp/terraform.zip && \
+    echo "$TF_SHA256  /tmp/terraform.zip" | sha256sum -c - && \
     unzip /tmp/terraform.zip -d /usr/local/bin && \
     rm /tmp/terraform.zip && \
     terraform version
