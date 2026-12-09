@@ -116,7 +116,7 @@ func runCleanup(cmd *cobra.Command, args []string) error {
 	fmt.Println(dim("─────────────────────────────────────────────────────────────"))
 	fmt.Println()
 
-	demoRunner := demo.NewRunner(paths.TerraformDir)
+	demoRunner := demo.NewRunner(paths.TerraformDir, paths.BinPath)
 	if err := demoRunner.RunCleanup(scenario.DirPath, demo.RunOptions{}); err != nil {
 		return err
 	}
