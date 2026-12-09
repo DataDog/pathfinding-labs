@@ -5,16 +5,21 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+
+	"github.com/DataDog/pathfinding-labs/internal/terraform"
 )
 
 // Runner executes demo and cleanup scripts
 type Runner struct {
 	repoPath string
+	binPath  string // plabs-managed bin dir, prepended to PATH for scripts
 }
 
-// NewRunner creates a new demo runner
-func NewRunner(repoPath string) *Runner {
-	return &Runner{repoPath: repoPath}
+// NewRunner creates a new demo runner. binPath is the plabs-managed bin
+// directory; scripts run with it first on PATH so their `terraform output`
+// calls use the same terraform binary that plabs used to write the state.
+func NewRunner(repoPath, binPath string) *Runner {
+	return &Runner{repoPath: repoPath, binPath: binPath}
 }
 
 // RunOptions holds optional parameters for running demo/cleanup scripts.
@@ -63,8 +68,9 @@ func (r *Runner) runScript(scriptPath, workDir string, opts RunOptions) error {
 	cmd.Stderr = os.Stderr
 	cmd.Stdin = os.Stdin
 
-	// Set up environment - inherit current environment
-	cmd.Env = os.Environ()
+	// Set up environment - inherit current environment, with the plabs-managed
+	// terraform first on PATH
+	cmd.Env = terraform.EnvWithBinDirOnPath(os.Environ(), r.binPath)
 
 	// Add the repo path to help scripts find terraform outputs
 	cmd.Env = append(cmd.Env, fmt.Sprintf("PLABS_REPO_PATH=%s", r.repoPath))

@@ -17,7 +17,8 @@ import (
 
 const (
 	// TerraformVersion is the version plabs downloads and manages.
-	// Update terraformChecksums with the signed release hashes whenever this version changes.
+	// Update terraformChecksums with the signed release hashes whenever this version changes,
+	// and bump TERRAFORM_VERSION and its linux hashes in the Dockerfile to match.
 	TerraformVersion = "1.15.3"
 	// TerraformBaseURL is the base URL for downloading terraform
 	TerraformBaseURL = "https://releases.hashicorp.com/terraform"

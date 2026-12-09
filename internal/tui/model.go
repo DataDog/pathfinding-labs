@@ -1719,6 +1719,9 @@ func (m *Model) executeDemo(scenarioID string) tea.Cmd {
 
 	cmd := exec.Command("bash", "-c", wrapperScript)
 	cmd.Dir = demoDir
+	// Put the plabs-managed terraform first on PATH so the script's
+	// `terraform output` calls use the binary that wrote the state.
+	cmd.Env = terraform.EnvWithBinDirOnPath(os.Environ(), m.paths.BinPath)
 
 	// Use tea.Exec to suspend TUI and give full terminal control to the script
 	interactiveCmd := &interactiveDemoCmd{cmd: cmd}
@@ -1811,6 +1814,8 @@ func (m *Model) executeCleanup(scenarioID string, skipPause bool) tea.Cmd {
 
 	cmd := exec.Command("bash", "-c", wrapperScript)
 	cmd.Dir = cleanupDir
+	// Same as executeDemo: resolve terraform to the plabs-managed binary.
+	cmd.Env = terraform.EnvWithBinDirOnPath(os.Environ(), m.paths.BinPath)
 
 	// Use tea.Exec to suspend TUI and give full terminal control to the script
 	interactiveCmd := &interactiveDemoCmd{cmd: cmd}
@@ -3025,17 +3030,10 @@ func (m *Model) runGCPReauth(mode string) tea.Cmd {
 // credentials injected as TF_VAR_* variables. Use this for all terraform invocations
 // so credentials never need to be written to terraform.tfvars.
 func (m *Model) buildTerraformEnv() []string {
-	env := terraform.CleanEnv()
-
 	// Prepend the plabs bin dir to PATH so all bash invocations (terraform apply,
 	// plan, destroy) resolve to the plabs-managed binary, not whatever terraform
 	// the system has installed (e.g. a tfenv wrapper).
-	for i, e := range env {
-		if strings.HasPrefix(e, "PATH=") {
-			env[i] = "PATH=" + m.paths.BinPath + ":" + strings.TrimPrefix(e, "PATH=")
-			break
-		}
-	}
+	env := terraform.EnvWithBinDirOnPath(terraform.CleanEnv(), m.paths.BinPath)
 
 	if m.config != nil {
 		env = append(env, m.config.Active().GetAttackerTFVarEnv()...)

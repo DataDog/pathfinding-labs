@@ -13,11 +13,14 @@ RUN CGO_ENABLED=0 GOOS=linux go build -o /plabs ./cmd/plabs
 # Stage 2: runtime image
 FROM debian:bookworm-slim
 
-# Match the version plabs downloads so there's no mismatch when used as fallback.
-# plabs prefers its own managed binary (~/.plabs/bin/terraform); this is the
-# system fallback for first-run scenarios before plabs init has been run.
-ARG TERRAFORM_VERSION=1.7.0
-# Keep the per-architecture SHA-256 values in sync with this version. Version-only overrides fail closed.
+# System terraform for running terraform directly in the container. plabs itself
+# never uses it: `plabs init` downloads and checksum-verifies its own managed
+# binary (~/.plabs/bin/terraform), and plabs puts that binary first on PATH for
+# terraform runs and demo/cleanup scripts. Keep this version equal to
+# TerraformVersion in internal/terraform/installer.go so both binaries match.
+ARG TERRAFORM_VERSION=1.15.3
+# Keep the per-architecture SHA-256 values in sync with this version (copy them
+# from the signed release SHA256SUMS). Version-only overrides fail closed.
 ARG TARGETARCH
 
 # Install system dependencies
@@ -37,8 +40,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN set -eux; \
     ARCH=$(dpkg --print-architecture); \
     case "$ARCH" in \
-      amd64) TF_ARCH="amd64"; TF_SHA256="2bac080244845ebd434baf5e8557bd06d53b3c8bc01b7e496b390a56cb40ac5c" ;; \
-      arm64) TF_ARCH="arm64"; TF_SHA256="33094b8c677460e7c6496a89770ae702bb8d9c6613d4a8485897da006d1919b5" ;; \
+      amd64) TF_ARCH="amd64"; TF_SHA256="c3d4b579064745a5f7e918125db23b12ba52a8a7287adb9f32c49d637e02e3bf" ;; \
+      arm64) TF_ARCH="arm64"; TF_SHA256="9824eb010b835b2c872440a337a69acfa1782d36c24d3c09fe5defe75defc511" ;; \
       *) echo "Unsupported architecture: $ARCH" && exit 1 ;; \
     esac; \
     curl -fsSL "https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_${TF_ARCH}.zip" \

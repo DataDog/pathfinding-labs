@@ -152,7 +152,7 @@ func runDemo(cmd *cobra.Command, args []string) error {
 	markerPath := scenario.DirPath + "/.demo_active"
 	_ = os.WriteFile(markerPath, []byte{}, 0644)
 
-	demoRunner := demo.NewRunner(paths.TerraformDir)
+	demoRunner := demo.NewRunner(paths.TerraformDir, paths.BinPath)
 	if err := demoRunner.RunDemo(scenario.DirPath, demo.RunOptions{RestrictPermissions: demoRestrictPermissions, APIOnly: demoAPIOnly}); err != nil {
 		fmt.Println()
 		fmt.Println(yellow("════════════════════════════════════════════════════════════"))
