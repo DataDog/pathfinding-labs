@@ -2,6 +2,8 @@ package terraform
 
 import (
 	"archive/zip"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -15,20 +17,40 @@ import (
 
 const (
 	// TerraformVersion is the version plabs downloads and manages.
-	// Bump this when cutting a new plabs release to pick up the latest Terraform.
+	// Update terraformChecksums with the signed release hashes whenever this version changes.
 	TerraformVersion = "1.15.3"
 	// TerraformBaseURL is the base URL for downloading terraform
 	TerraformBaseURL = "https://releases.hashicorp.com/terraform"
 )
 
+// SHA-256 values are from the signed Terraform 1.15.3 release manifest.
+var terraformChecksums = map[string]string{
+	"darwin/amd64":  "448e89a455e854941bd7e1396ba6ca46e92dd7e0ed1cc11d4da4cab637606d8a",
+	"darwin/arm64":  "b97101c62c11eebd176e83cd42a313336200d54fdd18ce7770f65a5bfb0ab098",
+	"freebsd/386":   "14b097e245f023701b32bb3b620df50f8c2a27a0439d0b17f3505b27e5f33958",
+	"freebsd/amd64": "0adec5ee9a0f9ad0c2b597aefb1d9373ecbc578a9286177ad26f9ed0c1ae740d",
+	"freebsd/arm":   "8f323573443839f4d364c9f3a23520b6d6b260aa62c85060e903908e715962cd",
+	"linux/386":     "f9e24d9ccbfd5a29a768b2a5cf3ae531363fc8e05a5d1ebb16b42854167b073c",
+	"linux/amd64":   "c3d4b579064745a5f7e918125db23b12ba52a8a7287adb9f32c49d637e02e3bf",
+	"linux/arm":     "17e75bf2abb1dc5283e12855a30eb68c4feb14794a94d4cae912f2245115f377",
+	"linux/arm64":   "9824eb010b835b2c872440a337a69acfa1782d36c24d3c09fe5defe75defc511",
+	"openbsd/386":   "c81d0c77f859eb23eb876d4879371de2bec235b7f28056fb97d796b8291c7f4c",
+	"openbsd/amd64": "4ac124161b06ec3001e2bb1c0838060018a6e18325dd34d387da32b2ae6c7fea",
+	"solaris/amd64": "0e790c9d732e02da7b22ab3c226a6909013a7dae01f172df3062a00089c257d8",
+	"windows/386":   "74cc3c2c771e95a7a8fd2e8ccb6610174c9e5f779aea9814d42762a373c30d98",
+	"windows/amd64": "b9da8df3d92402551c86b8956be30fb87f600245321d2b31751afcf37218018c",
+	"windows/arm64": "e4deb6e0aa7739ed8e45032a450731cc4dd7fc09bcdf61f977c881919f7cb3c3",
+}
+
 // Installer handles terraform binary installation
 type Installer struct {
-	binDir string
+	binDir     string
+	httpClient *http.Client
 }
 
 // NewInstaller creates a new terraform installer
 func NewInstaller(binDir string) *Installer {
-	return &Installer{binDir: binDir}
+	return &Installer{binDir: binDir, httpClient: http.DefaultClient}
 }
 
 // GetTerraformPath returns the path to the plabs-managed terraform binary.
@@ -117,20 +139,22 @@ func (i *Installer) Download() (string, error) {
 	goos := runtime.GOOS
 	goarch := runtime.GOARCH
 
-	// Map Go arch to Terraform arch
-	arch := goarch
-	if arch == "arm64" {
-		arch = "arm64"
-	} else if arch == "amd64" {
-		arch = "amd64"
+	// Only download platform archives published for TerraformVersion.
+	expectedChecksum, supported := terraformChecksums[goos+"/"+goarch]
+	if !supported {
+		return "", fmt.Errorf("unsupported Terraform platform: %s/%s", goos, goarch)
 	}
 
 	// Construct download URL
-	filename := fmt.Sprintf("terraform_%s_%s_%s.zip", TerraformVersion, goos, arch)
+	filename := fmt.Sprintf("terraform_%s_%s_%s.zip", TerraformVersion, goos, goarch)
 	url := fmt.Sprintf("%s/%s/%s", TerraformBaseURL, TerraformVersion, filename)
 
 	// Download the zip file
-	resp, err := http.Get(url)
+	client := i.httpClient
+	if client == nil {
+		client = http.DefaultClient
+	}
+	resp, err := client.Get(url)
 	if err != nil {
 		return "", fmt.Errorf("failed to download terraform: %w", err)
 	}
@@ -148,9 +172,14 @@ func (i *Installer) Download() (string, error) {
 	defer os.Remove(tmpFile.Name())
 	defer tmpFile.Close()
 
-	// Copy download to temp file
-	if _, err := io.Copy(tmpFile, resp.Body); err != nil {
+	// Hash the archive while saving it, then verify it before extraction.
+	hasher := sha256.New()
+	if _, err := io.Copy(io.MultiWriter(tmpFile, hasher), resp.Body); err != nil {
 		return "", fmt.Errorf("failed to save download: %w", err)
+	}
+	actualChecksum := hex.EncodeToString(hasher.Sum(nil))
+	if actualChecksum != expectedChecksum {
+		return "", fmt.Errorf("terraform checksum mismatch for %s", filename)
 	}
 
 	// Extract the binary
