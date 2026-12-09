@@ -97,10 +97,47 @@ else
 
         for BROWSER_ID in $BROWSER_IDS; do
             echo "Deleting browser: $BROWSER_ID"
-            DELETE_OUTPUT=$(aws bedrock-agentcore-control delete-browser \
-                --browser-id "$BROWSER_ID" \
-                --region "$CURRENT_REGION" 2>&1)
-            DELETE_EXIT=$?
+
+            # Stop any active sessions first — delete-browser rejects with
+            # ConflictException ("There are N active sessions") while sessions
+            # remain. Already-closed sessions fail harmlessly on stop.
+            SESSION_IDS=$(aws bedrock-agentcore list-browser-sessions \
+                --browser-identifier "$BROWSER_ID" \
+                --region "$CURRENT_REGION" \
+                --query "items[].sessionId" \
+                --output text 2>/dev/null)
+
+            for SESSION_ID in $SESSION_IDS; do
+                if aws bedrock-agentcore stop-browser-session \
+                    --browser-identifier "$BROWSER_ID" \
+                    --session-id "$SESSION_ID" \
+                    --region "$CURRENT_REGION" >/dev/null 2>&1; then
+                    echo "  Stopped browser session: $SESSION_ID"
+                else
+                    echo -e "${YELLOW}  Warning: could not stop session $SESSION_ID (may already be closed)${NC}"
+                fi
+            done
+
+            # Delete with retry: delete-browser can keep returning
+            # ConflictException for a few seconds after sessions are stopped.
+            DELETE_EXIT=1
+            for ATTEMPT in 1 2 3; do
+                DELETE_OUTPUT=$(aws bedrock-agentcore-control delete-browser \
+                    --browser-id "$BROWSER_ID" \
+                    --region "$CURRENT_REGION" 2>&1)
+                DELETE_EXIT=$?
+
+                if [ $DELETE_EXIT -eq 0 ]; then
+                    break
+                fi
+
+                if echo "$DELETE_OUTPUT" | grep -q "active sessions"; then
+                    echo -e "${YELLOW}  Sessions still settling — retrying delete (attempt $ATTEMPT/3)${NC}"
+                    sleep 10
+                    continue
+                fi
+                break  # non-retryable error — report below
+            done
 
             if [ $DELETE_EXIT -eq 0 ]; then
                 # AgentCore delete is accepted asynchronously — billing stops when the
@@ -111,6 +148,7 @@ else
             else
                 echo -e "${RED}Error deleting browser (exit code: $DELETE_EXIT):${NC}"
                 echo "$DELETE_OUTPUT"
+                echo -e "${RED}Browser $BROWSER_ID may still be running and incurring charges.${NC}"
             fi
             echo ""
         done
