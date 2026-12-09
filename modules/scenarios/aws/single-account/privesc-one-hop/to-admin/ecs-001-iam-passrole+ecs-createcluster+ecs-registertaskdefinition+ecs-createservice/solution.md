@@ -168,6 +168,12 @@ aws ecs describe-tasks \
 
 Once the task is stopped, wait 15 seconds for IAM policy propagation.
 
+### Online Labs vs. Self-Hosted
+
+**Self-hosted (default):** the walkthrough above works exactly as written -- the Fargate task or Batch job pulls its container image straight from the public registry.
+
+**Online labs:** in the online labs environment, containers have no outbound internet access, so public registries such as Docker Hub are unreachable and the image pull fails. Use the pre-built private ECR image that ships with the online lab environment instead -- it already has the AWS CLI installed, so drop any `apk add` / `pip install` bootstrapping from the container command and run the same AWS CLI command directly.
+
 ## Verification
 
 Now verify you have administrator access using your original starting user credentials:

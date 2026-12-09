@@ -151,6 +151,22 @@ In a real attack scenario, you would retrieve those credentials by:
 - Reading `/tmp/extracted_creds.json` or `/var/log/credential-extraction.log` via SSM Session Manager
 - Exfiltrating them to an S3 bucket or HTTP endpoint from within the injected script
 
+### Online Labs vs. Self-Hosted
+
+**Self-hosted (default):** the walkthrough above works exactly as written -- the instance can reach the internet, so any of the exfiltration options listed above is available.
+
+**Online labs:** in the online labs environment, EC2 instances have no outbound internet access, so the injected script cannot send the extracted credentials to an external endpoint. Retrieve them in-band over the AWS API instead -- once the instance has booted and cloud-init has run, use SSM Run Command to read the credential file without any network egress:
+
+```bash
+aws ssm send-command --instance-ids "$INSTANCE_ID" \
+    --document-name "AWS-RunShellScript" \
+    --commands "cat /tmp/extracted_creds.json"
+# Note the CommandId from the output, then:
+aws ssm get-command-invocation --command-id <command-id> \
+    --instance-id "$INSTANCE_ID" \
+    --query 'StandardOutputContent' --output text
+```
+
 ## Verification
 
 Once you have the credentials from IMDS (either directly or via an exfiltration channel), use them to confirm admin access:

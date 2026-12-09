@@ -11,15 +11,16 @@ import (
 // ServiceLinkedRoleStatus tracks which service-linked roles already exist in an AWS account.
 // Roles that already exist should not be created by Terraform to avoid deploy failures.
 type ServiceLinkedRoleStatus struct {
-	AutoScalingExists       bool
-	SpotExists              bool
-	AppRunnerExists         bool
-	EMRExists               bool
-	EMRServerlessExists     bool
-	ImageBuilderExists      bool
-	AgentCoreExists         bool
-	BatchExists             bool
-	BraketExists            bool
+	AutoScalingExists   bool
+	SpotExists          bool
+	AppRunnerExists     bool
+	EMRExists           bool
+	EMRServerlessExists bool
+	ImageBuilderExists  bool
+	AgentCoreExists     bool
+	BatchExists         bool
+	BraketExists        bool
+	ECSExists           bool
 }
 
 // slrStateAddresses maps each SLR to its canonical Terraform state resource address.
@@ -34,6 +35,7 @@ var slrStateAddresses = map[string]string{
 	"agentcore":     "module.prod_environment[0].aws_iam_service_linked_role.agentcore[0]",
 	"batch":         "module.prod_environment[0].aws_iam_service_linked_role.batch[0]",
 	"braket":        "module.prod_environment[0].aws_iam_service_linked_role.braket[0]",
+	"ecs":           "module.prod_environment[0].aws_iam_service_linked_role.ecs[0]",
 }
 
 // SLRInState returns which service-linked roles are currently in Terraform state
@@ -53,6 +55,7 @@ func SLRInState(stateResources []string) *ServiceLinkedRoleStatus {
 		AgentCoreExists:     inState[slrStateAddresses["agentcore"]],
 		BatchExists:         inState[slrStateAddresses["batch"]],
 		BraketExists:        inState[slrStateAddresses["braket"]],
+		ECSExists:           inState[slrStateAddresses["ecs"]],
 	}
 }
 
@@ -67,6 +70,7 @@ var serviceLinkedRoleChecks = map[string]string{
 	"agentcore":     "AWSServiceRoleForBedrockAgentCoreGatewayNetwork",
 	"batch":         "AWSServiceRoleForBatch",
 	"braket":        "AWSServiceRoleForAmazonBraket",
+	"ecs":           "AWSServiceRoleForECS",
 }
 
 // DetectExistingServiceLinkedRoles checks which service-linked roles already exist
@@ -112,6 +116,8 @@ func DetectExistingServiceLinkedRoles(profile string) (*ServiceLinkedRoleStatus,
 			status.BatchExists = exists
 		case "braket":
 			status.BraketExists = exists
+		case "ecs":
+			status.ECSExists = exists
 		}
 	}
 

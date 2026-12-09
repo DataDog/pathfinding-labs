@@ -118,6 +118,12 @@ cat /tmp/response.json | jq -r '.body' | jq -r '.flag'
 
 The Lambda function reads `flag.txt` from the target bucket using the execution role's `s3:GetObject` permission and returns the contents in the response body. The flag value appears in stdout.
 
+### Online Labs vs. Self-Hosted
+
+**Self-hosted (default):** the walkthrough above works exactly as written.
+
+**Online labs:** in the online labs environment, Lambda functions run inside an isolated VPC. Add `--vpc-config SubnetIds=<subnet-id>,SecurityGroupIds=<sg-id>` to the `aws lambda create-function` step above, using the lab environment's subnet and security group (discover them with `aws ec2 describe-subnets` and `aws ec2 describe-security-groups`, or take the values shown in the lab's starting terminal). Function creation also takes several minutes in this environment -- after creating the function, wait with `aws lambda wait function-active-v2 --function-name <function-name>` (about 4 minutes) before invoking it or proceeding to the next step.
+
 ## Verification
 
 The Lambda invocation response confirms the attack worked. You can also verify bucket access directly if you first extract the temporary credentials from the Lambda execution environment (as in the to-admin variant) — but for this to-bucket path, the flag is delivered directly in the function response, so no credential extraction step is needed.

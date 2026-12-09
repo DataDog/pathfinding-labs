@@ -115,6 +115,7 @@ module "prod_environment" {
   create_emr_slr            = var.create_emr_slr
   create_emr_serverless_slr = var.create_emr_serverless_slr
   create_imagebuilder_slr   = var.create_imagebuilder_slr
+  create_ecs_slr            = var.create_ecs_slr
   create_batch_slr          = var.create_batch_slr
   create_braket_slr         = var.create_braket_slr
 }
