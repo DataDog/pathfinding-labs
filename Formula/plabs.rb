@@ -5,13 +5,13 @@
 class Plabs < Formula
   desc "CLI for managing Pathfinding Labs AWS attack scenarios"
   homepage "https://github.com/DataDog/pathfinding-labs"
-  version "1.4.0"
+  version "1.4.1"
   license "Apache-2.0"
 
   on_macos do
     if Hardware::CPU.intel?
-      url "https://github.com/DataDog/pathfinding-labs/releases/download/v1.4.0/plabs_1.4.0_darwin_amd64.tar.gz"
-      sha256 "c54569556cdbde0934e57446d7ac33624c942899d86bf2e7923c7874c4a64f29"
+      url "https://github.com/DataDog/pathfinding-labs/releases/download/v1.4.1/plabs_1.4.1_darwin_amd64.tar.gz"
+      sha256 "9e4083dd0350263954821c7c47eabc56824a9216e3b642edcb93004730fea266"
 
       define_method(:install) do
         bin.install "plabs"
@@ -19,8 +19,8 @@ class Plabs < Formula
       end
     end
     if Hardware::CPU.arm?
-      url "https://github.com/DataDog/pathfinding-labs/releases/download/v1.4.0/plabs_1.4.0_darwin_arm64.tar.gz"
-      sha256 "38cdbed73a58ce5b161aa798ad3180599e9418d0739de7dcdbfd118851b30d2e"
+      url "https://github.com/DataDog/pathfinding-labs/releases/download/v1.4.1/plabs_1.4.1_darwin_arm64.tar.gz"
+      sha256 "59014b449bd5d4d04817730e541b58c9c70f12161988b70512efd49f8bd8d4a2"
 
       define_method(:install) do
         bin.install "plabs"
@@ -31,16 +31,16 @@ class Plabs < Formula
 
   on_linux do
     if Hardware::CPU.intel? && Hardware::CPU.is_64_bit?
-      url "https://github.com/DataDog/pathfinding-labs/releases/download/v1.4.0/plabs_1.4.0_linux_amd64.tar.gz"
-      sha256 "2b3d24c863af49ba4d15a6349aff3c8068a5c11deb083690d98555cb20979341"
+      url "https://github.com/DataDog/pathfinding-labs/releases/download/v1.4.1/plabs_1.4.1_linux_amd64.tar.gz"
+      sha256 "68eea9584ad9e9588e14e17a74815120f97c2f8f071ebb3ffd9aeb44ee740298"
       define_method(:install) do
         bin.install "plabs"
         generate_completions_from_executable(bin/"plabs", "completion")
       end
     end
     if Hardware::CPU.arm? && Hardware::CPU.is_64_bit?
-      url "https://github.com/DataDog/pathfinding-labs/releases/download/v1.4.0/plabs_1.4.0_linux_arm64.tar.gz"
-      sha256 "b21b8c463f0eb78445c2032d3e6e93d1fe439efd3e9e492d1b2efb025a0f4953"
+      url "https://github.com/DataDog/pathfinding-labs/releases/download/v1.4.1/plabs_1.4.1_linux_arm64.tar.gz"
+      sha256 "7acc38cf85d84569b5e604b00a88e5cbf06f9aae072d7dd08885d7bb46ba2ea9"
       define_method(:install) do
         bin.install "plabs"
         generate_completions_from_executable(bin/"plabs", "completion")
