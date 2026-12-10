@@ -43,6 +43,7 @@ aws_region               = "us-west-2"  # Region where resources will be deploye
 # create_autoscaling_slr = true
 # create_spot_slr        = true
 # create_apprunner_slr   = true
+# create_ecs_slr         = true
 
 ##############################################################################
 # SCENARIO ENABLEMENT

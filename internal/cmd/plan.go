@@ -99,6 +99,7 @@ func runPlan(cmd *cobra.Command, args []string) error {
 				CreateAgentCore:     !slrStatus.AgentCoreExists || inState.AgentCoreExists,
 				CreateBatch:         !slrStatus.BatchExists || inState.BatchExists,
 				CreateBraket:        !slrStatus.BraketExists || inState.BraketExists,
+				CreateECS:           !slrStatus.ECSExists || inState.ECSExists,
 			}
 		}
 	}

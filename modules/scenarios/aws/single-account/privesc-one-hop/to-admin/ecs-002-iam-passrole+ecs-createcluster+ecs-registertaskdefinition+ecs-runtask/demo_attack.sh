@@ -274,20 +274,44 @@ echo -e "${YELLOW}Step 8: Running ECS task on Fargate${NC}"
 echo "This task will use the admin role to grant admin access to our starting user..."
 
 show_attack_cmd "Attacker" "aws ecs run-task --region $AWS_REGION --cluster \"$CLUSTER_NAME\" --task-definition \"$TASK_FAMILY\" --launch-type FARGATE --network-configuration \"awsvpcConfiguration={subnets=[$LAB_SUBNET],assignPublicIp=ENABLED}\""
-RUN_TASK_RESULT=$(aws ecs run-task \
-    --region $AWS_REGION \
-    --cluster "$CLUSTER_NAME" \
-    --task-definition "$TASK_FAMILY" \
-    --launch-type FARGATE \
-    --network-configuration "awsvpcConfiguration={subnets=[$LAB_SUBNET],assignPublicIp=ENABLED}" \
-    --output json)
 
-if [ $? -eq 0 ]; then
-    TASK_ARN=$(echo "$RUN_TASK_RESULT" | jq -r '.tasks[0].taskArn')
+# First-use SLR race: ECS auto-creates AWSServiceRoleForECS when this account's
+# first ECS API is called (our CreateCluster above). RunTask can fire before the
+# just-created role is assumable and fail with "Unable to assume the service linked
+# role" — not a permission problem. The role settles within seconds, so wait and retry.
+RUN_TASK_RESULT=""
+for SLR_RETRY in 1 2 3; do
+    RUN_TASK_RESULT=$(aws ecs run-task \
+        --region $AWS_REGION \
+        --cluster "$CLUSTER_NAME" \
+        --task-definition "$TASK_FAMILY" \
+        --launch-type FARGATE \
+        --network-configuration "awsvpcConfiguration={subnets=[$LAB_SUBNET],assignPublicIp=ENABLED}" \
+        --output json 2>&1)
+
+    # Success: parse the task ARN out of the response
+    if echo "$RUN_TASK_RESULT" | jq -e '.tasks[0].taskArn' >/dev/null 2>&1; then
+        break
+    fi
+
+    if echo "$RUN_TASK_RESULT" | grep -q "Unable to assume the service linked role"; then
+        if [ $SLR_RETRY -lt 3 ]; then
+            echo -e "${YELLOW}ECS service-linked role still propagating (first-use auto-creation race) — retry $SLR_RETRY/2 after 15s...${NC}"
+            sleep 15
+            continue
+        fi
+    fi
+    break
+
+done
+
+TASK_ARN=$(echo "$RUN_TASK_RESULT" | jq -r '.tasks[0].taskArn // empty')
+if [ -n "$TASK_ARN" ] && [ "$TASK_ARN" != "null" ]; then
     echo "Task ARN: $TASK_ARN"
     echo -e "${GREEN}✓ Successfully started ECS task${NC}"
 else
     echo -e "${RED}Error: Failed to run ECS task${NC}"
+    echo "$RUN_TASK_RESULT"
     exit 1
 fi
 echo ""

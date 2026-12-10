@@ -105,6 +105,12 @@ aws batch describe-jobs --region "$REGION" --jobs "$JOB_ID" \
     --query 'jobs[0].statusReason' --output text
 ```
 
+### Online Labs vs. Self-Hosted
+
+**Self-hosted (default):** the walkthrough above works exactly as written -- the Fargate task or Batch job pulls its container image straight from the public registry.
+
+**Online labs:** in the online labs environment, containers have no outbound internet access, so public registries such as Docker Hub are unreachable and the image pull fails. Use the pre-built private ECR image that ships with the online lab environment instead -- it already has the AWS CLI installed, so drop any `apk add` / `pip install` bootstrapping from the container command and run the same AWS CLI command directly.
+
 ## Verification
 
 Once the job succeeds, wait 15 seconds for IAM policy propagation, then verify that `AdministratorAccess` was attached to the starting user:

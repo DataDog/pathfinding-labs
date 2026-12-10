@@ -302,12 +302,41 @@ EOF
 )
 
 show_attack_cmd "Attacker" "aws ecs create-service --region $AWS_REGION --cli-input-json \"...\""
-aws ecs create-service \
-    --region $AWS_REGION \
-    --cli-input-json "$SERVICE_CONFIG" \
-    --output json > /dev/null
 
-echo -e "${GREEN}✓ Successfully created ECS service${NC}\n"
+# First-use SLR race: ECS auto-creates AWSServiceRoleForECS when this account's
+# first ECS API is called (our CreateCluster above). CreateService can fire before
+# the just-created role is assumable and fail with "Unable to assume the service linked
+# role" — not a permission problem. The role settles within seconds, so wait and retry.
+CREATE_SERVICE_RESULT=""
+for SLR_RETRY in 1 2 3; do
+    CREATE_SERVICE_RESULT=$(aws ecs create-service \
+        --region $AWS_REGION \
+        --cli-input-json "$SERVICE_CONFIG" \
+        --output json 2>&1)
+
+    # Success: the response carries the created service
+    if echo "$CREATE_SERVICE_RESULT" | jq -e '.service.clusterArn' >/dev/null 2>&1; then
+        break
+    fi
+
+    if echo "$CREATE_SERVICE_RESULT" | grep -q "Unable to assume the service linked role"; then
+        if [ $SLR_RETRY -lt 3 ]; then
+            echo -e "${YELLOW}ECS service-linked role still propagating (first-use auto-creation race) — retry $SLR_RETRY/2 after 15s...${NC}"
+            sleep 15
+            continue
+        fi
+    fi
+    break
+
+done
+
+if echo "$CREATE_SERVICE_RESULT" | jq -e '.service.clusterArn' >/dev/null 2>&1; then
+    echo -e "${GREEN}✓ Successfully created ECS service${NC}\n"
+else
+    echo -e "${RED}Error: Failed to create ECS service${NC}"
+    echo "$CREATE_SERVICE_RESULT"
+    exit 1
+fi
 
 # [OBSERVATION] Step 9: Wait for service to become ACTIVE and have running tasks
 echo -e "${YELLOW}Step 9: Waiting for service to become active and launch task${NC}"

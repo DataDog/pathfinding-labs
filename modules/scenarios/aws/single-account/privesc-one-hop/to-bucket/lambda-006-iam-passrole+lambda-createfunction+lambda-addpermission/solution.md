@@ -134,6 +134,12 @@ cat /tmp/lambda_output.json
 
 The response body contains the flag value.
 
+### Online Labs vs. Self-Hosted
+
+**Self-hosted (default):** the walkthrough above works exactly as written.
+
+**Online labs:** in the online labs environment, Lambda functions run inside an isolated VPC. Add `--vpc-config SubnetIds=<subnet-id>,SecurityGroupIds=<sg-id>` to the `aws lambda create-function` step above, using the lab environment's subnet and security group (discover them with `aws ec2 describe-subnets` and `aws ec2 describe-security-groups`, or take the values shown in the lab's starting terminal). Function creation also takes several minutes in this environment -- after creating the function, wait with `aws lambda wait function-active-v2 --function-name <function-name>` (about 4 minutes) before invoking it or proceeding to the next step.
+
 ## Verification
 
 Confirm the invocation succeeded and the flag is present in the response:

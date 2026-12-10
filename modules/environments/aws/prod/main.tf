@@ -129,6 +129,15 @@ resource "aws_iam_service_linked_role" "braket" {
   aws_service_name = "braket.amazonaws.com"
 }
 
+# AWSServiceRoleForECS — ECS requires this SLR to run tasks. In fresh accounts
+# that have never used the ECS console, RunTask fails with
+# InvalidParameterException: "Unable to assume the service linked role.
+# Please verify that the ECS service linked role exists."
+resource "aws_iam_service_linked_role" "ecs" {
+  count            = var.create_ecs_slr ? 1 : 0
+  aws_service_name = "ecs.amazonaws.com"
+}
+
 # Create admin user for cleanup scripts
 resource "aws_iam_user" "admin_user_for_cleanup" {
   force_destroy = true

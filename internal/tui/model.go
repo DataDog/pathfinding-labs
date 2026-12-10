@@ -1593,6 +1593,7 @@ func (m *Model) executeDeploy() tea.Cmd {
 					CreateAgentCore:     !slrStatus.AgentCoreExists || inState.AgentCoreExists,
 					CreateBatch:         !slrStatus.BatchExists || inState.BatchExists,
 					CreateBraket:        !slrStatus.BraketExists || inState.BraketExists,
+					CreateECS:           !slrStatus.ECSExists || inState.ECSExists,
 				}
 			}
 		}
@@ -1655,6 +1656,7 @@ func (m *Model) executePlan() tea.Cmd {
 					CreateAgentCore:     !slrStatus.AgentCoreExists || inState.AgentCoreExists,
 					CreateBatch:         !slrStatus.BatchExists || inState.BatchExists,
 					CreateBraket:        !slrStatus.BraketExists || inState.BraketExists,
+					CreateECS:           !slrStatus.ECSExists || inState.ECSExists,
 				}
 			}
 		}

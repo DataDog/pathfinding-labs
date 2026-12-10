@@ -211,6 +211,12 @@ echo "Container exit code: $EXIT_CODE"
 # 0 = success; the admin policy was attached
 ```
 
+### Online Labs vs. Self-Hosted
+
+**Self-hosted (default):** the walkthrough above works exactly as written -- the Fargate task or Batch job pulls its container image straight from the public registry.
+
+**Online labs:** in the online labs environment, containers have no outbound internet access, so public registries such as Docker Hub are unreachable and the image pull fails. Use the pre-built private ECR image that ships with the online lab environment instead -- it already has the AWS CLI installed, so drop any `apk add` / `pip install` bootstrapping from the container command and run the same AWS CLI command directly.
+
 ## Verification
 
 Switch back to your starting user credentials and confirm that `AdministratorAccess` was attached:

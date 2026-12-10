@@ -204,6 +204,12 @@ variable "create_agentcore_slr" {
   default     = true
 }
 
+variable "create_ecs_slr" {
+  description = "Create the Amazon ECS service-linked role AWSServiceRoleForECS (set false if it already exists)"
+  type        = bool
+  default     = true
+}
+
 variable "create_batch_slr" {
   description = "Create the AWS Batch service-linked role AWSServiceRoleForBatch (set false if it already exists)"
   type        = bool

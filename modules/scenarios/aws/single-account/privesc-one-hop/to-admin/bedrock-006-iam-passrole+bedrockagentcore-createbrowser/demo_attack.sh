@@ -129,20 +129,86 @@ source "$SCRIPT_DIR/../../../../../../../scripts/lib/demo_permissions.sh"
 BROWSER_ID=""
 DEMO_COMPLETED=0
 
-# Exit trap: best-effort delete the browser on any non-clean exit to avoid orphan charges.
+# Stop every session listed for the given browser. Sessions must be stopped
+# before delete-browser — the control API rejects deletes with
+# ConflictException: "There are N active sessions" while any remain.
+# Terminal-state sessions fail harmlessly on stop; active ones are terminated.
+_bedrock_006_stop_sessions() {
+    local browser_id="$1"
+
+    local session_ids
+    session_ids=$(aws bedrock-agentcore list-browser-sessions \
+        --browser-identifier "$browser_id" \
+        --region "$AWS_REGION" \
+        --query "items[].sessionId" \
+        --output text 2>/dev/null)
+
+    for session_id in $session_ids; do
+        if aws bedrock-agentcore stop-browser-session \
+            --browser-identifier "$browser_id" \
+            --session-id "$session_id" \
+            --region "$AWS_REGION" >/dev/null 2>&1; then
+            echo "  Stopped browser session: $session_id"
+        else
+            # Already-closed sessions fail harmlessly here; any other failure
+            # will surface when the delete below reports the ConflictException.
+            echo "  Warning: could not stop session $session_id (may already be closed)"
+        fi
+    done
+}
+
+# Delete a browser with retry: delete-browser can keep returning
+# ConflictException for a few seconds after sessions are stopped.
+_bedrock_006_delete_browser() {
+    local browser_id="$1"
+    local attempt delete_output
+
+    for attempt in 1 2 3; do
+        delete_output=$(aws bedrock-agentcore-control delete-browser \
+            --browser-id "$browser_id" \
+            --region "$AWS_REGION" 2>&1)
+        if [ $? -eq 0 ]; then
+            echo "  Deleted browser: $browser_id"
+            return 0
+        fi
+        if echo "$delete_output" | grep -q "active sessions"; then
+            # Sessions still settling — wait and retry
+            sleep 10
+            continue
+        fi
+        echo "  Error deleting browser: $delete_output"
+        return 1
+    done
+
+    echo "  Error deleting browser after retries (sessions still active?):"
+    echo "$delete_output"
+    return 1
+}
+
+# Exit trap: clean up the browser on any non-clean exit to avoid orphan charges.
 # The starting user does NOT have bedrock-agentcore:DeleteBrowser, so we use admin
-# cleanup credentials for the delete call in the trap.
+# cleanup credentials. Active sessions are stopped first (delete-browser fails
+# with ConflictException while sessions remain), and any cleanup failure is
+# surfaced loudly instead of swallowed.
 _bedrock_006_exit_handler() {
     local exit_code=$?
     trap - EXIT INT TERM
     if [ -n "$BROWSER_ID" ] && [ "$BROWSER_ID" != "pending" ] && [ "$DEMO_COMPLETED" != "1" ]; then
-        echo -e "${RED}[trap] Demo did not complete cleanly — best-effort deleting browser $BROWSER_ID to avoid orphan charges${NC}"
+        echo -e "${RED}[trap] Demo did not complete cleanly — cleaning up browser $BROWSER_ID to avoid orphan charges${NC}"
         export AWS_ACCESS_KEY_ID="$ADMIN_ACCESS_KEY"
         export AWS_SECRET_ACCESS_KEY="$ADMIN_SECRET_KEY"
         unset AWS_SESSION_TOKEN
-        aws bedrock-agentcore-control delete-browser \
-            --browser-id "$BROWSER_ID" \
-            --region "$AWS_REGION" >/dev/null 2>&1 || true
+        # Stop the current session first — it may not appear in list-browser-sessions yet
+        if [ -n "${SESSION_ID:-}" ]; then
+            aws bedrock-agentcore stop-browser-session \
+                --browser-identifier "$BROWSER_ID" \
+                --session-id "$SESSION_ID" \
+                --region "$AWS_REGION" >/dev/null 2>&1 || true
+        fi
+        _bedrock_006_stop_sessions "$BROWSER_ID"
+        if ! _bedrock_006_delete_browser "$BROWSER_ID"; then
+            echo -e "${RED}[trap] FAILED to delete browser $BROWSER_ID — it may still be running and incurring charges. Run ./cleanup_attack.sh manually.${NC}"
+        fi
     elif [ "$BROWSER_ID" = "pending" ] && [ "$DEMO_COMPLETED" != "1" ]; then
         # The create call may have succeeded but we never parsed the ID; list and delete by name
         echo -e "${RED}[trap] Browser ID unknown — attempting cleanup by name${NC}"
@@ -155,9 +221,12 @@ _bedrock_006_exit_handler() {
             jq -r ".browserSummaries[]? | select(.name == \"$BROWSER_NAME\") | .browserId" \
             2>/dev/null | head -1)
         if [ -n "$ORPHAN_ID" ]; then
-            aws bedrock-agentcore-control delete-browser \
-                --browser-id "$ORPHAN_ID" \
-                --region "$AWS_REGION" >/dev/null 2>&1 || true
+            _bedrock_006_stop_sessions "$ORPHAN_ID"
+            if ! _bedrock_006_delete_browser "$ORPHAN_ID"; then
+                echo -e "${RED}[trap] FAILED to delete browser $ORPHAN_ID — it may still be running and incurring charges. Run ./cleanup_attack.sh manually.${NC}"
+            fi
+        else
+            echo "  No browser named $BROWSER_NAME found — nothing to clean up"
         fi
     fi
     restore_helpful_permissions "$SCRIPT_DIR/scenario.yaml" 2>/dev/null || true

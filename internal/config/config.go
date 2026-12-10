@@ -250,6 +250,7 @@ type ServiceLinkedRoleFlags struct {
 	CreateAgentCore     bool
 	CreateBatch         bool
 	CreateBraket        bool
+	CreateECS           bool
 }
 
 // GetConfigPath returns the path to the config file.
@@ -742,6 +743,7 @@ func (w *WorkspaceConfig) GenerateTFVars() string {
 		lines = append(lines, fmt.Sprintf("create_agentcore_slr       = %t", w.SLRFlags.CreateAgentCore))
 		lines = append(lines, fmt.Sprintf("create_batch_slr           = %t", w.SLRFlags.CreateBatch))
 		lines = append(lines, fmt.Sprintf("create_braket_slr          = %t", w.SLRFlags.CreateBraket))
+		lines = append(lines, fmt.Sprintf("create_ecs_slr             = %t", w.SLRFlags.CreateECS))
 		lines = append(lines, "")
 	}
 
