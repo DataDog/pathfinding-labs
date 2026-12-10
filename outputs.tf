@@ -619,6 +619,26 @@ output "single_account_privesc_one_hop_to_admin_bedrock_007_bedrockagentcore_sta
   sensitive = true
 }
 
+output "single_account_privesc_one_hop_to_admin_bedrock_008_bedrockagentcore_invokeagentcommandshell" {
+  description = "All outputs for bedrock-008-bedrockagentcore-invokeagentcommandshell one-hop to-admin scenario"
+  value = var.enable_single_account_privesc_one_hop_to_admin_bedrock_008_bedrockagentcore_invokeagentcommandshell ? {
+    starting_user_name              = module.single_account_privesc_one_hop_to_admin_bedrock_008_bedrockagentcore_invokeagentcommandshell[0].starting_user_name
+    starting_user_arn               = module.single_account_privesc_one_hop_to_admin_bedrock_008_bedrockagentcore_invokeagentcommandshell[0].starting_user_arn
+    starting_user_access_key_id     = module.single_account_privesc_one_hop_to_admin_bedrock_008_bedrockagentcore_invokeagentcommandshell[0].starting_user_access_key_id
+    starting_user_secret_access_key = module.single_account_privesc_one_hop_to_admin_bedrock_008_bedrockagentcore_invokeagentcommandshell[0].starting_user_secret_access_key
+    target_role_arn                 = module.single_account_privesc_one_hop_to_admin_bedrock_008_bedrockagentcore_invokeagentcommandshell[0].target_role_arn
+    target_role_name                = module.single_account_privesc_one_hop_to_admin_bedrock_008_bedrockagentcore_invokeagentcommandshell[0].target_role_name
+    target_runtime_arn              = module.single_account_privesc_one_hop_to_admin_bedrock_008_bedrockagentcore_invokeagentcommandshell[0].target_runtime_arn
+    target_runtime_name             = module.single_account_privesc_one_hop_to_admin_bedrock_008_bedrockagentcore_invokeagentcommandshell[0].target_runtime_name
+    ecr_repository_url              = module.single_account_privesc_one_hop_to_admin_bedrock_008_bedrockagentcore_invokeagentcommandshell[0].ecr_repository_url
+    ecr_image_uri                   = module.single_account_privesc_one_hop_to_admin_bedrock_008_bedrockagentcore_invokeagentcommandshell[0].ecr_image_uri
+    flag_ssm_parameter_name         = module.single_account_privesc_one_hop_to_admin_bedrock_008_bedrockagentcore_invokeagentcommandshell[0].flag_ssm_parameter_name
+    flag_ssm_parameter_arn          = module.single_account_privesc_one_hop_to_admin_bedrock_008_bedrockagentcore_invokeagentcommandshell[0].flag_ssm_parameter_arn
+    attack_path                     = module.single_account_privesc_one_hop_to_admin_bedrock_008_bedrockagentcore_invokeagentcommandshell[0].attack_path
+  } : null
+  sensitive = true
+}
+
 output "single_account_privesc_one_hop_to_admin_cognito_identity_001_iam_passrole_cognito_identity_setidentitypoolroles" {
   description = "All outputs for cognito-identity-001 one-hop to-admin scenario"
   value = var.enable_single_account_privesc_one_hop_to_admin_cognito_identity_001_iam_passrole_cognito_identity_setidentitypoolroles ? {

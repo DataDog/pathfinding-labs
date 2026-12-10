@@ -494,6 +494,22 @@ module "single_account_privesc_one_hop_to_admin_bedrock_007_bedrockagentcore_sta
   flag_value               = lookup(local.effective_flags, "bedrock-007-to-admin", "flag{MISSING}")
 }
 
+module "single_account_privesc_one_hop_to_admin_bedrock_008_bedrockagentcore_invokeagentcommandshell" {
+  count  = var.enable_single_account_privesc_one_hop_to_admin_bedrock_008_bedrockagentcore_invokeagentcommandshell ? 1 : 0
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/bedrock-008-bedrockagentcore-invokeagentcommandshell"
+
+  providers = {
+    aws.prod = aws.prod
+  }
+  recon_baseline_policy_arn = module.prod_environment[0].recon_baseline_policy_arn
+
+  account_id               = local.prod_account_id
+  prod_account_aws_profile = var.prod_account_aws_profile
+  environment              = "prod"
+  resource_suffix          = random_string.resource_suffix.result
+  flag_value               = lookup(local.effective_flags, "bedrock-008-to-admin", "flag{MISSING}")
+}
+
 module "single_account_privesc_one_hop_to_admin_cognito_identity_001_iam_passrole_cognito_identity_setidentitypoolroles" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_cognito_identity_001_iam_passrole_cognito_identity_setidentitypoolroles ? 1 : 0
   source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/cognito-identity-001-iam-passrole+cognito-identity-setidentitypoolroles"

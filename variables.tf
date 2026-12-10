@@ -134,6 +134,7 @@ variable "scenario_flag_defaults" {
     "bedrock-005-to-admin"                            = "flag{bedrock_005_admin_captured}"
     "bedrock-006-to-admin"                            = "flag{bedrock_006_admin_captured}"
     "bedrock-007-to-admin"                            = "flag{bedrock_007_admin_captured}"
+    "bedrock-008-to-admin"                            = "flag{bedrock_008_admin_captured}"
     "cognito-identity-001-to-admin"                   = "flag{cognito-identity-pool-unauthenticated-role-swap}"
     "cloudformation-001-to-admin"                     = "flag{cloudformation_001_admin_captured}"
     "cloudformation-002-to-admin"                     = "flag{cloudformation_002_admin_captured}"
@@ -430,6 +431,12 @@ variable "enable_single_account_privesc_one_hop_to_admin_bedrock_006_iam_passrol
 
 variable "enable_single_account_privesc_one_hop_to_admin_bedrock_007_bedrockagentcore_startbrowsersession_cdp" {
   description = "Enable: single-account → privesc-one-hop → to-admin → bedrock-007-bedrockagentcore-startbrowsersession+cdp"
+  type        = bool
+  default     = false
+}
+
+variable "enable_single_account_privesc_one_hop_to_admin_bedrock_008_bedrockagentcore_invokeagentcommandshell" {
+  description = "Enable: single-account → privesc-one-hop → to-admin → bedrock-008-bedrockagentcore-invokeagentcommandshell"
   type        = bool
   default     = false
 }
