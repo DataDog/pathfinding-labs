@@ -17,7 +17,7 @@
 * **MITRE Techniques:** T1078.004 - Valid Accounts: Cloud Accounts, T1610 - Deploy Container
 
 * **Lab Restrictions:**
-  - Online — no-container-egress: containers have no outbound internet access, so public registries such as Docker Hub are unreachable; substitute `public.ecr.aws/docker/library/alpine:latest` with `LAB_IMAGE`; image alias: `alpine-awscli`; the private image already includes the AWS CLI, so the container command drops the `apk add` bootstrap
+  - Online — no-container-egress: containers have no outbound internet access, so public registries such as Docker Hub are unreachable; substitute `public.ecr.aws/docker/library/alpine:latest` with `LAB_IMAGE`; image alias: `alpine-awscli`; the private image already includes the AWS CLI, so the command skips its `apk add` fallback
 
 
 ## Objective

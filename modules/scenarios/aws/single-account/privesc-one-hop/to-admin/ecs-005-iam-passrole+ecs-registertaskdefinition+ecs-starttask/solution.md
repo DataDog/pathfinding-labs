@@ -94,7 +94,7 @@ aws ecs register-task-definition \
   --execution-role-arn "$ADMIN_ROLE_ARN" \
   --container-definitions '[{
     "name": "escalation-container",
-    "image": "$LAB_IMAGE",
+    "image": "'"$LAB_IMAGE"'",
     "essential": true,
     "memory": 512,
     "cpu": 256,

@@ -197,7 +197,7 @@ TASK_DEF='{
   "containerDefinitions": [
     {
       "name": "escalation-container",
-      "image": '"$LAB_IMAGE"',
+      "image": "'"$LAB_IMAGE"'",
       "essential": true,
       "command": [
         "iam",

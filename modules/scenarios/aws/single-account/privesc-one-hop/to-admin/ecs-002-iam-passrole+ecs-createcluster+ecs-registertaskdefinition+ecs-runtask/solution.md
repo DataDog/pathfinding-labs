@@ -153,7 +153,7 @@ aws ecs register-task-definition \
   --container-definitions '[
     {
       "name": "escalation-container",
-      "image": "$LAB_IMAGE",
+      "image": "'"$LAB_IMAGE"'",
       "essential": true,
       "command": [
         "iam", "attach-user-policy",
