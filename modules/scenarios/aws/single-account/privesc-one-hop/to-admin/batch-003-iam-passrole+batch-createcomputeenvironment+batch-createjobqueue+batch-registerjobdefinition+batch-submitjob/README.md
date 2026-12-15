@@ -20,6 +20,9 @@
   - IAM Role: ECS task execution role trusting ecs-tasks.amazonaws.com with AmazonECSTaskExecutionRolePolicy, required for Fargate to pull container images
   - [network] VPC subnet with internet access (public subnet or NAT gateway) for Fargate tasks to pull container images and make AWS API calls
 
+* **Lab Restrictions:**
+  - Online — no-container-egress: containers have no outbound internet access, so public registries such as Docker Hub are unreachable; substitute `amazon/aws-cli:latest` with `LAB_IMAGE`; image alias: `awscli`; the private image already includes the AWS CLI
+
 ## Objective
 
 Your objective is to learn how to exploit a privilege escalation vulnerability that allows you to move from the `pl-prod-batch-003-to-admin-starting-user` IAM user to the `pl-prod-batch-003-to-admin-admin-role` administrative role by creating an entire AWS Batch pipeline from scratch -- a Fargate compute environment, a job queue, and a job definition with the admin role as the `jobRoleArn` -- then submitting a job whose container executes with administrative credentials to attach `AdministratorAccess` to the starting user.

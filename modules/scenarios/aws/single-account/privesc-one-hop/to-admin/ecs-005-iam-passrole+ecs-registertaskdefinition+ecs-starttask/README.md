@@ -16,6 +16,10 @@
 * **MITRE Tactics:** TA0004 - Privilege Escalation, TA0002 - Execution
 * **MITRE Techniques:** T1078.004 - Valid Accounts: Cloud Accounts, T1610 - Deploy Container
 
+* **Lab Restrictions:**
+  - Online — no-container-egress: containers have no outbound internet access, so public registries such as Docker Hub are unreachable; substitute `amazon/aws-cli:latest` with `LAB_IMAGE`; image alias: `awscli`; the private image already includes the AWS CLI
+
+
 ## Objective
 
 Your objective is to learn how to exploit a privilege escalation vulnerability that allows you to move from the `pl-prod-ecs-005-to-admin-starting-user` IAM user to the `pl-prod-ecs-005-to-admin-target-role` administrative role by passing the admin role to a malicious ECS task definition, starting the task on an EC2 container instance, and having the task attach AdministratorAccess to the starting user.
