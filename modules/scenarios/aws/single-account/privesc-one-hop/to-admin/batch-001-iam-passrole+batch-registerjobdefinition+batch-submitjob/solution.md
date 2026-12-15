@@ -38,6 +38,11 @@ aws batch describe-job-queues --query 'jobQueues[*].{Name:jobQueueName,State:sta
 
 Register a job definition using the `amazon/aws-cli` image. Pass the admin role as `jobRoleArn` and the execution role as `executionRoleArn`. Set the container command to attach `AdministratorAccess` to the starting user — the container will run this command as the admin role.
 
+> [!ONLINE]
+> **Online labs:** Containers in the online labs environment have no outbound internet access, so the public image in this step will not pull. Substitute the Lab Image value shown in your lab terminal (export it as `LAB_IMAGE`) for `amazon/aws-cli:latest` -- it already includes the AWS CLI.
+
+**Self-hosted (default):**
+
 ```bash
 ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
 REGION="us-east-1"  # adjust to your deployed region
@@ -53,6 +58,39 @@ aws batch register-job-definition \
     --platform-capabilities FARGATE \
     --container-properties "{
         \"image\": \"amazon/aws-cli:latest\",
+        \"jobRoleArn\": \"$ADMIN_ROLE_ARN\",
+        \"executionRoleArn\": \"$EXECUTION_ROLE_ARN\",
+        \"resourceRequirements\": [
+            {\"type\": \"VCPU\", \"value\": \"0.25\"},
+            {\"type\": \"MEMORY\", \"value\": \"512\"}
+        ],
+        \"networkConfiguration\": {\"assignPublicIp\": \"ENABLED\"},
+        \"command\": [
+            \"iam\", \"attach-user-policy\",
+            \"--user-name\", \"$STARTING_USER\",
+            \"--policy-arn\", \"arn:aws:iam::aws:policy/AdministratorAccess\"
+        ]
+    }"
+```
+
+**Online labs:**
+
+```bash
+LAB_IMAGE="<the Lab Image value shown in your lab terminal>"
+ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+REGION="us-east-1"  # adjust to your deployed region
+STARTING_USER="pl-prod-batch-001-to-admin-starting-user"
+ADMIN_ROLE_ARN="arn:aws:iam::${ACCOUNT_ID}:role/pl-prod-batch-001-to-admin-admin-role"
+EXECUTION_ROLE_ARN="arn:aws:iam::${ACCOUNT_ID}:role/pl-prod-batch-001-to-admin-execution-role"
+JOB_DEF_NAME="pl-batch-001-privesc-job-def"
+
+aws batch register-job-definition \
+    --region "$REGION" \
+    --job-definition-name "$JOB_DEF_NAME" \
+    --type container \
+    --platform-capabilities FARGATE \
+    --container-properties "{
+        \"image\": \"$LAB_IMAGE\",
         \"jobRoleArn\": \"$ADMIN_ROLE_ARN\",
         \"executionRoleArn\": \"$EXECUTION_ROLE_ARN\",
         \"resourceRequirements\": [
@@ -105,11 +143,6 @@ aws batch describe-jobs --region "$REGION" --jobs "$JOB_ID" \
     --query 'jobs[0].statusReason' --output text
 ```
 
-### Online Labs vs. Self-Hosted
-
-**Self-hosted (default):** the walkthrough above works exactly as written -- the Fargate task or Batch job pulls its container image straight from the public registry.
-
-**Online labs:** in the online labs environment, containers have no outbound internet access, so public registries such as Docker Hub are unreachable and the image pull fails. Use the pre-built private ECR image that ships with the online lab environment instead -- it already has the AWS CLI installed, so drop any `apk add` / `pip install` bootstrapping from the container command and run the same AWS CLI command directly.
 
 ## Verification
 

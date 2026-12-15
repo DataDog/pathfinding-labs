@@ -16,6 +16,10 @@
 * **MITRE Tactics:** TA0004 - Privilege Escalation, TA0002 - Execution
 * **MITRE Techniques:** T1078.004 - Valid Accounts: Cloud Accounts, T1610 - Deploy Container
 
+* **Lab Restrictions:**
+  - Online — no-container-egress: containers have no outbound internet access, so public registries such as Docker Hub are unreachable; substitute `amazon/aws-cli:latest` with `LAB_IMAGE`; image alias: `awscli`; the private image already includes the AWS CLI
+
+
 ## Objective
 
 Your objective is to learn how to exploit a privilege escalation vulnerability that allows you to move from the `pl-prod-batch-001-to-admin-starting-user` IAM user to the `pl-prod-batch-001-to-admin-admin-role` administrative role by registering an AWS Batch job definition with the admin role as the `jobRoleArn`, submitting the job, and having the container execute with administrative credentials to attach `AdministratorAccess` to the starting user.

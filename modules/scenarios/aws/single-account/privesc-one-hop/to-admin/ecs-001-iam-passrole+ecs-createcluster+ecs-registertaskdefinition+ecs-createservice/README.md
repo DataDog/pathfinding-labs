@@ -16,6 +16,10 @@
 * **MITRE Tactics:** TA0004 - Privilege Escalation, TA0002 - Execution, TA0003 - Persistence
 * **MITRE Techniques:** T1078.004 - Valid Accounts: Cloud Accounts, T1610 - Deploy Container
 
+* **Lab Restrictions:**
+  - Online — no-container-egress: containers have no outbound internet access, so public registries such as Docker Hub are unreachable; substitute `public.ecr.aws/docker/library/alpine:latest` with `LAB_IMAGE`; image alias: `alpine-awscli`; the private image already includes the AWS CLI, so the container command drops the `apk add` bootstrap
+
+
 ## Objective
 
 Your objective is to learn how to exploit a privilege escalation vulnerability that allows you to move from the `pl-prod-ecs-001-to-admin-starting-user` IAM user to the `pl-prod-ecs-001-to-admin-target-role` administrative role by creating an ECS cluster, registering a task definition with the privileged role via `iam:PassRole`, and deploying a Fargate service that runs a container which attaches `AdministratorAccess` to the starting user.

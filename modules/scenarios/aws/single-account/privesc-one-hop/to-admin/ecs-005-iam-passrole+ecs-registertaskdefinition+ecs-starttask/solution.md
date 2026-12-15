@@ -50,6 +50,11 @@ aws iam list-attached-user-policies --user-name pl-prod-ecs-005-to-admin-startin
 
 You'll register a task definition that specifies the admin role as both the task role and the execution role. The container command is a single `aws iam attach-user-policy` call that grants `AdministratorAccess` to your starting user:
 
+> [!ONLINE]
+> **Online labs:** Containers in the online labs environment have no outbound internet access, so the public image in this step will not pull. Substitute the Lab Image value shown in your lab terminal (export it as `LAB_IMAGE`) for `amazon/aws-cli:latest` -- it already includes the AWS CLI.
+
+**Self-hosted (default):**
+
 ```bash
 ACCOUNT_ID=$(aws sts get-caller-identity --query 'Account' --output text)
 ADMIN_ROLE_ARN="arn:aws:iam::${ACCOUNT_ID}:role/pl-prod-ecs-005-to-admin-target-role"
@@ -63,6 +68,33 @@ aws ecs register-task-definition \
   --container-definitions '[{
     "name": "escalation-container",
     "image": "amazon/aws-cli:latest",
+    "essential": true,
+    "memory": 512,
+    "cpu": 256,
+    "command": [
+      "iam", "attach-user-policy",
+      "--user-name", "pl-prod-ecs-005-to-admin-starting-user",
+      "--policy-arn", "arn:aws:iam::aws:policy/AdministratorAccess"
+    ]
+  }]'
+```
+
+**Online labs:**
+
+```bash
+LAB_IMAGE="<the Lab Image value shown in your lab terminal>"
+ACCOUNT_ID=$(aws sts get-caller-identity --query 'Account' --output text)
+ADMIN_ROLE_ARN="arn:aws:iam::${ACCOUNT_ID}:role/pl-prod-ecs-005-to-admin-target-role"
+
+aws ecs register-task-definition \
+  --family pl-ecs-005-admin-escalation \
+  --network-mode bridge \
+  --requires-compatibilities EC2 \
+  --task-role-arn "$ADMIN_ROLE_ARN" \
+  --execution-role-arn "$ADMIN_ROLE_ARN" \
+  --container-definitions '[{
+    "name": "escalation-container",
+    "image": "$LAB_IMAGE",
     "essential": true,
     "memory": 512,
     "cpu": 256,

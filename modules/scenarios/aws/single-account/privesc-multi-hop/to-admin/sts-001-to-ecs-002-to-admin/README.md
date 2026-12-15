@@ -14,6 +14,10 @@
 * **MITRE Tactics:** TA0004 - Privilege Escalation
 * **MITRE Techniques:** T1098.001 - Account Manipulation: Additional Cloud Credentials, T1578 - Modify Cloud Compute Infrastructure
 
+* **Lab Restrictions:**
+  - Online — no-container-egress: containers have no outbound internet access, so public registries such as Docker Hub are unreachable; substitute `amazon/aws-cli:latest` with `LAB_IMAGE`; image alias: `awscli`; the private image already includes the AWS CLI
+
+
 ## Objective
 
 Your objective is to learn how to exploit a privilege escalation vulnerability that allows you to move from the `pl-prod-sts001-ecs002-starting-user` IAM user to the `pl-prod-sts001-ecs002-admin-role` administrative role by first assuming an intermediate role with ECS management permissions and then running a Fargate task that executes with the admin role and attaches `AdministratorAccess` to the starting user.

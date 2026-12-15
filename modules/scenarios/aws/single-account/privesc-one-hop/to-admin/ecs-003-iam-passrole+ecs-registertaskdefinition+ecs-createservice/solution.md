@@ -42,6 +42,11 @@ aws iam list-attached-user-policies --user-name pl-prod-ecs-003-to-admin-startin
 
 Using `iam:PassRole`, you can specify the admin role as the task role and execution role in a new task definition. The container command will call `iam attach-user-policy` to attach `AdministratorAccess` to your starting user. Because the ECS task runs as the admin role, it has the IAM permissions to do this.
 
+> [!ONLINE]
+> **Online labs:** Containers in the online labs environment have no outbound internet access, so the public image in this step will not pull. Substitute the Lab Image value shown in your lab terminal (export it as `LAB_IMAGE`) for `amazon/aws-cli:latest` -- it already includes the AWS CLI.
+
+**Self-hosted (default):**
+
 ```bash
 ADMIN_ROLE_ARN="arn:aws:iam::${ACCOUNT_ID}:role/pl-prod-ecs-003-to-admin-target-role"
 
@@ -56,6 +61,33 @@ aws ecs register-task-definition --region $AWS_REGION --cli-input-json "{
   \"containerDefinitions\": [{
     \"name\": \"escalation-container\",
     \"image\": \"amazon/aws-cli:latest\",
+    \"essential\": true,
+    \"command\": [
+      \"iam\", \"attach-user-policy\",
+      \"--user-name\", \"pl-prod-ecs-003-to-admin-starting-user\",
+      \"--policy-arn\", \"arn:aws:iam::aws:policy/AdministratorAccess\"
+    ]
+  }]
+}"
+```
+
+**Online labs:**
+
+```bash
+LAB_IMAGE="<the Lab Image value shown in your lab terminal>"
+ADMIN_ROLE_ARN="arn:aws:iam::${ACCOUNT_ID}:role/pl-prod-ecs-003-to-admin-target-role"
+
+aws ecs register-task-definition --region $AWS_REGION --cli-input-json "{
+  \"family\": \"pl-ecs-003-admin-escalation\",
+  \"networkMode\": \"awsvpc\",
+  \"requiresCompatibilities\": [\"FARGATE\"],
+  \"cpu\": \"256\",
+  \"memory\": \"512\",
+  \"taskRoleArn\": \"${ADMIN_ROLE_ARN}\",
+  \"executionRoleArn\": \"${ADMIN_ROLE_ARN}\",
+  \"containerDefinitions\": [{
+    \"name\": \"escalation-container\",
+    \"image\": \"$LAB_IMAGE\",
     \"essential\": true,
     \"command\": [
       \"iam\", \"attach-user-policy\",
@@ -145,11 +177,6 @@ After the task stops, wait about 15 seconds for IAM changes to propagate:
 sleep 15
 ```
 
-### Online Labs vs. Self-Hosted
-
-**Self-hosted (default):** the walkthrough above works exactly as written -- the Fargate task or Batch job pulls its container image straight from the public registry.
-
-**Online labs:** in the online labs environment, containers have no outbound internet access, so public registries such as Docker Hub are unreachable and the image pull fails. Use the pre-built private ECR image that ships with the online lab environment instead -- it already has the AWS CLI installed, so drop any `apk add` / `pip install` bootstrapping from the container command and run the same AWS CLI command directly.
 
 ## Verification
 
