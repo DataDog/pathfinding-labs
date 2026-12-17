@@ -4,6 +4,10 @@ terraform {
       source  = "hashicorp/google"
       version = "~> 6.0"
     }
+    google-beta = {
+      source  = "hashicorp/google-beta"
+      version = "~> 6.0"
+    }
   }
 
   # Path is supplied at init time via `-backend-config=path=...` (plabs always
@@ -21,6 +25,12 @@ locals {
 }
 
 provider "google" {
+  alias   = "prod"
+  project = var.prod_project_id
+  region  = var.gcp_region
+}
+
+provider "google-beta" {
   alias   = "prod"
   project = var.prod_project_id
   region  = var.gcp_region
@@ -351,7 +361,8 @@ module "gcp_single_account_privesc_one_hop_to_admin_gcp_inframanager_001_iam_ser
   source = "../modules/scenarios/gcp/single-account/privesc-one-hop/to-admin/gcp-inframanager-001-iam-serviceaccountsactas+config-deploymentscreate"
 
   providers = {
-    google.prod = google.prod
+    google.prod      = google.prod
+    google-beta.prod = google-beta.prod
   }
 
   project_id      = var.prod_project_id

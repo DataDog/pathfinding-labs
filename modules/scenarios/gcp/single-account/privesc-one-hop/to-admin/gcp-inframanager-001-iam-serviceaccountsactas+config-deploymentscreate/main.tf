@@ -4,6 +4,10 @@ terraform {
       source                = "hashicorp/google"
       configuration_aliases = [google.prod]
     }
+    google-beta = {
+      source                = "hashicorp/google-beta"
+      configuration_aliases = [google-beta.prod]
+    }
   }
 }
 
@@ -11,13 +15,6 @@ terraform {
 # on the starting SA — no user-supplied email needed, no static key.
 data "google_client_openid_userinfo" "deployer" {
   provider = google.prod
-}
-
-# Project number is needed to construct the Infrastructure Manager service-agent
-# email (see the im_service_agent_actas grant below).
-data "google_project" "this" {
-  provider   = google.prod
-  project_id = var.project_id
 }
 
 locals {
@@ -29,11 +26,6 @@ locals {
   # Member string for whoever ran terraform apply (human user vs service account).
   # NOTE: must stay on ONE line — the HCL parser rejects a line-ending ternary in locals.
   deployer_member = endswith(data.google_client_openid_userinfo.deployer.email, ".iam.gserviceaccount.com") ? "serviceAccount:${data.google_client_openid_userinfo.deployer.email}" : "user:${data.google_client_openid_userinfo.deployer.email}"
-
-  # Infrastructure Manager's Google-managed service agent. IM uses this agent to
-  # launch the Cloud Build worker that runs the deployment's Terraform, and the
-  # agent performs its own actAs check against the deployment's --service-account.
-  im_service_agent_email = "service-${data.google_project.this.number}@gcp-sa-config.iam.gserviceaccount.com"
 }
 
 # =============================================================================
@@ -212,19 +204,26 @@ resource "google_service_account_iam_member" "deployer_token_creator" {
 # its own actAs check against the deployment's --service-account. We reuse the
 # same minimal actAs custom role rather than roles/iam.serviceAccountUser.
 #
-# NOTE: this binds actAs to an AUTO-PROVISIONED service-agent email that may not
-# exist as a materialized principal until the Config API is first used. GCP
-# accepts IAM bindings to well-known service-agent emails even before the agent
-# is first used, so the binding applies at apply time. We do NOT use
-# google_project_service_identity (it requires the google-beta provider, which
-# this Terraform root does not configure).
+# The gcp-sa-config service agent is NOT auto-created merely by enabling the
+# Config API, and binding IAM to its not-yet-existent email fails at apply with
+# "service account ... does not exist" (confirmed on a live apply). We force the
+# agent's creation with google_project_service_identity (google-beta) and bind
+# actAs to the email it returns, so the grant always targets a real principal.
+resource "google_project_service_identity" "config" {
+  provider = google-beta.prod
+  project  = var.project_id
+  service  = "config.googleapis.com"
+
+  depends_on = [google_project_service.config]
+}
+
 resource "google_service_account_iam_member" "im_service_agent_actas" {
   provider           = google.prod
   service_account_id = google_service_account.target_sa.name
   role               = google_project_iam_custom_role.sa_actas_min.name
-  member             = "serviceAccount:${local.im_service_agent_email}"
+  member             = "serviceAccount:${google_project_service_identity.config.email}"
 
-  depends_on = [google_project_service.config]
+  depends_on = [google_project_service_identity.config]
 }
 
 # Prereq 2: target_sa needs Infrastructure Manager state-backend permissions at
