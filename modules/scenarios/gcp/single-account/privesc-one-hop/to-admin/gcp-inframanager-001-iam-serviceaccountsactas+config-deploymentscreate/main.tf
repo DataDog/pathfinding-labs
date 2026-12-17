@@ -8,6 +8,9 @@ terraform {
       source                = "hashicorp/google-beta"
       configuration_aliases = [google-beta.prod]
     }
+    time = {
+      source = "hashicorp/time"
+    }
   }
 }
 
@@ -217,13 +220,22 @@ resource "google_project_service_identity" "config" {
   depends_on = [google_project_service.config]
 }
 
+# The agent returned by google_project_service_identity is eventually consistent:
+# immediately after it is created, setIamPolicy on the target SA still reports the
+# gcp-sa-config agent as non-existent (confirmed twice on live applies). Wait for
+# it to propagate to the IAM member-validation path before binding actAs.
+resource "time_sleep" "wait_for_config_identity" {
+  depends_on      = [google_project_service_identity.config]
+  create_duration = "90s"
+}
+
 resource "google_service_account_iam_member" "im_service_agent_actas" {
   provider           = google.prod
   service_account_id = google_service_account.target_sa.name
   role               = google_project_iam_custom_role.sa_actas_min.name
   member             = "serviceAccount:${google_project_service_identity.config.email}"
 
-  depends_on = [google_project_service_identity.config]
+  depends_on = [time_sleep.wait_for_config_identity]
 }
 
 # Prereq 2: target_sa needs Infrastructure Manager state-backend permissions at
