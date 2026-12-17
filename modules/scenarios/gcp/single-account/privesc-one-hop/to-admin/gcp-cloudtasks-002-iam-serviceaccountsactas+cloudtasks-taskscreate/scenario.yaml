@@ -1,0 +1,87 @@
+# =============================================================================
+# CORE METADATA
+# =============================================================================
+schema_version: "1.2.0"
+name: "gcp-cloudtasks-002-iam-serviceaccountsactas+cloudtasks-taskscreate"
+title: "Cloud Tasks Task Create on Existing Queue with actAs to Admin (IAM Mutation)"
+description: "A service account with iam.serviceAccounts.actAs on a privileged service account and cloudtasks.tasks.create on an EXISTING Cloud Tasks queue can enqueue an HTTP task that runs as the privileged SA via oauthToken, without creating a queue. This is the lower-privilege variant of gcp-cloudtasks-001: the queue already exists and cloudtasks.queues.create is NOT required. Crucially cloudtasks.tasks.create can be granted at the queue resource level (not only project level), so an attacker whose only Cloud Tasks permission is a binding on a specific queue can still execute this path. As with Cloud Scheduler and gcp-cloudtasks-001, oauthToken restricts the task target URI to googleapis.com domains and the HTTP response is never returned — the attack's value is IAM mutation: the task calls projects.setIamPolicy AS the target SA to grant the starting SA roles/owner. The starting SA then reads the CTF flag with its own newly-elevated credentials."
+cost_estimate: "$0/mo"
+cost_estimate_when_demo_executed: "$0/mo"
+pathfinding-cloud-id: "gcp-cloudtasks-002"
+
+# =============================================================================
+# CLASSIFICATION
+# =============================================================================
+category: "Privilege Escalation"
+sub_category: "new-actas"
+path_type: "one-hop"
+target: "to-admin"
+points: 10
+environments:
+  - "prod"
+
+# =============================================================================
+# ATTACK PATH
+# =============================================================================
+attack_path:
+  principals:
+    - "//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-ct002-start@{project_id}.iam.gserviceaccount.com"
+    - "//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-ct002-target@{project_id}.iam.gserviceaccount.com"
+
+  summary: "starting_sa -> (iam.serviceAccounts.actAs on target_sa + cloudtasks.tasks.create granted on an existing queue resource, via minimal custom roles) -> enqueues an HTTP task on the existing queue targeting cloudresourcemanager.googleapis.com/v1/projects/PROJECT_ID:setIamPolicy, oauthToken = target_sa -> task dispatches and calls setIamPolicy as target_sa to grant starting_sa roles/owner -> starting_sa reads flag with its own elevated credentials"
+
+# =============================================================================
+# PERMISSIONS
+#
+# NOTE: Phase A intentionally lists a BROAD candidate set. scenario-permission-
+# isolator-gcp will trim/reclassify these against the live deployment in Phase B.
+# The required cloudtasks.tasks.create grant is RESOURCE-SCOPED on the queue (not
+# project level) — the terraform builder binds it on the queue resource.
+# =============================================================================
+permissions:
+  required:
+    - principal: "pl-prod-ct002-start"
+      principal_type: "service-account"
+      permissions:
+        - permission: "iam.serviceAccounts.actAs"
+          resource: "//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-ct002-target@{project_id}.iam.gserviceaccount.com"
+          purpose: "Cloud Tasks enforces actAs at task creation time when a custom service account is named via httpRequest.oauthToken.serviceAccountEmail (actas_required)"
+        - permission: "cloudtasks.tasks.create"
+          resource: "//cloudtasks.googleapis.com/projects/{project_id}/locations/{region}/queues/pl-prod-ct002-queue"
+          purpose: "Enqueue the HTTP task on the pre-existing queue — the core of the technique; granted on the queue RESOURCE (queue-scoped), no project-level Cloud Tasks role required"
+
+  helpful:
+    - principal: "pl-prod-ct002-start"
+      principal_type: "service-account"
+      permissions:
+        - permission: "cloudtasks.queues.list"
+          purpose: "Enumerate existing Cloud Tasks queues to find one the attacker can enqueue tasks on"
+        - permission: "cloudtasks.queues.get"
+          purpose: "Read the target queue's configuration and confirm it is RUNNING before enqueuing"
+        - permission: "cloudtasks.tasks.list"
+          purpose: "Enumerate tasks on the queue to confirm the attack task was enqueued"
+        - permission: "resourcemanager.projects.getIamPolicy"
+          purpose: "Read the project's current IAM policy before constructing the setIamPolicy body — avoids overwriting existing bindings"
+        - permission: "resourcemanager.projects.get"
+          purpose: "Required by gcloud tasks create-http-task only — not needed with the raw Cloud Tasks v2 REST API"
+        - permission: "iam.serviceAccounts.list"
+          purpose: "Enumerate service accounts in the project to identify privileged actAs targets"
+        - permission: "iam.serviceAccounts.getIamPolicy"
+          purpose: "Inspect SA IAM policies to find accounts on which the attacker holds iam.serviceAccounts.actAs"
+
+# =============================================================================
+# MITRE ATT&CK
+# =============================================================================
+mitre_attack:
+  tactics:
+    - "TA0004 - Privilege Escalation"
+  techniques:
+    - "T1098.001 - Account Manipulation: Additional Cloud Credentials"
+    - "T1078.004 - Valid Accounts: Cloud Accounts"
+
+# =============================================================================
+# TERRAFORM
+# =============================================================================
+terraform:
+  variable_name: "enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudtasks_002_iam_serviceaccountsactas_cloudtasks_taskscreate"
+  module_path: "modules/scenarios/gcp/single-account/privesc-one-hop/to-admin/gcp-cloudtasks-002-iam-serviceaccountsactas+cloudtasks-taskscreate"

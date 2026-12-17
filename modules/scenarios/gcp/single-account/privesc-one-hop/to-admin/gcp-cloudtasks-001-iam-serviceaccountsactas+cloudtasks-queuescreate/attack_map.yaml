@@ -1,0 +1,126 @@
+attackMap:
+  nodes:
+    - id: starting-principal
+      label: "Starting Service Account"
+      type: principal
+      subType: service-account
+      arn: "//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-ct001-start@{project_id}.iam.gserviceaccount.com"
+      access:
+        type: assumed-breach-credentials
+      description: >
+        You have gained access to this principal's GCP credentials. These could have
+        been obtained through many real-world vectors: phishing a developer and gaining
+        access to their workstation, compromising a CI/CD pipeline that deploys on
+        behalf of this service account, exploiting a vulnerable workload running with
+        this service account attached, or discovering a service account key in a public
+        repository.
+
+        This service account holds no project-level roles of its own. However, it has
+        been granted a minimal custom role delivering `iam.serviceAccounts.actAs`,
+        bound directly on one other service account in the project (and nowhere else),
+        plus a second custom role delivering `cloudtasks.queues.create` and
+        `cloudtasks.tasks.create` at the project level — never a bundling predefined role.
+
+    - id: malicious-task
+      label: "Malicious Cloud Tasks Queue + HTTP Task"
+      type: resource
+      subType: cloud-tasks-task
+      arn: "//cloudtasks.googleapis.com/projects/{project_id}/locations/{region}/queues/pl-ct001-attack-queue-{suffix}"
+      description: >
+        A new Cloud Tasks queue plus an HTTP task created with
+        `httpRequest.oauthToken.serviceAccountEmail` pointing to the privileged target
+        service account. The Cloud Tasks service agent (automatically granted
+        project-wide actAs rights when the Cloud Tasks API is enabled) mints an OAuth
+        token for target_sa when the task dispatches, then sends the HTTP request AS
+        target_sa to the task's URI.
+
+        The task target URI is `https://cloudresourcemanager.googleapis.com/v1/projects/PROJECT_ID:setIamPolicy`
+        (a googleapis.com domain — the only kind Cloud Tasks oauthToken allows). The task
+        body is a setIamPolicy request that grants starting_sa `roles/owner` on the project.
+
+        Unlike Cloud Build, Cloud Tasks' oauthToken mechanism does NOT expose the minted
+        token to the attacker, and the HTTP response is discarded. The attack's value is
+        the IAM mutation the task performs, not the token itself. Unlike Cloud Scheduler,
+        no cron schedule is needed — the task dispatches immediately on creation.
+
+    - id: target-sa
+      label: "Privileged Service Account"
+      type: principal
+      subType: service-account
+      isAdmin: true
+      arn: "//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-ct001-target@{project_id}.iam.gserviceaccount.com"
+      description: >
+        This service account holds `roles/owner` on the project — full administrative
+        control, including `resourcemanager.projects.setIamPolicy`. Cloud Tasks mints an
+        OAuth token for this SA when the task dispatches and sends the task's HTTP request
+        authenticated as this SA. The SA never "runs" in a compute environment; it
+        authenticates the outbound HTTP call.
+
+    - id: ctf-flag
+      label: "CTF Flag"
+      type: resource
+      subType: secret-manager-secret
+      isTarget: true
+      arn: "//secretmanager.googleapis.com/projects/{project_id}/secrets/pl-gcp-cloudtasks-001-flag/versions/latest"
+      description: >
+        The CTF flag for this scenario, stored as the latest version of a Secret Manager
+        secret. After the malicious Cloud Tasks task dispatches and grants starting_sa
+        `roles/owner`, starting_sa can read this secret using its own (newly elevated)
+        credentials. No token exfiltration is involved — the flag read uses starting_sa's
+        own bearer token, not a stolen one.
+
+  edges:
+    - from: starting-principal
+      to: malicious-task
+      label: "cloudtasks.queues.create + cloudtasks.tasks.create + iam.serviceAccounts.actAs"
+      description: >
+        The starting service account holds `iam.serviceAccounts.actAs` on the
+        privileged target service account (SA-scoped via a minimal custom role)
+        plus `cloudtasks.queues.create` and `cloudtasks.tasks.create` at the project
+        level. This is the GCP analog of AWS `iam:PassRole` + a create-with-role
+        permission: `actAs` is checked at task creation time and authorizes binding the
+        target's identity to the task via `httpRequest.oauthToken.serviceAccountEmail`.
+
+        Cloud Tasks' `oauthToken` mechanism restricts the task's target URI to
+        `googleapis.com` domains — no arbitrary attacker-controlled endpoints allowed.
+        The attack instead directs the task at `cloudresourcemanager.googleapis.com`
+        to call `setIamPolicy`, mutating the project's IAM policy AS target_sa.
+      hints:
+        - "iam.serviceAccounts.actAs on a service account lets you use that identity in services that check actAs at creation time — the GCP analog of AWS iam:PassRole. Cloud Tasks' oauthToken requires actAs on the serviceAccountEmail specified. The task target must be on a googleapis.com domain."
+        - "The Cloud Tasks service agent (service-PROJECT_NUMBER@gcp-sa-cloudtasks.iam.gserviceaccount.com) is granted roles/cloudtasks.serviceAgent automatically when the Cloud Tasks API is enabled. This role lets the service agent mint tokens for any SA in the project to authenticate the task's HTTP call — no explicit grant needed."
+        - "The task body is base64-encoded and sent as the HTTP request body to the target URI. For a setIamPolicy call, it must decode to a JSON object with a 'policy' field containing the modified IAM policy. Read the current policy first with gcloud projects get-iam-policy, then add your SA to roles/owner. Unlike Cloud Scheduler, there is no cron schedule — the task dispatches immediately."
+      commands:
+        - description: "Create a Cloud Tasks queue to dispatch the malicious task from"
+          command: "gcloud tasks queues create pl-ct001-attack-queue --location={region} --impersonate-service-account=pl-prod-ct001-start@{project_id}.iam.gserviceaccount.com"
+        - description: "Enqueue an HTTP task that calls setIamPolicy as target_sa to grant starting_sa roles/owner"
+          command: "gcloud tasks create-http-task pl-ct001-attack-task --queue=pl-ct001-attack-queue --location={region} --url='https://cloudresourcemanager.googleapis.com/v1/projects/{project_id}:setIamPolicy' --method=POST --header='Content-Type:application/json' --body-content=\"$(cat /tmp/setiam_body.json)\" --oauth-service-account-email=pl-prod-ct001-target@{project_id}.iam.gserviceaccount.com --oauth-token-scope='https://www.googleapis.com/auth/cloud-platform' --impersonate-service-account=pl-prod-ct001-start@{project_id}.iam.gserviceaccount.com"
+
+    - from: malicious-task
+      to: target-sa
+      label: "Cloud Tasks service agent mints token for target_sa"
+      description: >
+        When the task dispatches, the Cloud Tasks service agent mints an OAuth token
+        for target_sa (authorized by `roles/cloudtasks.serviceAgent` which the
+        service agent holds project-wide) and sends the HTTP request authenticated
+        as target_sa. The task's body — the setIamPolicy request — is processed by
+        the Cloud Resource Manager API as a request from target_sa, which holds
+        `roles/owner` including `resourcemanager.projects.setIamPolicy`.
+      hints: []
+      commands: []
+
+    - from: target-sa
+      to: ctf-flag
+      label: "setIamPolicy grants starting_sa roles/owner; starting_sa reads flag"
+      description: >
+        The setIamPolicy call adds starting_sa to `roles/owner` at the project level.
+        After IAM propagates (~30-60s), starting_sa can read any Secret Manager secret in
+        the project using its own credentials. The flag read uses starting_sa's own
+        bearer token — unlike Cloud Build, no token exfiltration occurred.
+      hints:
+        - "After enqueuing the task, wait ~30-60s for it to dispatch and for the IAM binding to propagate. Use 'gcloud projects get-iam-policy PROJECT_ID' to verify starting_sa now appears in roles/owner bindings."
+        - "Read the flag using starting_sa's own impersonated credentials — no need for a stolen token since starting_sa is now roles/owner."
+      commands:
+        - description: "Verify starting_sa has roles/owner after the task dispatches"
+          command: "gcloud projects get-iam-policy {project_id} --format=json | jq '.bindings[] | select(.role == \"roles/owner\")'"
+        - description: "Read the CTF flag using starting_sa's own (newly elevated) credentials"
+          command: "gcloud secrets versions access latest --secret=pl-gcp-cloudtasks-001-flag --project={project_id} --impersonate-service-account=pl-prod-ct001-start@{project_id}.iam.gserviceaccount.com"

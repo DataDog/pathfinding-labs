@@ -124,6 +124,42 @@ variable "enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudscheduler_
   default     = false
 }
 
+variable "enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudtasks_001_iam_serviceaccountsactas_cloudtasks_queuescreate" {
+  description = "Enable: gcp single-account → privesc-one-hop → to-admin → gcp-cloudtasks-001-iam-serviceaccountsactas+cloudtasks-queuescreate"
+  type        = bool
+  default     = false
+}
+
+variable "enable_gcp_single_account_privesc_one_hop_to_admin_gcp_compute_001_iam_serviceaccountsactas_compute_instancescreate" {
+  description = "Enable: gcp single-account → privesc-one-hop → to-admin → gcp-compute-001-iam-serviceaccountsactas+compute-instancescreate"
+  type        = bool
+  default     = false
+}
+
+variable "enable_gcp_single_account_privesc_one_hop_to_admin_gcp_compute_002_iam_serviceaccountsactas_compute_instancesreset" {
+  description = "Enable: gcp single-account → privesc-one-hop → to-admin → gcp-compute-002-iam-serviceaccountsactas+compute-instancesreset"
+  type        = bool
+  default     = false
+}
+
+variable "enable_gcp_single_account_privesc_one_hop_to_admin_gcp_compute_003_iam_serviceaccountsactas_compute_instancesstart" {
+  description = "Enable: gcp single-account → privesc-one-hop → to-admin → gcp-compute-003-iam-serviceaccountsactas+compute-instancesstart"
+  type        = bool
+  default     = false
+}
+
+variable "enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudtasks_002_iam_serviceaccountsactas_cloudtasks_taskscreate" {
+  description = "Enable: gcp single-account → privesc-one-hop → to-admin → gcp-cloudtasks-002-iam-serviceaccountsactas+cloudtasks-taskscreate"
+  type        = bool
+  default     = false
+}
+
+variable "enable_gcp_single_account_privesc_one_hop_to_admin_gcp_inframanager_001_iam_serviceaccountsactas_config_deploymentscreate" {
+  description = "Enable: gcp single-account → privesc-one-hop → to-admin → gcp-inframanager-001-iam-serviceaccountsactas+config-deploymentscreate"
+  type        = bool
+  default     = false
+}
+
 # SINGLE-ACCOUNT PRIVESC SELF-ESCALATION TO-ADMIN
 
 variable "enable_gcp_single_account_privesc_self_escalation_to_admin_gcp_iam_003_iam_rolesupdate" {

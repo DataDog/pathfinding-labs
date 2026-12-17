@@ -218,17 +218,17 @@ output "gcp_single_account_privesc_one_hop_to_admin_gcp_cloudscheduler_001_iam_s
 output "gcp_single_account_privesc_one_hop_to_admin_gcp_cloudscheduler_002_iam_serviceaccountsactas_cloudscheduler_jobsupdate" {
   description = "All outputs for gcp-cloudscheduler-002-iam-serviceaccountsactas+cloudscheduler-jobsupdate one-hop to-admin scenario"
   value = var.enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudscheduler_002_iam_serviceaccountsactas_cloudscheduler_jobsupdate ? {
-    starting_sa_email  = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudscheduler_002_iam_serviceaccountsactas_cloudscheduler_jobsupdate[0].starting_sa_email
-    starting_sa_id     = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudscheduler_002_iam_serviceaccountsactas_cloudscheduler_jobsupdate[0].starting_sa_id
-    deployer_email     = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudscheduler_002_iam_serviceaccountsactas_cloudscheduler_jobsupdate[0].deployer_email
-    target_sa_email    = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudscheduler_002_iam_serviceaccountsactas_cloudscheduler_jobsupdate[0].target_sa_email
-    target_sa_id       = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudscheduler_002_iam_serviceaccountsactas_cloudscheduler_jobsupdate[0].target_sa_id
-    project_id         = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudscheduler_002_iam_serviceaccountsactas_cloudscheduler_jobsupdate[0].project_id
-    region             = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudscheduler_002_iam_serviceaccountsactas_cloudscheduler_jobsupdate[0].region
-    victim_job_name    = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudscheduler_002_iam_serviceaccountsactas_cloudscheduler_jobsupdate[0].victim_job_name
-    attack_path        = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudscheduler_002_iam_serviceaccountsactas_cloudscheduler_jobsupdate[0].attack_path
-    flag_secret_id     = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudscheduler_002_iam_serviceaccountsactas_cloudscheduler_jobsupdate[0].flag_secret_id
-    flag_secret_name   = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudscheduler_002_iam_serviceaccountsactas_cloudscheduler_jobsupdate[0].flag_secret_name
+    starting_sa_email = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudscheduler_002_iam_serviceaccountsactas_cloudscheduler_jobsupdate[0].starting_sa_email
+    starting_sa_id    = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudscheduler_002_iam_serviceaccountsactas_cloudscheduler_jobsupdate[0].starting_sa_id
+    deployer_email    = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudscheduler_002_iam_serviceaccountsactas_cloudscheduler_jobsupdate[0].deployer_email
+    target_sa_email   = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudscheduler_002_iam_serviceaccountsactas_cloudscheduler_jobsupdate[0].target_sa_email
+    target_sa_id      = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudscheduler_002_iam_serviceaccountsactas_cloudscheduler_jobsupdate[0].target_sa_id
+    project_id        = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudscheduler_002_iam_serviceaccountsactas_cloudscheduler_jobsupdate[0].project_id
+    region            = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudscheduler_002_iam_serviceaccountsactas_cloudscheduler_jobsupdate[0].region
+    victim_job_name   = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudscheduler_002_iam_serviceaccountsactas_cloudscheduler_jobsupdate[0].victim_job_name
+    attack_path       = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudscheduler_002_iam_serviceaccountsactas_cloudscheduler_jobsupdate[0].attack_path
+    flag_secret_id    = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudscheduler_002_iam_serviceaccountsactas_cloudscheduler_jobsupdate[0].flag_secret_id
+    flag_secret_name  = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudscheduler_002_iam_serviceaccountsactas_cloudscheduler_jobsupdate[0].flag_secret_name
   } : null
   sensitive = true
 }
@@ -243,6 +243,117 @@ output "gcp_single_account_privesc_self_escalation_to_admin_gcp_iam_003_iam_role
     attack_path       = module.gcp_single_account_privesc_self_escalation_to_admin_gcp_iam_003_iam_rolesupdate[0].attack_path
     flag_secret_id    = module.gcp_single_account_privesc_self_escalation_to_admin_gcp_iam_003_iam_rolesupdate[0].flag_secret_id
     flag_secret_name  = module.gcp_single_account_privesc_self_escalation_to_admin_gcp_iam_003_iam_rolesupdate[0].flag_secret_name
+  } : null
+  sensitive = true
+}
+
+output "gcp_single_account_privesc_one_hop_to_admin_gcp_cloudtasks_001_iam_serviceaccountsactas_cloudtasks_queuescreate" {
+  description = "All outputs for gcp-cloudtasks-001-iam-serviceaccountsactas+cloudtasks-queuescreate one-hop to-admin scenario"
+  value = var.enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudtasks_001_iam_serviceaccountsactas_cloudtasks_queuescreate ? {
+    starting_sa_email = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudtasks_001_iam_serviceaccountsactas_cloudtasks_queuescreate[0].starting_sa_email
+    starting_sa_id    = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudtasks_001_iam_serviceaccountsactas_cloudtasks_queuescreate[0].starting_sa_id
+    deployer_email    = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudtasks_001_iam_serviceaccountsactas_cloudtasks_queuescreate[0].deployer_email
+    target_sa_email   = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudtasks_001_iam_serviceaccountsactas_cloudtasks_queuescreate[0].target_sa_email
+    target_sa_id      = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudtasks_001_iam_serviceaccountsactas_cloudtasks_queuescreate[0].target_sa_id
+    project_id        = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudtasks_001_iam_serviceaccountsactas_cloudtasks_queuescreate[0].project_id
+    region            = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudtasks_001_iam_serviceaccountsactas_cloudtasks_queuescreate[0].region
+    attack_path       = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudtasks_001_iam_serviceaccountsactas_cloudtasks_queuescreate[0].attack_path
+    flag_secret_id    = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudtasks_001_iam_serviceaccountsactas_cloudtasks_queuescreate[0].flag_secret_id
+    flag_secret_name  = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudtasks_001_iam_serviceaccountsactas_cloudtasks_queuescreate[0].flag_secret_name
+  } : null
+  sensitive = true
+}
+
+output "gcp_single_account_privesc_one_hop_to_admin_gcp_compute_001_iam_serviceaccountsactas_compute_instancescreate" {
+  description = "All outputs for gcp-compute-001-iam-serviceaccountsactas+compute-instancescreate one-hop to-admin scenario"
+  value = var.enable_gcp_single_account_privesc_one_hop_to_admin_gcp_compute_001_iam_serviceaccountsactas_compute_instancescreate ? {
+    starting_sa_email = module.gcp_single_account_privesc_one_hop_to_admin_gcp_compute_001_iam_serviceaccountsactas_compute_instancescreate[0].starting_sa_email
+    starting_sa_id    = module.gcp_single_account_privesc_one_hop_to_admin_gcp_compute_001_iam_serviceaccountsactas_compute_instancescreate[0].starting_sa_id
+    deployer_email    = module.gcp_single_account_privesc_one_hop_to_admin_gcp_compute_001_iam_serviceaccountsactas_compute_instancescreate[0].deployer_email
+    target_sa_email   = module.gcp_single_account_privesc_one_hop_to_admin_gcp_compute_001_iam_serviceaccountsactas_compute_instancescreate[0].target_sa_email
+    target_sa_id      = module.gcp_single_account_privesc_one_hop_to_admin_gcp_compute_001_iam_serviceaccountsactas_compute_instancescreate[0].target_sa_id
+    project_id        = module.gcp_single_account_privesc_one_hop_to_admin_gcp_compute_001_iam_serviceaccountsactas_compute_instancescreate[0].project_id
+    region            = module.gcp_single_account_privesc_one_hop_to_admin_gcp_compute_001_iam_serviceaccountsactas_compute_instancescreate[0].region
+    zone              = module.gcp_single_account_privesc_one_hop_to_admin_gcp_compute_001_iam_serviceaccountsactas_compute_instancescreate[0].zone
+    attack_path       = module.gcp_single_account_privesc_one_hop_to_admin_gcp_compute_001_iam_serviceaccountsactas_compute_instancescreate[0].attack_path
+    flag_secret_id    = module.gcp_single_account_privesc_one_hop_to_admin_gcp_compute_001_iam_serviceaccountsactas_compute_instancescreate[0].flag_secret_id
+    flag_secret_name  = module.gcp_single_account_privesc_one_hop_to_admin_gcp_compute_001_iam_serviceaccountsactas_compute_instancescreate[0].flag_secret_name
+  } : null
+  sensitive = true
+}
+
+output "gcp_single_account_privesc_one_hop_to_admin_gcp_compute_002_iam_serviceaccountsactas_compute_instancesreset" {
+  description = "All outputs for gcp-compute-002-iam-serviceaccountsactas+compute-instancesreset one-hop to-admin scenario"
+  value = var.enable_gcp_single_account_privesc_one_hop_to_admin_gcp_compute_002_iam_serviceaccountsactas_compute_instancesreset ? {
+    starting_sa_email = module.gcp_single_account_privesc_one_hop_to_admin_gcp_compute_002_iam_serviceaccountsactas_compute_instancesreset[0].starting_sa_email
+    starting_sa_id    = module.gcp_single_account_privesc_one_hop_to_admin_gcp_compute_002_iam_serviceaccountsactas_compute_instancesreset[0].starting_sa_id
+    deployer_email    = module.gcp_single_account_privesc_one_hop_to_admin_gcp_compute_002_iam_serviceaccountsactas_compute_instancesreset[0].deployer_email
+    target_sa_email   = module.gcp_single_account_privesc_one_hop_to_admin_gcp_compute_002_iam_serviceaccountsactas_compute_instancesreset[0].target_sa_email
+    target_sa_id      = module.gcp_single_account_privesc_one_hop_to_admin_gcp_compute_002_iam_serviceaccountsactas_compute_instancesreset[0].target_sa_id
+    target_vm_name    = module.gcp_single_account_privesc_one_hop_to_admin_gcp_compute_002_iam_serviceaccountsactas_compute_instancesreset[0].target_vm_name
+    project_id        = module.gcp_single_account_privesc_one_hop_to_admin_gcp_compute_002_iam_serviceaccountsactas_compute_instancesreset[0].project_id
+    region            = module.gcp_single_account_privesc_one_hop_to_admin_gcp_compute_002_iam_serviceaccountsactas_compute_instancesreset[0].region
+    zone              = module.gcp_single_account_privesc_one_hop_to_admin_gcp_compute_002_iam_serviceaccountsactas_compute_instancesreset[0].zone
+    attack_path       = module.gcp_single_account_privesc_one_hop_to_admin_gcp_compute_002_iam_serviceaccountsactas_compute_instancesreset[0].attack_path
+    flag_secret_id    = module.gcp_single_account_privesc_one_hop_to_admin_gcp_compute_002_iam_serviceaccountsactas_compute_instancesreset[0].flag_secret_id
+    flag_secret_name  = module.gcp_single_account_privesc_one_hop_to_admin_gcp_compute_002_iam_serviceaccountsactas_compute_instancesreset[0].flag_secret_name
+  } : null
+  sensitive = true
+}
+
+output "gcp_single_account_privesc_one_hop_to_admin_gcp_compute_003_iam_serviceaccountsactas_compute_instancesstart" {
+  description = "All outputs for gcp-compute-003-iam-serviceaccountsactas+compute-instancesstart one-hop to-admin scenario"
+  value = var.enable_gcp_single_account_privesc_one_hop_to_admin_gcp_compute_003_iam_serviceaccountsactas_compute_instancesstart ? {
+    starting_sa_email = module.gcp_single_account_privesc_one_hop_to_admin_gcp_compute_003_iam_serviceaccountsactas_compute_instancesstart[0].starting_sa_email
+    starting_sa_id    = module.gcp_single_account_privesc_one_hop_to_admin_gcp_compute_003_iam_serviceaccountsactas_compute_instancesstart[0].starting_sa_id
+    deployer_email    = module.gcp_single_account_privesc_one_hop_to_admin_gcp_compute_003_iam_serviceaccountsactas_compute_instancesstart[0].deployer_email
+    target_sa_email   = module.gcp_single_account_privesc_one_hop_to_admin_gcp_compute_003_iam_serviceaccountsactas_compute_instancesstart[0].target_sa_email
+    target_sa_id      = module.gcp_single_account_privesc_one_hop_to_admin_gcp_compute_003_iam_serviceaccountsactas_compute_instancesstart[0].target_sa_id
+    target_vm_name    = module.gcp_single_account_privesc_one_hop_to_admin_gcp_compute_003_iam_serviceaccountsactas_compute_instancesstart[0].target_vm_name
+    project_id        = module.gcp_single_account_privesc_one_hop_to_admin_gcp_compute_003_iam_serviceaccountsactas_compute_instancesstart[0].project_id
+    region            = module.gcp_single_account_privesc_one_hop_to_admin_gcp_compute_003_iam_serviceaccountsactas_compute_instancesstart[0].region
+    zone              = module.gcp_single_account_privesc_one_hop_to_admin_gcp_compute_003_iam_serviceaccountsactas_compute_instancesstart[0].zone
+    attack_path       = module.gcp_single_account_privesc_one_hop_to_admin_gcp_compute_003_iam_serviceaccountsactas_compute_instancesstart[0].attack_path
+    flag_secret_id    = module.gcp_single_account_privesc_one_hop_to_admin_gcp_compute_003_iam_serviceaccountsactas_compute_instancesstart[0].flag_secret_id
+    flag_secret_name  = module.gcp_single_account_privesc_one_hop_to_admin_gcp_compute_003_iam_serviceaccountsactas_compute_instancesstart[0].flag_secret_name
+  } : null
+  sensitive = true
+}
+
+output "gcp_single_account_privesc_one_hop_to_admin_gcp_cloudtasks_002_iam_serviceaccountsactas_cloudtasks_taskscreate" {
+  description = "All outputs for gcp-cloudtasks-002-iam-serviceaccountsactas+cloudtasks-taskscreate one-hop to-admin scenario"
+  value = var.enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudtasks_002_iam_serviceaccountsactas_cloudtasks_taskscreate ? {
+    starting_sa_email = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudtasks_002_iam_serviceaccountsactas_cloudtasks_taskscreate[0].starting_sa_email
+    starting_sa_id    = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudtasks_002_iam_serviceaccountsactas_cloudtasks_taskscreate[0].starting_sa_id
+    deployer_email    = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudtasks_002_iam_serviceaccountsactas_cloudtasks_taskscreate[0].deployer_email
+    target_sa_email   = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudtasks_002_iam_serviceaccountsactas_cloudtasks_taskscreate[0].target_sa_email
+    target_sa_id      = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudtasks_002_iam_serviceaccountsactas_cloudtasks_taskscreate[0].target_sa_id
+    queue_name        = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudtasks_002_iam_serviceaccountsactas_cloudtasks_taskscreate[0].queue_name
+    project_id        = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudtasks_002_iam_serviceaccountsactas_cloudtasks_taskscreate[0].project_id
+    region            = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudtasks_002_iam_serviceaccountsactas_cloudtasks_taskscreate[0].region
+    attack_path       = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudtasks_002_iam_serviceaccountsactas_cloudtasks_taskscreate[0].attack_path
+    flag_secret_id    = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudtasks_002_iam_serviceaccountsactas_cloudtasks_taskscreate[0].flag_secret_id
+    flag_secret_name  = module.gcp_single_account_privesc_one_hop_to_admin_gcp_cloudtasks_002_iam_serviceaccountsactas_cloudtasks_taskscreate[0].flag_secret_name
+  } : null
+  sensitive = true
+}
+
+output "gcp_single_account_privesc_one_hop_to_admin_gcp_inframanager_001_iam_serviceaccountsactas_config_deploymentscreate" {
+  description = "All outputs for gcp-inframanager-001-iam-serviceaccountsactas+config-deploymentscreate one-hop to-admin scenario"
+  value = var.enable_gcp_single_account_privesc_one_hop_to_admin_gcp_inframanager_001_iam_serviceaccountsactas_config_deploymentscreate ? {
+    starting_sa_email = module.gcp_single_account_privesc_one_hop_to_admin_gcp_inframanager_001_iam_serviceaccountsactas_config_deploymentscreate[0].starting_sa_email
+    starting_sa_id    = module.gcp_single_account_privesc_one_hop_to_admin_gcp_inframanager_001_iam_serviceaccountsactas_config_deploymentscreate[0].starting_sa_id
+    deployer_email    = module.gcp_single_account_privesc_one_hop_to_admin_gcp_inframanager_001_iam_serviceaccountsactas_config_deploymentscreate[0].deployer_email
+    target_sa_email   = module.gcp_single_account_privesc_one_hop_to_admin_gcp_inframanager_001_iam_serviceaccountsactas_config_deploymentscreate[0].target_sa_email
+    target_sa_id      = module.gcp_single_account_privesc_one_hop_to_admin_gcp_inframanager_001_iam_serviceaccountsactas_config_deploymentscreate[0].target_sa_id
+    project_id        = module.gcp_single_account_privesc_one_hop_to_admin_gcp_inframanager_001_iam_serviceaccountsactas_config_deploymentscreate[0].project_id
+    region            = module.gcp_single_account_privesc_one_hop_to_admin_gcp_inframanager_001_iam_serviceaccountsactas_config_deploymentscreate[0].region
+    attack_path       = module.gcp_single_account_privesc_one_hop_to_admin_gcp_inframanager_001_iam_serviceaccountsactas_config_deploymentscreate[0].attack_path
+    flag_secret_id    = module.gcp_single_account_privesc_one_hop_to_admin_gcp_inframanager_001_iam_serviceaccountsactas_config_deploymentscreate[0].flag_secret_id
+    flag_secret_name  = module.gcp_single_account_privesc_one_hop_to_admin_gcp_inframanager_001_iam_serviceaccountsactas_config_deploymentscreate[0].flag_secret_name
+    source_bucket     = module.gcp_single_account_privesc_one_hop_to_admin_gcp_inframanager_001_iam_serviceaccountsactas_config_deploymentscreate[0].source_bucket
+    artifacts_bucket  = module.gcp_single_account_privesc_one_hop_to_admin_gcp_inframanager_001_iam_serviceaccountsactas_config_deploymentscreate[0].artifacts_bucket
+    im_location       = module.gcp_single_account_privesc_one_hop_to_admin_gcp_inframanager_001_iam_serviceaccountsactas_config_deploymentscreate[0].im_location
   } : null
   sensitive = true
 }

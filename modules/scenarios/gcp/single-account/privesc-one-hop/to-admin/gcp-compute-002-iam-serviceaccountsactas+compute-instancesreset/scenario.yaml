@@ -1,0 +1,86 @@
+# =============================================================================
+# CORE METADATA
+# =============================================================================
+schema_version: "1.2.0"
+name: "gcp-compute-002-iam-serviceaccountsactas+compute-instancesreset"
+title: "Compute Engine Running VM Metadata Inject + Reset with actAs to Admin"
+description: "A service account with iam.serviceAccounts.actAs on the service account attached to an existing RUNNING Compute Engine VM, plus compute.instances.setMetadata and compute.instances.reset on that VM, can inject a startup script into the instance's metadata and then hard-reboot it. On reboot the injected script runs as root and reads the attached SA's OAuth2 token from the GCE metadata endpoint (reachable only from inside the VM). In this self-contained lab the script uses that token AS the target SA to call cloudresourcemanager.googleapis.com projects.setIamPolicy, granting the starting SA roles/owner (an on-VM IAM mutation, no external callback). The starting SA then reads the CTF flag with its own newly-elevated credentials. This is the existing-actas variant: the VM and its privileged SA already exist; the attacker modifies metadata on the existing resource rather than creating a new VM. actAs is enforced asynchronously at setMetadata time; the setMetadata call needs the current metadata fingerprint."
+cost_estimate: "Create/mo"
+cost_estimate_when_demo_executed: "Create/mo"
+pathfinding-cloud-id: "gcp-compute-002"
+
+# =============================================================================
+# CLASSIFICATION
+# =============================================================================
+category: "Privilege Escalation"
+sub_category: "existing-actas"
+path_type: "one-hop"
+target: "to-admin"
+points: 10
+environments:
+  - "prod"
+
+# =============================================================================
+# ATTACK PATH
+# =============================================================================
+attack_path:
+  principals:
+    - "//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-cmp002-start@{project_id}.iam.gserviceaccount.com"
+    - "//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-cmp002-target@{project_id}.iam.gserviceaccount.com"
+
+  summary: "starting_sa -> (iam.serviceAccounts.actAs on target_sa + compute.instances.setMetadata + compute.instances.reset on the existing running VM, via minimal custom roles) -> injects a startup script into the VM's metadata and hard-reboots it -> on reboot the script reads target_sa's token from the GCE metadata endpoint and calls projects.setIamPolicy as target_sa to grant starting_sa roles/owner -> starting_sa reads flag with its own elevated credentials"
+
+# =============================================================================
+# PERMISSIONS
+#
+# NOTE: Phase A intentionally lists a BROAD candidate set. scenario-permission-
+# isolator-gcp will trim/reclassify these against the live deployment in Phase B.
+# =============================================================================
+permissions:
+  required:
+    - principal: "pl-prod-cmp002-start"
+      principal_type: "service-account"
+      permissions:
+        - permission: "iam.serviceAccounts.actAs"
+          resource: "//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-cmp002-target@{project_id}.iam.gserviceaccount.com"
+          purpose: "GCP enforces actAs asynchronously at setMetadata time on the SA attached to the target VM (actas_required)"
+        - permission: "compute.instances.setMetadata"
+          resource: "//compute.googleapis.com/projects/{project_id}"
+          purpose: "Inject the exfiltration/escalation startup script into the existing VM's metadata — the core of the technique"
+        - permission: "compute.instances.reset"
+          resource: "//compute.googleapis.com/projects/{project_id}"
+          purpose: "Hard-reboot the running VM so the injected startup script executes on next boot"
+
+  helpful:
+    - principal: "pl-prod-cmp002-start"
+      principal_type: "service-account"
+      permissions:
+        - permission: "compute.instances.get"
+          purpose: "Read the current metadata fingerprint required by setMetadata; not required at the API level if the fingerprint is known from prior enumeration"
+        - permission: "compute.instances.list"
+          purpose: "Enumerate running VM instances to find targets with privileged SAs attached"
+        - permission: "resourcemanager.projects.getIamPolicy"
+          purpose: "Read the project's current IAM policy so the on-VM setIamPolicy preserves existing bindings"
+        - permission: "resourcemanager.projects.get"
+          purpose: "Required by gcloud compute instances add-metadata/reset only — not needed with the raw compute API"
+        - permission: "iam.serviceAccounts.list"
+          purpose: "Enumerate service accounts in the project to identify privileged actAs targets"
+        - permission: "iam.serviceAccounts.getIamPolicy"
+          purpose: "Inspect SA IAM policies to find accounts on which the attacker holds iam.serviceAccounts.actAs"
+
+# =============================================================================
+# MITRE ATT&CK
+# =============================================================================
+mitre_attack:
+  tactics:
+    - "TA0004 - Privilege Escalation"
+  techniques:
+    - "T1098.001 - Account Manipulation: Additional Cloud Credentials"
+    - "T1078.004 - Valid Accounts: Cloud Accounts"
+
+# =============================================================================
+# TERRAFORM
+# =============================================================================
+terraform:
+  variable_name: "enable_gcp_single_account_privesc_one_hop_to_admin_gcp_compute_002_iam_serviceaccountsactas_compute_instancesreset"
+  module_path: "modules/scenarios/gcp/single-account/privesc-one-hop/to-admin/gcp-compute-002-iam-serviceaccountsactas+compute-instancesreset"
