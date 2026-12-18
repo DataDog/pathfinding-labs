@@ -3,8 +3,12 @@
 # Demo script for gcp-cloudfunctionsv1-001-iam-serviceaccountsactas+cloudfunctions-functionscreate
 #
 # Attack: starting_sa holds iam.serviceAccounts.actAs on target_sa plus
-# cloudfunctions.functions.create/.sourceCodeSet/.call at the project level
-# (via minimal custom roles). It deploys a malicious 1st-generation Cloud
+# cloudfunctions.functions.create/.call at the project level (via minimal
+# custom roles). cloudfunctions.functions.sourceCodeSet (used below to stage
+# source via generateUploadUrl) is helpful, not strictly required — an attacker
+# can instead host the source archive in their own GCS bucket and pass it as
+# the function source, skipping generateUploadUrl. It deploys a malicious
+# 1st-generation Cloud
 # Function that runs AS target_sa, queries the local metadata server from
 # inside that function's runtime to exfiltrate target_sa's OAuth access token,
 # then invokes the function via the CallFunction API to trigger the
@@ -37,8 +41,12 @@
 #     These are included in starting_sa's helpful custom role by Terraform.
 #
 #   --api-only: raw Cloud Functions v1 REST API via curl. Requires only the
-#     true minimum (functions.create + sourceCodeSet + operations.get +
-#     functions.call + actAs) — no Cloud Build or IAM policy lookup.
+#     true minimum (functions.create + functions.call + actAs). This demo also
+#     uses sourceCodeSet (to stage source via generateUploadUrl) and
+#     operations.get, but both are helpful, not strictly required: sourceCodeSet
+#     is substitutable by hosting the source archive in an attacker-owned GCS
+#     bucket, and operations.get can be replaced by sleeping and retrying the
+#     invoke. No Cloud Build or IAM policy lookup is needed.
 #
 # Credential model (no static SA keys):
 #   Terraform granted YOUR ADC identity serviceAccountTokenCreator on
@@ -475,7 +483,7 @@ echo "   server, and used that raw token to read the CTF flag directly"
 
 echo -e "\n${YELLOW}Attack Path:${NC}"
 echo "  $STARTING_SA_EMAIL"
-echo "    -> (iam.serviceAccounts.actAs on target_sa AND build_sa + cloudfunctions.functions.create/.sourceCodeSet/.call — THE VULNERABILITY)"
+echo "    -> (iam.serviceAccounts.actAs on target_sa AND build_sa + cloudfunctions.functions.create/.call — THE VULNERABILITY; .sourceCodeSet is helpful, substitutable by an attacker-owned GCS source bucket)"
 echo "    -> gen1 Cloud Function '$FUNCTION_NAME' running as $TARGET_SA_EMAIL (built as $BUILD_SA_EMAIL)"
 echo "    -> exfiltrated OAuth access token (via metadata server, returned by CallFunction)"
 echo "    -> (roles/owner on project $PROJECT_ID)"

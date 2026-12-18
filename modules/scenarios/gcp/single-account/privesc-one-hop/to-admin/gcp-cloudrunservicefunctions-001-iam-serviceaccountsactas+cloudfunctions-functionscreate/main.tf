@@ -207,7 +207,10 @@ resource "google_service_account_iam_member" "vulnerable_actas_build_grant" {
 # These permissions are required regardless of tooling — even the raw Cloud
 # Functions v2 REST API cannot complete the attack without them:
 #   - cloudfunctions.functions.create    — deploy the new function
-#   - cloudfunctions.functions.sourceCodeSet — upload the function source
+# (cloudfunctions.functions.sourceCodeSet only gates generateUploadUrl to stage
+#  source; an attacker can instead host the source archive in their own GCS
+#  bucket and pass it as the function source, so it is helpful, not required —
+#  it moved to the helpful role below.)
 #   - cloudfunctions.operations.get      — poll the async LRO until ACTIVE and
 #                                          extract the Cloud Run URI from the
 #                                          operation response (gen2 functions
@@ -221,11 +224,10 @@ resource "google_project_iam_custom_role" "cf_deploy_required" {
   project     = var.project_id
   role_id     = "${replace(local.path_id, "-", "_")}_cf_deploy_req"
   title       = "Pathfinding Labs - CF Deploy (Required)"
-  description = "Core attack permissions: functions.create, sourceCodeSet. Required at the raw API level regardless of tooling. operations.get (LRO poll) moved to helpful role — the startup-thread exfil fires at deploy time without polling."
+  description = "Core attack permissions: functions.create. Required at the raw API level regardless of tooling. sourceCodeSet (gates generateUploadUrl) and operations.get (LRO poll) moved to helpful role — sourceCodeSet is substitutable by hosting source in an attacker-owned GCS bucket, and the startup-thread exfil fires at deploy time without polling."
   permissions = [
     # Core attack — required at the raw API level regardless of tooling
     "cloudfunctions.functions.create",
-    "cloudfunctions.functions.sourceCodeSet",
   ]
 }
 
@@ -262,8 +264,11 @@ resource "google_project_iam_custom_role" "cf_deploy_helpful" {
   project     = var.project_id
   role_id     = "${replace(local.path_id, "-", "_")}_cf_deploy_help"
   title       = "Pathfinding Labs - CF Deploy (Helpful: gcloud mechanics + recon)"
-  description = "Helpful permissions matching scenario.yaml permissions.helpful: gcloud mechanics (functions.get, projects.get), LRO poll convenience (operations.get), demo exfil-readback (logging.logEntries.list), the --invoke trigger (run.routes.invoke), plus recon. Not part of the modeled vulnerability."
+  description = "Helpful permissions matching scenario.yaml permissions.helpful: sourceCodeSet (gates generateUploadUrl — substitutable by hosting source in an attacker-owned GCS bucket), gcloud mechanics (functions.get, projects.get), LRO poll convenience (operations.get), demo exfil-readback (logging.logEntries.list), the --invoke trigger (run.routes.invoke), plus recon. Not part of the modeled vulnerability."
   permissions = [
+    # sourceCodeSet — gates generateUploadUrl to stage source; substitutable by
+    # hosting the source archive in an attacker-owned GCS bucket, so helpful not required
+    "cloudfunctions.functions.sourceCodeSet",
     # gcloud functions deploy mechanics — gcloud-only, not needed by the raw CF v2 API
     "cloudfunctions.functions.get",
     "resourcemanager.projects.get",

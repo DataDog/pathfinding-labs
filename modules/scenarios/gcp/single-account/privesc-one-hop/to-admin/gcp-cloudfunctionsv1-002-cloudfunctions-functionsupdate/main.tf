@@ -169,9 +169,12 @@ resource "google_service_account_iam_member" "vulnerable_actas_build_grant" {
 # -----------------------------------------------------------------------------
 # THE VULNERABILITY (part 2): gen1 update + invoke permissions (raw-API minimum).
 #   cloudfunctions.functions.update      - replace the existing function's code
-#   cloudfunctions.functions.sourceCodeSet - obtain a signed upload URL + stage source
 #   cloudfunctions.functions.call        - invoke via the CallFunction API (gen1
 #                                          is not on Cloud Run, so no run.routes.invoke)
+# (cloudfunctions.functions.sourceCodeSet is NOT here - it only gates generateUploadUrl
+#  to stage source; an attacker can instead host the source archive in their own GCS
+#  bucket and pass it as the function source, so it is helpful, not required. It lives
+#  in the helpful role below.)
 # (cloudfunctions.operations.get is NOT here - it only polls the update LRO, and a
 #  gen1 function is invoked by name, so you can sleep and retry the call instead.
 #  It lives in the helpful role below.)
@@ -181,10 +184,9 @@ resource "google_project_iam_custom_role" "cf_update_required" {
   project     = var.project_id
   role_id     = "gcp_cloudfunctionsv1_002_required"
   title       = "Pathfinding Labs - ${local.path_id} update+invoke (required)"
-  description = "gen1 minimum: functions.update, sourceCodeSet, functions.call (CallFunction invoke). Required at the raw API level regardless of tooling."
+  description = "gen1 minimum: functions.update, functions.call (CallFunction invoke). Required at the raw API level regardless of tooling."
   permissions = [
     "cloudfunctions.functions.update",
-    "cloudfunctions.functions.sourceCodeSet",
     "cloudfunctions.functions.call",
   ]
   stage = "GA"
@@ -204,8 +206,9 @@ resource "google_project_iam_custom_role" "cf_update_helpful" {
   project     = var.project_id
   role_id     = "gcp_cloudfunctionsv1_002_helpful"
   title       = "Pathfinding Labs - ${local.path_id} helpful (recon/gcloud)"
-  description = "Not part of the modeled minimum: operations.get (polls the update LRO; optional - sleep and retry the invoke instead), gcloud functions deploy mechanics (functions.get, projects.get), plus recon to find the victim function and the SAs it uses."
+  description = "Not part of the modeled minimum: sourceCodeSet (gates generateUploadUrl; optional - host the source archive in your own GCS bucket instead), operations.get (polls the update LRO; optional - sleep and retry the invoke instead), gcloud functions deploy mechanics (functions.get, projects.get), plus recon to find the victim function and the SAs it uses."
   permissions = [
+    "cloudfunctions.functions.sourceCodeSet",
     "cloudfunctions.operations.get",
     "cloudfunctions.functions.get",
     "resourcemanager.projects.get",

@@ -164,9 +164,12 @@ resource "google_service_account_iam_member" "vulnerable_actas_build_grant" {
 # -----------------------------------------------------------------------------
 # THE VULNERABILITY (part 2): gen1 deploy + invoke permissions (raw-API minimum).
 #   cloudfunctions.functions.create     - deploy the gen1 function
-#   cloudfunctions.functions.sourceCodeSet - obtain a signed upload URL + stage source
 #   cloudfunctions.functions.call       - invoke via the CallFunction API (gen1
 #                                         is not on Cloud Run, so no run.routes.invoke)
+# (cloudfunctions.functions.sourceCodeSet is NOT here - it only gates generateUploadUrl
+#  to stage source; an attacker can instead host the source archive in their own GCS
+#  bucket and pass it as the function source, so it is helpful, not required. It lives
+#  in the helpful role below.)
 # (cloudfunctions.operations.get is NOT here - it only polls the deploy LRO, and a
 #  gen1 function is invoked by name, so you can sleep and retry the call instead.
 #  It lives in the helpful role below.)
@@ -176,10 +179,9 @@ resource "google_project_iam_custom_role" "cf_deploy_required" {
   role_id     = "gcp_cloudfunctionsv1_001_required"
   project     = var.project_id
   title       = "Pathfinding Labs - ${local.path_id} deploy+invoke (required)"
-  description = "gen1 minimum: functions.create, sourceCodeSet, functions.call (CallFunction invoke). Required at the raw API level regardless of tooling."
+  description = "gen1 minimum: functions.create, functions.call (CallFunction invoke). Required at the raw API level regardless of tooling."
   permissions = [
     "cloudfunctions.functions.create",
-    "cloudfunctions.functions.sourceCodeSet",
     "cloudfunctions.functions.call",
   ]
   stage = "GA"
@@ -199,8 +201,9 @@ resource "google_project_iam_custom_role" "cf_deploy_helpful" {
   role_id     = "gcp_cloudfunctionsv1_001_helpful"
   project     = var.project_id
   title       = "Pathfinding Labs - ${local.path_id} helpful (recon/gcloud)"
-  description = "Not part of the modeled minimum: operations.get (polls the deploy LRO; optional - sleep and retry the invoke instead), gcloud functions deploy mechanics (functions.get, projects.get), plus recon to find the actAs targets."
+  description = "Not part of the modeled minimum: sourceCodeSet (gates generateUploadUrl; optional - host the source archive in your own GCS bucket instead), operations.get (polls the deploy LRO; optional - sleep and retry the invoke instead), gcloud functions deploy mechanics (functions.get, projects.get), plus recon to find the actAs targets."
   permissions = [
+    "cloudfunctions.functions.sourceCodeSet",
     "cloudfunctions.operations.get",
     "cloudfunctions.functions.get",
     "resourcemanager.projects.get",

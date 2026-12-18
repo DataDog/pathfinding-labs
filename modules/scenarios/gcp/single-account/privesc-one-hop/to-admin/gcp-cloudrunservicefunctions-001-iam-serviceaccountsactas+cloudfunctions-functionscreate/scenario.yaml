@@ -46,13 +46,14 @@ permissions:
           purpose: "Attach the separate minimal build SA as the function's Cloud Build build identity (buildConfig.serviceAccount) — a gen2 deploy re-checks actAs on the build account too"
         - permission: "cloudfunctions.functions.create"
           resource: "//cloudfunctions.googleapis.com/projects/{project_id}/locations/-"
-        - permission: "cloudfunctions.functions.sourceCodeSet"
-          resource: "//cloudfunctions.googleapis.com/projects/{project_id}/locations/-"
 
   helpful:
     - principal: "pl-prod-cf001-start"
       principal_type: "service-account"
       permissions:
+        - permission: "cloudfunctions.functions.sourceCodeSet"
+          resource: "//cloudfunctions.googleapis.com/projects/{project_id}/locations/-"
+          purpose: "Obtain a signed upload URL (generateUploadUrl) to stage the function source. NOT strictly required — an attacker can instead host the source archive in their own GCS bucket and pass it as the function source, skipping generateUploadUrl."
         # gcloud-mechanic permissions — needed only when using `gcloud functions
         # deploy` (the demo's default mode), never with the raw CF v2 API.
         # --build-service-account eliminates cloudbuild.builds.get,

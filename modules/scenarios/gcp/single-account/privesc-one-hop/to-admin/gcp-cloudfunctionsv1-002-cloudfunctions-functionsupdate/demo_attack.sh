@@ -5,8 +5,12 @@
 # Attack: an existing 1st-gen Cloud Function (deployed by Terraform) runs as the
 # privileged target_sa and builds as a separate minimal build_sa. starting_sa
 # holds iam.serviceAccounts.actAs on BOTH (target_sa + build_sa) plus
-# cloudfunctions.functions.update/.sourceCodeSet/.call at the project level
-# (via minimal custom roles). It REPLACES the victim function's benign code with
+# cloudfunctions.functions.update/.call at the project level (via minimal
+# custom roles). cloudfunctions.functions.sourceCodeSet (used below to stage the
+# replacement source via generateUploadUrl) is helpful, not strictly required —
+# an attacker can instead host the source archive in their own GCS bucket and
+# pass it as the function source, skipping generateUploadUrl.
+# It REPLACES the victim function's benign code with
 # a metadata-token exfiltrator, keeping target_sa attached, then invokes the
 # function via the CallFunction API to steal target_sa's OAuth access token and
 # uses the raw token directly against Google REST APIs to prove it now holds
@@ -423,7 +427,7 @@ echo "   server, and used that raw token to read the CTF flag directly"
 
 echo -e "\n${YELLOW}Attack Path:${NC}"
 echo "  $STARTING_SA_EMAIL"
-echo "    -> (iam.serviceAccounts.actAs on target_sa AND build_sa + cloudfunctions.functions.update/.sourceCodeSet/.call — THE VULNERABILITY)"
+echo "    -> (iam.serviceAccounts.actAs on target_sa AND build_sa + cloudfunctions.functions.update/.call — THE VULNERABILITY; .sourceCodeSet is helpful, substitutable by an attacker-owned GCS source bucket)"
 echo "    -> existing gen1 Cloud Function '$VICTIM_FUNCTION_NAME' code replaced, still running as $TARGET_SA_EMAIL"
 echo "    -> exfiltrated OAuth access token (via metadata server, returned by CallFunction)"
 echo "    -> (roles/owner on project $PROJECT_ID)"
