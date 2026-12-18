@@ -33,8 +33,6 @@ attack_path:
 # =============================================================================
 # PERMISSIONS
 #
-# NOTE: Phase A intentionally lists a BROAD candidate set. scenario-permission-
-# isolator-gcp will trim/reclassify these against the live deployment in Phase B.
 # The required cloudtasks.tasks.create grant is RESOURCE-SCOPED on the queue (not
 # project level) — the terraform builder binds it on the queue resource.
 # =============================================================================

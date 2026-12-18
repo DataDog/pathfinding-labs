@@ -5,8 +5,8 @@ schema_version: "1.2.0"
 name: "gcp-compute-002-iam-serviceaccountsactas+compute-instancesreset"
 title: "Compute Engine Running VM Metadata Inject + Reset with actAs to Admin"
 description: "A service account with iam.serviceAccounts.actAs on the service account attached to an existing RUNNING Compute Engine VM, plus compute.instances.setMetadata and compute.instances.reset on that VM, can inject a startup script into the instance's metadata and then hard-reboot it. On reboot the injected script runs as root and reads the attached SA's OAuth2 token from the GCE metadata endpoint (reachable only from inside the VM). In this self-contained lab the script uses that token AS the target SA to call cloudresourcemanager.googleapis.com projects.setIamPolicy, granting the starting SA roles/owner (an on-VM IAM mutation, no external callback). The starting SA then reads the CTF flag with its own newly-elevated credentials. This is the existing-actas variant: the VM and its privileged SA already exist; the attacker modifies metadata on the existing resource rather than creating a new VM. actAs is enforced asynchronously at setMetadata time; the setMetadata call needs the current metadata fingerprint."
-cost_estimate: "Create/mo"
-cost_estimate_when_demo_executed: "Create/mo"
+cost_estimate: "$8/mo"
+cost_estimate_when_demo_executed: "$8/mo"
 pathfinding-cloud-id: "gcp-compute-002"
 
 # =============================================================================
@@ -33,8 +33,6 @@ attack_path:
 # =============================================================================
 # PERMISSIONS
 #
-# NOTE: Phase A intentionally lists a BROAD candidate set. scenario-permission-
-# isolator-gcp will trim/reclassify these against the live deployment in Phase B.
 # =============================================================================
 permissions:
   required:

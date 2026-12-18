@@ -5,8 +5,8 @@ schema_version: "1.2.0"
 name: "gcp-compute-003-iam-serviceaccountsactas+compute-instancesstart"
 title: "Compute Engine Stopped VM Metadata Inject + Start with actAs to Admin"
 description: "A service account with iam.serviceAccounts.actAs on the service account attached to an existing STOPPED (TERMINATED) Compute Engine VM, plus compute.instances.setMetadata and compute.instances.start on that VM, can inject a startup script into the instance's metadata and then start it. On boot the injected script runs as root and reads the attached SA's OAuth2 token from the GCE metadata endpoint (reachable only from inside the VM). In this self-contained lab the script uses that token AS the target SA to call cloudresourcemanager.googleapis.com projects.setIamPolicy, granting the starting SA roles/owner (an on-VM IAM mutation, no external callback). The starting SA then reads the CTF flag with its own newly-elevated credentials. This is the stopped-instance existing-actas variant of gcp-compute-002: compute.instances.start requires the instance to be in TERMINATED/SUSPENDED state and, unlike reset, causes no service interruption (the VM was already stopped). actAs is enforced asynchronously at setMetadata time."
-cost_estimate: "Create/mo"
-cost_estimate_when_demo_executed: "Create/mo"
+cost_estimate: "$1/mo"
+cost_estimate_when_demo_executed: "$7/mo"
 pathfinding-cloud-id: "gcp-compute-003"
 
 # =============================================================================
@@ -33,8 +33,6 @@ attack_path:
 # =============================================================================
 # PERMISSIONS
 #
-# NOTE: Phase A intentionally lists a BROAD candidate set. scenario-permission-
-# isolator-gcp will trim/reclassify these against the live deployment in Phase B.
 # =============================================================================
 permissions:
   required:

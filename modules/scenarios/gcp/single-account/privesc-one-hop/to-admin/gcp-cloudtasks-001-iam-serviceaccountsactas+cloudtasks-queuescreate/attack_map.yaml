@@ -39,8 +39,8 @@ attackMap:
         body is a setIamPolicy request that grants starting_sa `roles/owner` on the project.
 
         Unlike Cloud Build, Cloud Tasks' oauthToken mechanism does NOT expose the minted
-        token to the attacker, and the HTTP response is discarded. The attack's value is
-        the IAM mutation the task performs, not the token itself. Unlike Cloud Scheduler,
+        token to the attacker, and the HTTP response is never returned. The attack's value
+        is the IAM mutation the task performs, not the token itself. Unlike Cloud Scheduler,
         no cron schedule is needed — the task dispatches immediately on creation.
 
     - id: target-sa
@@ -87,8 +87,8 @@ attackMap:
         to call `setIamPolicy`, mutating the project's IAM policy AS target_sa.
       hints:
         - "iam.serviceAccounts.actAs on a service account lets you use that identity in services that check actAs at creation time — the GCP analog of AWS iam:PassRole. Cloud Tasks' oauthToken requires actAs on the serviceAccountEmail specified. The task target must be on a googleapis.com domain."
-        - "The Cloud Tasks service agent (service-PROJECT_NUMBER@gcp-sa-cloudtasks.iam.gserviceaccount.com) is granted roles/cloudtasks.serviceAgent automatically when the Cloud Tasks API is enabled. This role lets the service agent mint tokens for any SA in the project to authenticate the task's HTTP call — no explicit grant needed."
-        - "The task body is base64-encoded and sent as the HTTP request body to the target URI. For a setIamPolicy call, it must decode to a JSON object with a 'policy' field containing the modified IAM policy. Read the current policy first with gcloud projects get-iam-policy, then add your SA to roles/owner. Unlike Cloud Scheduler, there is no cron schedule — the task dispatches immediately."
+        - "The Cloud Tasks service agent (service-PROJECT_NUMBER@gcp-sa-cloudtasks.iam.gserviceaccount.com) is granted roles/cloudtasks.serviceAgent automatically when the Cloud Tasks API is enabled. This role lets the service agent mint tokens for any SA in the project to authenticate the task's HTTP call — no explicit grant needed. Create the queue first, then enqueue the task; a freshly created queue starts RUNNING and dispatches the task immediately, so no cron schedule or force-run is required."
+        - "The task body is base64-encoded and sent as the HTTP request body to the target URI. For a setIamPolicy call, it must decode to a JSON object with a 'policy' field containing the modified IAM policy. Read the current policy first with gcloud projects get-iam-policy, then add your SA to roles/owner. Browse to https://pathfinding.cloud/paths/gcp/gcp-cloudtasks-001 for technique details."
       commands:
         - description: "Create a Cloud Tasks queue to dispatch the malicious task from"
           command: "gcloud tasks queues create pl-ct001-attack-queue --location={region} --impersonate-service-account=pl-prod-ct001-start@{project_id}.iam.gserviceaccount.com"

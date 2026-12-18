@@ -27,8 +27,8 @@ Your objective is to learn how to exploit a privilege escalation vulnerability t
 
 **Required** (`pl-prod-ct001-start`):
 - `iam.serviceAccounts.actAs` on `//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-ct001-target@{project_id}.iam.gserviceaccount.com` -- Cloud Tasks enforces actAs at task creation time when a custom service account is specified via `httpRequest.oauthToken.serviceAccountEmail` (the GCP analog of `iam:PassRole`; `actas_required`)
-- `cloudtasks.queues.create` on `//cloudtasks.googleapis.com/projects/{project_id}` -- create a new Cloud Tasks queue to dispatch the task from
-- `cloudtasks.tasks.create` on `//cloudtasks.googleapis.com/projects/{project_id}` -- enqueue the HTTP task on the queue, the core of the technique
+- `cloudtasks.queues.create` on `//cloudtasks.googleapis.com/projects/{project_id}` -- create a new Cloud Tasks queue to dispatch the task from, the first half of the technique
+- `cloudtasks.tasks.create` on `//cloudtasks.googleapis.com/projects/{project_id}` -- enqueue the HTTP task on the queue, the second half of the technique; on the newly created queue the creator implicitly has this via the project-level grant
 
 **Helpful** (`pl-prod-ct001-start`):
 - `cloudtasks.queues.get` -- read the queue after creation to confirm it is in RUNNING state
@@ -96,10 +96,10 @@ The script will:
 3. Build the `setIamPolicy` request body by reading the current project IAM policy with your deployer ADC and adding the starting service account to `roles/owner`, preserving existing bindings
 4. Create a Cloud Tasks queue `pl-ct001-attack-queue-{resource_suffix}` as the starting service account
 5. Enqueue an HTTP task `pl-ct001-attack-task-{resource_suffix}` targeting `https://cloudresourcemanager.googleapis.com/v1/projects/{project_id}:setIamPolicy` with `oauthToken.serviceAccountEmail` set to the target service account (actAs is checked here)
-6. Wait for the task to dispatch (immediately — no cron schedule) and poll the project IAM policy until the starting service account appears in `roles/owner`
+6. Wait for the task to dispatch (immediately -- no cron schedule) and poll the project IAM policy until the starting service account appears in `roles/owner`
 7. Read the CTF flag from Secret Manager using the starting service account's own (newly elevated) credentials -- no stolen token is involved
 
-A note on why the demo mutates IAM instead of stealing a token: Cloud Tasks' `oauthToken` mechanism only allows task target URIs on `googleapis.com` domains, so the task cannot send anything to an attacker-controlled endpoint, and Cloud Tasks discards the target's HTTP response, so the minted token and any response body never reach the attacker. The value of the task is the action it performs as the target, which here is a `setIamPolicy` call. (Cloud Tasks also supports an `oidcToken` variant that can reach arbitrary HTTPS endpoints — covered by `gcp-cloudtasks-002`'s discussion and the pathfinding.cloud path notes.)
+A note on why the demo mutates IAM instead of stealing a token: Cloud Tasks' `oauthToken` mechanism only allows task target URIs on `googleapis.com` domains, so the task cannot send anything to an attacker-controlled endpoint, and the HTTP response from the task's target is never returned to the attacker, so the minted token and any response body never reach the attacker. The value of the task is the action it performs as the target, which here is a `setIamPolicy` call.
 
 #### Resources Created by Attack Script
 
@@ -169,7 +169,7 @@ plabs apply
 - **Never co-locate `iam.serviceAccounts.actAs` on a privileged service account with Cloud Tasks create permissions**: Treat the pairing as a single toxic combination, like AWS `iam:PassRole` plus a create-with-role permission.
 - **Apply least privilege to service accounts that tasks run as**: A task identity that only needs to call one API should not hold `roles/owner` or `resourcemanager.projects.setIamPolicy`.
 - **Restrict actAs grants**: Prefer SA-scoped bindings with IAM Conditions over project-wide `roles/iam.serviceAccountUser`, and remove unused grants surfaced by IAM Recommender.
-- **Audit queue-level IAM policies**: `cloudtasks.tasks.create` can be granted on an individual queue resource, not just at project level — audit those grants as carefully as project IAM (this is the lower-privilege `gcp-cloudtasks-002` variant).
+- **Audit queue-level IAM policies**: `cloudtasks.tasks.create` can be granted on an individual queue resource, not just at project level -- audit those grants as carefully as project IAM.
 - **Disable the Cloud Tasks API in projects that do not use it**: Removes the task-creation primitive entirely.
 - **Model custom roles in CSPM and graph tooling**: This scenario's whole attack surface lives in custom roles; detection keyed on predefined role membership misses it.
 

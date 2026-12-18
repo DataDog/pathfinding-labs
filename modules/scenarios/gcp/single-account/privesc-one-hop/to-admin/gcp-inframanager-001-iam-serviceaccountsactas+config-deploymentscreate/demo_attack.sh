@@ -223,18 +223,13 @@ echo ""
 #
 # main.tf contains a null_resource with a local-exec provisioner that runs
 # inside the Cloud Build container (authenticated as target_sa) at apply time.
-# The provisioner reads target_sa's token from the GCE metadata endpoint,
-# reads the current project IAM policy, appends starting_sa to roles/owner
-# (preserving existing bindings via a base64-embedded python3 helper so HCL
-# heredoc indentation never mangles python whitespace), then setIamPolicy.
 #
 # Infrastructure Manager manages its own Terraform state and REJECTS a backend
 # block in the blueprint ("blueprint invalid: found backend config in main.tf:
 # expected none", confirmed on a live apply), so the generated main.tf declares
 # NO terraform/backend block. IM's state backend runs as target_sa and uses
 # config.deployments.getState/updateState/getLock for its own locking.
-echo -e "${YELLOW}Step 3: Building the attacker Terraform config (on-container setIamPolicy as target_sa)${NC}"
-
+#
 # The blueprint is a single null_resource whose local-exec runs inside the IM
 # Cloud Build container (authenticated as target_sa). It reads target_sa's token
 # from the GCE metadata endpoint, reads the current project IAM policy, appends
@@ -501,14 +496,10 @@ echo -e "\n${YELLOW}Flag:${NC} $FLAG_VALUE"
 
 echo -e "\n${YELLOW}Attack Summary:${NC}"
 echo "1. ADC identity ($DEPLOYER_EMAIL) acted as $STARTING_SA_EMAIL, which used its"
-echo "   config.deployments.create + actAs grant on $TARGET_SA_EMAIL to create an"
-echo "   Infrastructure Manager deployment pinned to run as $TARGET_SA_EMAIL"
-echo "2. IM launched a Cloud Build container as $TARGET_SA_EMAIL and ran the attacker's"
-echo "   Terraform; a local-exec provisioner read target_sa's token from the container's"
-echo "   metadata endpoint and called projects.setIamPolicy AS target_sa (token never left"
-echo "   the container)"
-echo "3. The setIamPolicy call added $STARTING_SA_EMAIL to roles/owner"
-echo "4. starting_sa read the CTF flag using its own (newly elevated) credentials"
+echo "   config.deployments.create + actAs grant on $TARGET_SA_EMAIL to create an IM"
+echo "   deployment that ran attacker Terraform as $TARGET_SA_EMAIL (roles/owner), whose"
+echo "   on-container setIamPolicy granted $STARTING_SA_EMAIL roles/owner, which it then"
+echo "   used to read the CTF flag"
 echo ""
 echo -e "${YELLOW}Why self-contained:${NC}"
 echo "   The attacker never receives target_sa's token — the IAM mutation happens"

@@ -1,0 +1,125 @@
+attackMap:
+  nodes:
+    - id: starting-principal
+      label: "Starting Service Account"
+      type: principal
+      subType: service-account
+      arn: "//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-cmp001-start@{project_id}.iam.gserviceaccount.com"
+      access:
+        type: assumed-breach-credentials
+      description: >
+        You have gained access to this principal's GCP credentials. These could have
+        been obtained through many real-world vectors: phishing a developer and gaining
+        access to their workstation, compromising a CI/CD pipeline that deploys on
+        behalf of this service account, exploiting a vulnerable workload running with
+        this service account attached, or discovering a service account key in a public
+        repository.
+
+        This service account holds no project-level roles of its own beyond two minimal
+        custom roles: one delivering `iam.serviceAccounts.actAs`, bound directly on one
+        other service account in the project (and nowhere else), and a second delivering
+        the Compute Engine VM-create permissions (`compute.instances.create`,
+        `compute.instances.setServiceAccount`, `compute.instances.setMetadata`,
+        `compute.disks.create`, `compute.subnetworks.use`, `compute.subnetworks.useExternalIp`)
+        at the project level — never a bundling predefined role.
+
+    - id: attacker-vm
+      label: "Attacker VM"
+      type: resource
+      subType: compute-instance
+      arn: "//compute.googleapis.com/projects/{project_id}/zones/{zone}/instances/pl-cmp001-attack-vm-{suffix}"
+      description: >
+        A new Compute Engine VM created with the privileged target service account
+        attached (via the `serviceAccounts` field of `instances.insert`) and a root
+        `startup-script` in its metadata. On boot the startup script runs as root and
+        reads the attached SA's OAuth2 access token from the GCE metadata endpoint
+        (`http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token`),
+        which is reachable only from inside the VM and never exposed to the attacker.
+
+        The script then uses that token AS the target service account to read the
+        current project IAM policy and call `cloudresourcemanager.googleapis.com`
+        `projects.setIamPolicy`, adding the starting service account to `roles/owner`.
+        Because the token is used on the VM and the win is an IAM mutation, no
+        attacker-controlled callback endpoint is required — the attack is self-contained.
+
+    - id: target-sa
+      label: "Privileged Service Account"
+      type: principal
+      subType: service-account
+      isAdmin: true
+      arn: "//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-cmp001-target@{project_id}.iam.gserviceaccount.com"
+      description: >
+        This service account holds `roles/owner` on the project — full administrative
+        control, including `resourcemanager.projects.setIamPolicy`. When attached to the
+        attacker's VM, its OAuth token is available at the VM's metadata endpoint, and
+        the root startup script uses that token to act as this SA. `roles/owner` also
+        natively includes `secretmanager.versions.access`, which is how the escalated
+        starting SA is ultimately able to read the flag.
+
+    - id: ctf-flag
+      label: "CTF Flag"
+      type: resource
+      subType: secret-manager-secret
+      isTarget: true
+      arn: "//secretmanager.googleapis.com/projects/{project_id}/secrets/pl-gcp-compute-001-flag/versions/latest"
+      description: >
+        The CTF flag for this scenario, stored as the latest version of a Secret Manager
+        secret. After the VM's startup script grants the starting service account
+        `roles/owner`, the starting SA can read this secret using its own (newly elevated)
+        credentials. No token exfiltration is involved — the flag read uses the starting
+        SA's own bearer token, not a stolen one.
+
+  edges:
+    - from: starting-principal
+      to: attacker-vm
+      label: "compute.instances.create + iam.serviceAccounts.actAs"
+      description: >
+        The starting service account holds `iam.serviceAccounts.actAs` on the privileged
+        target service account (SA-scoped via a minimal custom role) plus the Compute
+        Engine VM-create permissions at the project level. This is the GCP analog of AWS
+        `iam:PassRole` + `ec2:RunInstances`: attaching the target SA to the VM via the
+        `serviceAccounts` field is what `actAs` authorizes.
+
+        The VM is created with a root `startup-script` that reads the attached SA's token
+        from the GCE metadata endpoint and calls `setIamPolicy` as the target SA to grant
+        the starting SA `roles/owner`. Note the enforcement split: `setServiceAccount` and
+        `setMetadata` are checked synchronously in the create body, while `actAs` is
+        enforced asynchronously — the insert returns `RUNNING` and the zone operation
+        fails later if `actAs` is missing.
+      hints:
+        - "iam.serviceAccounts.actAs on a service account lets you attach that identity to compute you create — the GCP analog of AWS iam:PassRole. Attach the target SA to a new VM via the serviceAccounts field of instances.insert and give the VM --scopes=cloud-platform so the attached token is unrestricted."
+        - "The attached SA's OAuth token is only reachable from inside the VM, at http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token (with the Metadata-Flavor: Google header). Rather than exfiltrate it, put a root startup-script in the VM metadata that reads the token and performs the privileged action on the VM itself."
+        - "Have the startup script read the current project IAM policy, append your starting SA to roles/owner (preserve the existing bindings), and POST it back to cloudresourcemanager.googleapis.com/v1/projects/PROJECT_ID:setIamPolicy as the target SA. With the raw instances.insert API, actAs is enforced asynchronously — poll the zone operation to DONE and check for an error."
+        - "Browse to https://pathfinding.cloud/paths/gcp/gcp-compute-001 for technique details."
+      commands:
+        - description: "Create a VM with target_sa attached and a root startup script that grants starting_sa roles/owner (startup script file prepared beforehand)"
+          command: "gcloud compute instances create pl-cmp001-attack-vm --zone={zone} --machine-type=e2-micro --image-family=debian-12 --image-project=debian-cloud --service-account=pl-prod-cmp001-target@{project_id}.iam.gserviceaccount.com --scopes=cloud-platform --metadata-from-file=startup-script=/tmp/startup.sh --impersonate-service-account=pl-prod-cmp001-start@{project_id}.iam.gserviceaccount.com --project={project_id}"
+
+    - from: attacker-vm
+      to: target-sa
+      label: "Startup script reads target_sa token from GCE metadata"
+      description: >
+        When the VM boots, the root startup script reads the attached target service
+        account's OAuth2 access token from the GCE metadata endpoint and uses it to
+        authenticate the `setIamPolicy` call. The Cloud Resource Manager API processes
+        the request as a call from target_sa, which holds `roles/owner` including
+        `resourcemanager.projects.setIamPolicy`.
+      hints: []
+      commands: []
+
+    - from: target-sa
+      to: ctf-flag
+      label: "setIamPolicy grants starting_sa roles/owner; starting_sa reads flag"
+      description: >
+        The on-VM `setIamPolicy` call adds the starting service account to `roles/owner`
+        at the project level. After IAM propagates (~30-120s), the starting SA can read any
+        Secret Manager secret in the project using its own credentials. The flag read uses
+        the starting SA's own bearer token — no token exfiltration occurred.
+      hints:
+        - "After the VM boots and the startup script fires, wait for the IAM binding to propagate (~30-120s). Use 'gcloud projects get-iam-policy PROJECT_ID' to verify the starting SA now appears in roles/owner bindings before testing."
+        - "Read the flag using the starting SA's own impersonated credentials — no stolen token is needed since the starting SA is now roles/owner, which natively includes secretmanager.versions.access."
+      commands:
+        - description: "Verify starting_sa has roles/owner after the startup script runs"
+          command: "gcloud projects get-iam-policy {project_id} --format=json | jq '.bindings[] | select(.role == \"roles/owner\")'"
+        - description: "Read the CTF flag using starting_sa's own (newly elevated) credentials"
+          command: "gcloud secrets versions access latest --secret=pl-gcp-compute-001-flag --project={project_id} --impersonate-service-account=pl-prod-cmp001-start@{project_id}.iam.gserviceaccount.com"

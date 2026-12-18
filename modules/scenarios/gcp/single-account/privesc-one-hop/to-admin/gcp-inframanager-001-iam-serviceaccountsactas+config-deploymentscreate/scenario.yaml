@@ -5,8 +5,8 @@ schema_version: "1.2.0"
 name: "gcp-inframanager-001-iam-serviceaccountsactas+config-deploymentscreate"
 title: "Infrastructure Manager Deployment Create with actAs to Admin (Cloud Build IMDS)"
 description: "A service account with iam.serviceAccounts.actAs on a privileged service account and config.deployments.create can create an Infrastructure Manager deployment that runs an attacker-supplied Terraform configuration in a Google-managed Cloud Build container authenticated as the target SA. A Terraform local-exec provisioner in that config runs inside the container, reads the target SA's OAuth2 token from the Cloud Build GCE metadata endpoint, and — in this self-contained lab — calls cloudresourcemanager.googleapis.com projects.setIamPolicy AS the target SA to grant the starting SA roles/owner (an on-container IAM mutation, no external callback). The starting SA then reads the CTF flag with its own newly-elevated credentials. This path has two hard prerequisites the attacker CANNOT satisfy alone (provisioned by the lab): (1) the Infrastructure Manager service agent (service-PROJECT_NUMBER@gcp-sa-config.iam.gserviceaccount.com) must hold iam.serviceAccounts.actAs on the target SA, and (2) the target SA must hold config.deployments.getState/updateState/getLock at project level (the IM state backend sidecar runs as the target SA). The attacker must also pre-stage malicious Terraform in a GCS source bucket and grant the target SA roles/storage.admin on an artifacts bucket."
-cost_estimate: "Create/mo"
-cost_estimate_when_demo_executed: "Create/mo"
+cost_estimate: "$0/mo"
+cost_estimate_when_demo_executed: "$0/mo"
 pathfinding-cloud-id: "gcp-inframanager-001"
 
 # =============================================================================
@@ -33,9 +33,6 @@ attack_path:
 # =============================================================================
 # PERMISSIONS
 #
-# NOTE: Phase A intentionally lists a BROAD candidate ATTACKER set. scenario-
-# permission-isolator-gcp will trim/reclassify against the live deployment in
-# Phase B. The lab-side PREREQUISITES below are NOT attacker permissions — they
 # are provisioned by Terraform on the IM service agent and the target SA.
 # =============================================================================
 permissions:

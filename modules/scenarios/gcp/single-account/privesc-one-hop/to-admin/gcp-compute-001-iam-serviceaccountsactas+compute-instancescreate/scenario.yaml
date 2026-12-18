@@ -5,8 +5,8 @@ schema_version: "1.2.0"
 name: "gcp-compute-001-iam-serviceaccountsactas+compute-instancescreate"
 title: "Compute Engine VM Create with actAs to Admin (SA Token via Metadata)"
 description: "A service account with iam.serviceAccounts.actAs on a privileged service account plus the Compute Engine VM-creation permissions can create a new VM with the privileged SA attached and a startup script that runs as root on boot. The startup script reads the attached SA's OAuth2 access token from the GCE metadata endpoint (reachable only from inside the VM) and uses it AS the target SA. In this self-contained lab the startup script calls cloudresourcemanager.googleapis.com projects.setIamPolicy as the target SA to grant the starting SA roles/owner — an on-VM IAM mutation rather than an external token exfiltration — so no attacker-controlled callback endpoint is required. The starting SA then reads the CTF flag with its own newly-elevated credentials. iam.serviceAccounts.actAs is enforced asynchronously at VM create time (the insert returns RUNNING but the operation fails if actAs is absent); compute.instances.setServiceAccount and compute.instances.setMetadata are enforced synchronously in the create body."
-cost_estimate: "Create/mo"
-cost_estimate_when_demo_executed: "Create/mo"
+cost_estimate: "$0/mo"
+cost_estimate_when_demo_executed: "$0/mo"
 pathfinding-cloud-id: "gcp-compute-001"
 
 # =============================================================================
@@ -33,8 +33,6 @@ attack_path:
 # =============================================================================
 # PERMISSIONS
 #
-# NOTE: Phase A intentionally lists a BROAD candidate set. scenario-permission-
-# isolator-gcp will trim and reclassify these against the live deployment before
 # documentation (Phase C). Treat required/helpful split below as provisional.
 # =============================================================================
 permissions:
@@ -56,20 +54,20 @@ permissions:
           purpose: "Enforced synchronously by instances.insert when the create body includes a metadata field (the startup script lives here)"
         - permission: "compute.disks.create"
           resource: "//compute.googleapis.com/projects/{project_id}"
-          purpose: "Create the boot disk for the new VM (candidate plumbing — isolator to confirm whether it belongs in the technique name)"
+          purpose: "Create the boot disk for the new VM instance — enforced on the caller by instances.insert"
         - permission: "compute.subnetworks.use"
           resource: "//compute.googleapis.com/projects/{project_id}"
-          purpose: "Attach the VM to a VPC subnetwork (candidate plumbing — isolator to confirm whether it belongs in the technique name)"
+          purpose: "Attach the VM to a VPC subnetwork — enforced on the caller by instances.insert"
         - permission: "compute.subnetworks.useExternalIp"
           resource: "//compute.googleapis.com/projects/{project_id}"
-          purpose: "Assign an external IP (candidate plumbing — only needed if the VM needs external egress; the on-VM setIamPolicy win may not require it. Isolator to confirm)"
+          purpose: "Assign an external IP so the on-VM script can reach googleapis.com; droppable if the VM uses Private Google Access / Cloud NAT for egress instead"
 
   helpful:
     - principal: "pl-prod-cmp001-start"
       principal_type: "service-account"
       permissions:
         - permission: "compute.instances.get"
-          purpose: "Used by gcloud to display the instance after creation; the instances.insert API does not require it"
+          purpose: "Required by gcloud compute instances create only — not needed with the raw compute.instances.insert API: gcloud GETs the instance after creation to display it"
         - permission: "compute.instances.list"
           purpose: "Enumerate existing VM instances in the project for context"
         - permission: "compute.zones.list"
