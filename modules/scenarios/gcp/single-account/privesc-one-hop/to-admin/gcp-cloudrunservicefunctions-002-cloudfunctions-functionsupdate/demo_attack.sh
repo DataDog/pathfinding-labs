@@ -2,10 +2,13 @@
 
 # Demo script for gcp-cloudrunservicefunctions-002-cloudfunctions-functionsupdate
 #
-# Attack: starting_sa holds cloudfunctions.functions.update +
-# cloudfunctions.functions.sourceCodeSet + run.routes.invoke at the project
-# level (via a minimal custom role), AND iam.serviceAccounts.actAs on
-# target_sa (via a minimal actAs custom role granting only that permission).
+# Attack: starting_sa holds cloudfunctions.functions.update + run.routes.invoke
+# at the project level (via a minimal custom role), AND iam.serviceAccounts.actAs
+# on target_sa (via a minimal actAs custom role granting only that permission).
+# cloudfunctions.functions.sourceCodeSet (used below to stage the replacement
+# source via generateUploadUrl) is helpful, not strictly required — an attacker
+# can instead host the source archive in their own GCS bucket and pass it as the
+# function source, skipping generateUploadUrl.
 #
 # The victim function is already deployed by Terraform, running AS target_sa
 # (roles/owner), with a benign hello-world handler. The attacker replaces
@@ -23,9 +26,12 @@
 #       resourcemanager.projects.get     — unconditional project preflight
 #
 #   --api-only: uses the raw Cloud Functions v2 REST API via curl. Requires
-#     only the true minimum permissions (functions.update + sourceCodeSet +
-#     operations.get + run.routes.invoke + actAs) — no gcloud overhead at all.
-#     Demonstrates the exact minimal permission surface of the attack.
+#     only the true minimum permissions (functions.update + run.routes.invoke +
+#     actAs) — no gcloud overhead at all. This demo also uses sourceCodeSet (to
+#     stage source via generateUploadUrl) and operations.get, but both are
+#     helpful, not strictly required: sourceCodeSet is substitutable by hosting
+#     the source archive in an attacker-owned GCS bucket. Demonstrates the
+#     minimal permission surface of the attack.
 #
 # Credential model (no static SA keys):
 #   Terraform granted YOUR ADC identity serviceAccountTokenCreator on starting_sa.
@@ -265,8 +271,10 @@ echo -e "${GREEN}✓ Built malicious function source (entry point: $ENTRY_POINT)
 # remain as irreducible gcloud overhead.
 #
 # --api-only mode: uses the Cloud Functions v2 REST API directly via curl.
-# Requires only functions.update + sourceCodeSet + operations.get + actAs —
-# no gcloud overhead at all. ACCESS_TOKEN was minted in Step 3.
+# Requires only functions.update + actAs — no gcloud overhead at all. (This demo
+# also uses sourceCodeSet to stage source via generateUploadUrl and operations.get,
+# but both are helpful, not required: sourceCodeSet is substitutable by an
+# attacker-owned GCS source bucket.) ACCESS_TOKEN was minted in Step 3.
 echo -e "${YELLOW}Step 5: [EXPLOIT] Updating victim function code to exfiltrate target_sa's token${NC}"
 
 if $USE_GCLOUD; then
@@ -566,7 +574,7 @@ echo "   used that raw token to read the CTF flag via Secret Manager REST API"
 
 echo -e "\n${YELLOW}Attack Path:${NC}"
 echo "  $STARTING_SA_EMAIL"
-echo "    -> (cloudfunctions.functions.update + .sourceCodeSet + iam.serviceAccounts.actAs — THE VULNERABILITY)"
+echo "    -> (cloudfunctions.functions.update + iam.serviceAccounts.actAs — THE VULNERABILITY; .sourceCodeSet is helpful, substitutable by an attacker-owned GCS source bucket)"
 echo "    -> updated code inside '$VICTIM_FUNCTION_NAME' (SA unchanged: $TARGET_SA_EMAIL)"
 echo "    -> exfiltrated OAuth access token (via metadata server)"
 echo "    -> (roles/owner on project $PROJECT_ID)"

@@ -59,13 +59,14 @@ permissions:
           purpose: "Re-attach the separate minimal build SA (buildConfig.serviceAccount) on the code update — gen2 re-checks actAs on the existing build SA when the rebuild runs"
         - permission: "cloudfunctions.functions.update"
           resource: "//cloudfunctions.googleapis.com/projects/{project_id}/locations/-/functions/{function_name}"
-        - permission: "cloudfunctions.functions.sourceCodeSet"
-          resource: "//cloudfunctions.googleapis.com/projects/{project_id}/locations/-/functions/{function_name}"
 
   helpful:
     - principal: "pl-prod-cf002-start"
       principal_type: "service-account"
       permissions:
+        - permission: "cloudfunctions.functions.sourceCodeSet"
+          resource: "//cloudfunctions.googleapis.com/projects/{project_id}/locations/-/functions/{function_name}"
+          purpose: "Obtain a signed upload URL (generateUploadUrl) to stage the function source. NOT strictly required — an attacker can instead host the source archive in their own GCS bucket and pass it as the function source, skipping generateUploadUrl."
         - permission: "cloudfunctions.operations.get"
           purpose: "Polls the async LRO returned by UpdateFunction to know when the new revision is active — not strictly required, since the startup thread exfiltrates the token before the LRO completes; you can wait a fixed interval instead"
         - permission: "cloudfunctions.functions.get"

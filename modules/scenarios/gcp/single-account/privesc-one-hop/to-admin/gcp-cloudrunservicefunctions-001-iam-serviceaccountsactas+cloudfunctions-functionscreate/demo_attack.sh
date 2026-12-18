@@ -4,8 +4,12 @@
 #
 # Attack: starting_sa holds iam.serviceAccounts.actAs on BOTH target_sa (runtime)
 # and a separate minimal build_sa (Cloud Build build identity), plus
-# cloudfunctions.functions.create/.sourceCodeSet + run.routes.invoke at the project level
-# (via a minimal custom role). It deploys a malicious 2nd-gen Cloud Function
+# cloudfunctions.functions.create + run.routes.invoke at the project level
+# (via a minimal custom role). cloudfunctions.functions.sourceCodeSet (used below
+# to stage source via generateUploadUrl) is helpful, not strictly required — an
+# attacker can instead host the source archive in their own GCS bucket and pass
+# it as the function source, skipping generateUploadUrl.
+# It deploys a malicious 2nd-gen Cloud Function
 # that runs AS target_sa, queries the local metadata server from inside that
 # function's runtime to exfiltrate target_sa's OAuth access token, then calls
 # the function to trigger the exfiltration and uses the raw stolen token
@@ -26,9 +30,11 @@
 #     These are included in starting_sa's gcloud-mechanic custom role by Terraform.
 #
 #   --api-only: uses the raw Cloud Functions v2 REST API via curl. Requires
-#     only the true minimum permissions (functions.create + sourceCodeSet +
-#     actAs) — no Cloud Build or IAM policy lookup. Demonstrates the exact
-#     minimal permission surface of the attack.
+#     only the true minimum permissions (functions.create + actAs) — no Cloud
+#     Build or IAM policy lookup. This demo also uses sourceCodeSet (to stage
+#     source via generateUploadUrl), but that is helpful, not strictly required:
+#     it is substitutable by hosting the source archive in an attacker-owned GCS
+#     bucket. Demonstrates the minimal permission surface of the attack.
 #
 # Credential model (no static SA keys):
 #   Terraform granted YOUR ADC identity serviceAccountTokenCreator on starting_sa.
@@ -241,8 +247,9 @@ echo -e "${GREEN}✓ Built malicious function source (entry point: $ENTRY_POINT)
 # access, so the exfil function is never public.
 #
 # --api-only mode: uses the Cloud Functions v2 REST API directly via curl.
-# Requires only functions.create + sourceCodeSet + actAs — no Cloud Build or
-# IAM policy reads.
+# Requires only functions.create + actAs — no Cloud Build or IAM policy reads.
+# (This demo also uses sourceCodeSet to stage source via generateUploadUrl, but
+# that is helpful, not required: substitutable by an attacker-owned GCS source bucket.)
 echo -e "${YELLOW}Step 4: [EXPLOIT] Deploying malicious Cloud Function to run as target SA${NC}"
 
 # Cloud Run URI for invocation in step 5.
@@ -562,7 +569,7 @@ echo "   server, and used that raw token to read the CTF flag directly"
 
 echo -e "\n${YELLOW}Attack Path:${NC}"
 echo "  $STARTING_SA_EMAIL"
-echo "    -> (iam.serviceAccounts.actAs on target_sa AND build_sa + cloudfunctions.functions.create/.sourceCodeSet + run.routes.invoke — THE VULNERABILITY)"
+echo "    -> (iam.serviceAccounts.actAs on target_sa AND build_sa + cloudfunctions.functions.create + run.routes.invoke — THE VULNERABILITY; .sourceCodeSet is helpful, substitutable by an attacker-owned GCS source bucket)"
 echo "    -> Cloud Function '$FUNCTION_NAME' deployed and running as $TARGET_SA_EMAIL"
 echo "    -> exfiltrated OAuth access token (via metadata server)"
 echo "    -> (roles/owner on project $PROJECT_ID)"
