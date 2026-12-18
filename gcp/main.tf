@@ -4,6 +4,10 @@ terraform {
       source  = "hashicorp/google"
       version = "~> 6.0"
     }
+    google-beta = {
+      source  = "hashicorp/google-beta"
+      version = "~> 6.0"
+    }
   }
 
   # Path is supplied at init time via `-backend-config=path=...` (plabs always
@@ -21,6 +25,12 @@ locals {
 }
 
 provider "google" {
+  alias   = "prod"
+  project = var.prod_project_id
+  region  = var.gcp_region
+}
+
+provider "google-beta" {
   alias   = "prod"
   project = var.prod_project_id
   region  = var.gcp_region
@@ -269,4 +279,95 @@ module "gcp_single_account_privesc_self_escalation_to_admin_gcp_iam_003_iam_role
   environment     = "prod"
   resource_suffix = random_string.resource_suffix.result
   flag_value      = lookup(var.scenario_flags, "gcp-iam-003-to-admin", "flag{MISSING}")
+}
+
+module "gcp_single_account_privesc_one_hop_to_admin_gcp_cloudtasks_001_iam_serviceaccountsactas_cloudtasks_queuescreate" {
+  count  = var.enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudtasks_001_iam_serviceaccountsactas_cloudtasks_queuescreate ? 1 : 0
+  source = "../modules/scenarios/gcp/single-account/privesc-one-hop/to-admin/gcp-cloudtasks-001-iam-serviceaccountsactas+cloudtasks-queuescreate"
+
+  providers = {
+    google.prod = google.prod
+  }
+
+  project_id      = var.prod_project_id
+  environment     = "prod"
+  resource_suffix = random_string.resource_suffix.result
+  region          = var.gcp_region
+  flag_value      = lookup(var.scenario_flags, "gcp-cloudtasks-001-to-admin", "flag{MISSING}")
+}
+
+module "gcp_single_account_privesc_one_hop_to_admin_gcp_compute_001_iam_serviceaccountsactas_compute_instancescreate" {
+  count  = var.enable_gcp_single_account_privesc_one_hop_to_admin_gcp_compute_001_iam_serviceaccountsactas_compute_instancescreate ? 1 : 0
+  source = "../modules/scenarios/gcp/single-account/privesc-one-hop/to-admin/gcp-compute-001-iam-serviceaccountsactas+compute-instancescreate"
+
+  providers = {
+    google.prod = google.prod
+  }
+
+  project_id      = var.prod_project_id
+  environment     = "prod"
+  resource_suffix = random_string.resource_suffix.result
+  region          = var.gcp_region
+  flag_value      = lookup(var.scenario_flags, "gcp-compute-001-to-admin", "flag{MISSING}")
+}
+
+module "gcp_single_account_privesc_one_hop_to_admin_gcp_compute_002_iam_serviceaccountsactas_compute_instancesreset" {
+  count  = var.enable_gcp_single_account_privesc_one_hop_to_admin_gcp_compute_002_iam_serviceaccountsactas_compute_instancesreset ? 1 : 0
+  source = "../modules/scenarios/gcp/single-account/privesc-one-hop/to-admin/gcp-compute-002-iam-serviceaccountsactas+compute-instancesreset"
+
+  providers = {
+    google.prod = google.prod
+  }
+
+  project_id      = var.prod_project_id
+  environment     = "prod"
+  resource_suffix = random_string.resource_suffix.result
+  region          = var.gcp_region
+  flag_value      = lookup(var.scenario_flags, "gcp-compute-002-to-admin", "flag{MISSING}")
+}
+
+module "gcp_single_account_privesc_one_hop_to_admin_gcp_compute_003_iam_serviceaccountsactas_compute_instancesstart" {
+  count  = var.enable_gcp_single_account_privesc_one_hop_to_admin_gcp_compute_003_iam_serviceaccountsactas_compute_instancesstart ? 1 : 0
+  source = "../modules/scenarios/gcp/single-account/privesc-one-hop/to-admin/gcp-compute-003-iam-serviceaccountsactas+compute-instancesstart"
+
+  providers = {
+    google.prod = google.prod
+  }
+
+  project_id      = var.prod_project_id
+  environment     = "prod"
+  resource_suffix = random_string.resource_suffix.result
+  region          = var.gcp_region
+  flag_value      = lookup(var.scenario_flags, "gcp-compute-003-to-admin", "flag{MISSING}")
+}
+
+module "gcp_single_account_privesc_one_hop_to_admin_gcp_cloudtasks_002_iam_serviceaccountsactas_cloudtasks_taskscreate" {
+  count  = var.enable_gcp_single_account_privesc_one_hop_to_admin_gcp_cloudtasks_002_iam_serviceaccountsactas_cloudtasks_taskscreate ? 1 : 0
+  source = "../modules/scenarios/gcp/single-account/privesc-one-hop/to-admin/gcp-cloudtasks-002-iam-serviceaccountsactas+cloudtasks-taskscreate"
+
+  providers = {
+    google.prod = google.prod
+  }
+
+  project_id      = var.prod_project_id
+  environment     = "prod"
+  resource_suffix = random_string.resource_suffix.result
+  region          = var.gcp_region
+  flag_value      = lookup(var.scenario_flags, "gcp-cloudtasks-002-to-admin", "flag{MISSING}")
+}
+
+module "gcp_single_account_privesc_one_hop_to_admin_gcp_inframanager_001_iam_serviceaccountsactas_config_deploymentscreate" {
+  count  = var.enable_gcp_single_account_privesc_one_hop_to_admin_gcp_inframanager_001_iam_serviceaccountsactas_config_deploymentscreate ? 1 : 0
+  source = "../modules/scenarios/gcp/single-account/privesc-one-hop/to-admin/gcp-inframanager-001-iam-serviceaccountsactas+config-deploymentscreate"
+
+  providers = {
+    google.prod      = google.prod
+    google-beta.prod = google-beta.prod
+  }
+
+  project_id      = var.prod_project_id
+  environment     = "prod"
+  resource_suffix = random_string.resource_suffix.result
+  region          = var.gcp_region
+  flag_value      = lookup(var.scenario_flags, "gcp-inframanager-001-to-admin", "flag{MISSING}")
 }

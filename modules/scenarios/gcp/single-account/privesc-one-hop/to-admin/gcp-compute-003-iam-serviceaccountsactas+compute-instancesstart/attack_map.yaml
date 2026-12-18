@@ -1,0 +1,122 @@
+attackMap:
+  nodes:
+    - id: starting-principal
+      label: "Starting Service Account"
+      type: principal
+      subType: service-account
+      arn: "//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-cmp003-start@{project_id}.iam.gserviceaccount.com"
+      access:
+        type: assumed-breach-credentials
+      description: >
+        You have gained access to this principal's GCP credentials. These could have
+        been obtained through many real-world vectors: phishing a developer and gaining
+        access to their workstation, compromising a CI/CD pipeline that deploys on
+        behalf of this service account, exploiting a vulnerable workload running with
+        this service account attached, or discovering a service account key in a public
+        repository.
+
+        This service account holds no project-level roles of its own. However, it has
+        been granted a minimal custom role delivering `iam.serviceAccounts.actAs`, bound
+        directly on one other service account in the project (and nowhere else), plus a
+        second custom role delivering `compute.instances.setMetadata` and
+        `compute.instances.start` at the project level — never a bundling predefined role.
+
+    - id: target-vm
+      label: "Stopped Target VM"
+      type: resource
+      subType: compute-instance
+      arn: "//compute.googleapis.com/projects/{project_id}/zones/{region}-a/instances/pl-cmp003-target-vm"
+      description: >
+        An existing Compute Engine VM (`e2-micro`, `debian-12`) that Terraform created and
+        immediately stopped — it sits in the `TERMINATED` state with the privileged target
+        service account attached. Because the VM is already stopped, `compute.instances.start`
+        applies to it (a RUNNING instance would return 409), and unlike `reset` this causes no
+        service interruption.
+
+        You inject a root startup script into the VM's metadata with `compute.instances.setMetadata`
+        (where actAs on the attached service account is enforced asynchronously), then start the VM.
+        On boot the script runs as root, reads the attached service account's OAuth token from the
+        GCE metadata endpoint (reachable only from inside the VM), and calls
+        `cloudresourcemanager.googleapis.com projects.setIamPolicy` as that service account. The
+        token never leaves the instance, so no attacker-controlled callback endpoint is required.
+
+    - id: target-sa
+      label: "Privileged Service Account"
+      type: principal
+      subType: service-account
+      isAdmin: true
+      arn: "//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-cmp003-target@{project_id}.iam.gserviceaccount.com"
+      description: >
+        This service account holds `roles/owner` on the project — full administrative control,
+        including `resourcemanager.projects.setIamPolicy` and (natively) `secretmanager.versions.access`.
+        It is attached to the stopped target VM. When the VM boots, the injected startup script reads
+        this service account's OAuth token from the GCE metadata endpoint and acts with its identity to
+        mutate the project IAM policy.
+
+    - id: ctf-flag
+      label: "CTF Flag"
+      type: resource
+      subType: secret-manager-secret
+      isTarget: true
+      arn: "//secretmanager.googleapis.com/projects/{project_id}/secrets/pl-gcp-compute-003-flag/versions/latest"
+      description: >
+        The CTF flag for this scenario, stored as the latest version of a Secret Manager secret.
+        After the on-VM startup script calls `setIamPolicy` as the target service account and grants
+        the starting service account `roles/owner`, the starting service account can read this secret
+        using its own (newly elevated) credentials. No token exfiltration is involved — the flag read
+        uses the starting service account's own bearer token, not a stolen one.
+
+  edges:
+    - from: starting-principal
+      to: target-vm
+      label: "compute.instances.setMetadata + compute.instances.start + iam.serviceAccounts.actAs"
+      description: >
+        The starting service account holds `iam.serviceAccounts.actAs` on the privileged target
+        service account (SA-scoped via a minimal custom role) plus `compute.instances.setMetadata`
+        and `compute.instances.start` at the project level. This is the GCP analog of AWS
+        `iam:PassRole` + a run-with-role permission: actAs is enforced asynchronously at
+        `setMetadata` time, authorizing the injection of a startup script that will run under the
+        target service account's identity when the VM boots.
+
+        You inject a root startup script into the stopped VM's metadata, then start the VM. On boot
+        the script reads the attached service account's token from the GCE metadata endpoint and
+        calls `setIamPolicy` as that identity — an on-VM IAM mutation with no external callback.
+      hints:
+        - "iam.serviceAccounts.actAs on the service account attached to a VM lets you run code as that identity. On Compute Engine it is enforced asynchronously when you set instance metadata, so a successful setMetadata call is accepted even though the actAs check resolves on the backing zone operation — poll that operation to confirm it landed."
+        - "A VM reads its attached service account's OAuth token from the GCE metadata endpoint (http://metadata.google.internal/.../token), reachable only from inside the VM. Put the whole escalation in a startup-script: read that token, read the project IAM policy, append your service account to roles/owner (preserve existing bindings), and write it back with setIamPolicy — no token ever leaves the instance."
+        - "compute.instances.start only works on a TERMINATED or SUSPENDED instance (a RUNNING one returns 409); this VM is already stopped. Set the startup-script metadata first, then start the VM so the script runs on boot. Browse to https://pathfinding.cloud/paths/gcp/gcp-compute-003 for technique details."
+      commands:
+        - description: "Inject the escalation startup script into the stopped VM's metadata (actAs on the attached SA enforced asynchronously here)"
+          command: "gcloud compute instances add-metadata pl-cmp003-target-vm --zone={region}-a --metadata-from-file=startup-script=<startup> --impersonate-service-account=pl-prod-cmp003-start@{project_id}.iam.gserviceaccount.com --project={project_id}"
+        - description: "Start the stopped VM so the injected startup script runs on boot"
+          command: "gcloud compute instances start pl-cmp003-target-vm --zone={region}-a --impersonate-service-account=pl-prod-cmp003-start@{project_id}.iam.gserviceaccount.com --project={project_id}"
+
+    - from: target-vm
+      to: target-sa
+      label: "Startup script reads attached SA token from the metadata endpoint"
+      description: >
+        On boot, the injected startup script runs as root and reads the attached target service
+        account's OAuth token from the GCE metadata endpoint. The script then acts with the target
+        service account's identity — which holds `roles/owner`, including
+        `resourcemanager.projects.setIamPolicy` — to mutate the project IAM policy. The token is used
+        only on the VM; it is never sent to the attacker.
+      hints: []
+      commands: []
+
+    - from: target-sa
+      to: ctf-flag
+      label: "setIamPolicy grants starting_sa roles/owner; starting_sa reads flag"
+      description: >
+        The on-VM `setIamPolicy` call (made as the target service account) adds the starting service
+        account to `roles/owner` at the project level. After IAM propagates (~30-60s), the starting
+        service account can read any Secret Manager secret in the project using its own credentials.
+        The flag read uses the starting service account's own bearer token — no token exfiltration
+        occurred.
+      hints:
+        - "After starting the VM, wait for the boot + startup script to complete (~90-150s), then poll 'gcloud projects get-iam-policy PROJECT_ID' until the starting service account appears in a roles/owner binding."
+        - "Read the flag using the starting service account's own impersonated credentials — it now holds roles/owner, which natively includes secretmanager.versions.access, so no stolen token is needed."
+      commands:
+        - description: "Verify starting_sa has roles/owner after the on-VM mutation lands"
+          command: "gcloud projects get-iam-policy {project_id} --format=json | jq '.bindings[] | select(.role == \"roles/owner\")'"
+        - description: "Read the CTF flag using starting_sa's own (newly elevated) credentials"
+          command: "gcloud secrets versions access latest --secret=pl-gcp-compute-003-flag --project={project_id} --impersonate-service-account=pl-prod-cmp003-start@{project_id}.iam.gserviceaccount.com"

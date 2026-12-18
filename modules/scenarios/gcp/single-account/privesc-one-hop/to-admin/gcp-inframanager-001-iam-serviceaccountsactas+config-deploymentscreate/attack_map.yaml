@@ -1,0 +1,132 @@
+attackMap:
+  nodes:
+    - id: starting-principal
+      label: "Starting Service Account"
+      type: principal
+      subType: service-account
+      arn: "//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-im001-start@{project_id}.iam.gserviceaccount.com"
+      access:
+        type: assumed-breach-credentials
+      description: >
+        You have gained access to this principal's GCP credentials. These could have
+        been obtained through many real-world vectors: phishing a developer and gaining
+        access to their workstation, compromising a CI/CD pipeline that deploys on
+        behalf of this service account, exploiting a vulnerable workload running with
+        this service account attached, or discovering a service account key in a public
+        repository.
+
+        This service account holds no project-level roles of its own. However, it has
+        been granted a minimal custom role delivering `iam.serviceAccounts.actAs`, bound
+        directly on one other service account in the project (and nowhere else), plus a
+        second custom role delivering `config.deployments.create` at the project level —
+        never a bundling predefined role.
+
+    - id: im-deployment
+      label: "Infrastructure Manager Deployment"
+      type: resource
+      subType: config-deployment
+      arn: "//config.googleapis.com/projects/{project_id}/locations/{region}/deployments/pl-im001-pwn-{suffix}"
+      description: >
+        A new Infrastructure Manager (Config v1) deployment created with
+        `--service-account` pointing to the privileged target service account and a
+        `terraformBlueprint.gcsSource` pointing at an attacker-staged GCS bucket. When
+        the deployment runs, Infrastructure Manager launches a Google-managed Cloud Build
+        container authenticated AS the target service account and runs the blueprint's
+        Terraform inside it.
+
+        The blueprint is a single `null_resource` whose `local-exec` provisioner executes
+        at `terraform apply` time inside that container. It reads the target SA's OAuth
+        token from the Cloud Build GCE metadata endpoint (reachable only from inside the
+        container, never exposed to the attacker), reads the current project IAM policy,
+        appends the starting service account to `roles/owner` preserving existing bindings,
+        then calls `projects.setIamPolicy` AS the target. The token never leaves the
+        container — no attacker-controlled callback endpoint is required.
+
+    - id: target-sa
+      label: "Privileged Service Account"
+      type: principal
+      subType: service-account
+      isAdmin: true
+      arn: "//iam.googleapis.com/projects/{project_id}/serviceAccounts/pl-prod-im001-target@{project_id}.iam.gserviceaccount.com"
+      description: >
+        This service account holds `roles/owner` on the project — full administrative
+        control, including `resourcemanager.projects.setIamPolicy`. Infrastructure Manager
+        runs the attacker's Terraform inside a Cloud Build container authenticated as this
+        SA, so the on-container `setIamPolicy` call is processed by the Cloud Resource
+        Manager API as a request from this SA and succeeds. `roles/owner` also natively
+        includes `secretmanager.versions.access`.
+
+    - id: ctf-flag
+      label: "CTF Flag"
+      type: resource
+      subType: secret-manager-secret
+      isTarget: true
+      arn: "//secretmanager.googleapis.com/projects/{project_id}/secrets/pl-gcp-inframanager-001-flag/versions/latest"
+      description: >
+        The CTF flag for this scenario, stored as the latest version of a Secret Manager
+        secret. After the on-container `setIamPolicy` grants the starting service account
+        `roles/owner`, the starting service account can read this secret using its own
+        (newly elevated) credentials. No token exfiltration is involved — the flag read
+        uses the starting service account's own bearer token, not a stolen one.
+
+  edges:
+    - from: starting-principal
+      to: im-deployment
+      label: "config.deployments.create + iam.serviceAccounts.actAs"
+      description: >
+        The starting service account holds `iam.serviceAccounts.actAs` on the privileged
+        target service account (SA-scoped via a minimal custom role) plus
+        `config.deployments.create` at the project level. This is the GCP analog of AWS
+        `iam:PassRole` + a create-with-role permission: `actAs` is checked at deployment
+        creation when `--service-account` names the target SA, and again by the IM service
+        agent when it launches Cloud Build.
+
+        The deployment's blueprint is pulled from an attacker-staged GCS bucket and
+        contains a `null_resource` with a `local-exec` provisioner. When Infrastructure
+        Manager runs the blueprint inside a Cloud Build container authenticated as the
+        target SA, the provisioner reads the target SA's token from the container's
+        metadata endpoint and calls `projects.setIamPolicy` to add the starting service
+        account to `roles/owner`.
+      hints:
+        - "iam.serviceAccounts.actAs on a service account lets you use that identity in services that check actAs at creation time — the GCP analog of AWS iam:PassRole. Infrastructure Manager checks it when a deployment's --service-account names the SA, and the IM service agent checks it again when it launches the Cloud Build worker."
+        - "Infrastructure Manager runs your Terraform blueprint in a Google-managed Cloud Build container authenticated as the deployment's service account. A null_resource with a local-exec provisioner executes arbitrary shell inside that container — including reading the service account's OAuth token from http://metadata.google.internal and calling googleapis.com directly with it."
+        - "Have the provisioner read the current project IAM policy, append your starting SA to roles/owner (preserve the existing bindings and etag), then call projects.setIamPolicy as the target SA — do not declare a terraform backend block, Infrastructure Manager rejects blueprints that do."
+        - "Browse to https://pathfinding.cloud/paths/gcp/gcp-inframanager-001 for technique details."
+      commands:
+        - description: "Stage the attacker Terraform blueprint (null_resource + local-exec setIamPolicy) in the source bucket"
+          command: "gsutil cp main.tf gs://pl-im001-src-{project_id}-{suffix}/tf-poc/main.tf"
+        - description: "Create the Infrastructure Manager deployment as starting_sa, pinned to run as target_sa (actAs checked here)"
+          command: "gcloud infra-manager deployments apply pl-im001-pwn-{suffix} --project={project_id} --location={region} --service-account=projects/{project_id}/serviceAccounts/pl-prod-im001-target@{project_id}.iam.gserviceaccount.com --gcs-source=gs://pl-im001-src-{project_id}-{suffix}/tf-poc --artifacts-gcs-bucket=gs://pl-im001-art-{project_id}-{suffix}/artifacts --impersonate-service-account=pl-prod-im001-start@{project_id}.iam.gserviceaccount.com --async --quiet"
+        - description: "Poll the deployment state until ACTIVE (the local-exec setIamPolicy fires during the Cloud Build apply)"
+          command: "gcloud infra-manager deployments describe pl-im001-pwn-{suffix} --project={project_id} --location={region} --impersonate-service-account=pl-prod-im001-start@{project_id}.iam.gserviceaccount.com --format='value(state)'"
+
+    - from: im-deployment
+      to: target-sa
+      label: "IM launches Cloud Build container as target_sa"
+      description: >
+        Infrastructure Manager launches a Google-managed Cloud Build container
+        authenticated as the target service account (the IM service agent holds actAs on
+        it) and runs the blueprint's Terraform inside it. The `local-exec` provisioner's
+        `setIamPolicy` call is therefore processed by the Cloud Resource Manager API as a
+        request from the target SA, which holds `roles/owner` including
+        `resourcemanager.projects.setIamPolicy`.
+      hints: []
+      commands: []
+
+    - from: target-sa
+      to: ctf-flag
+      label: "On-container setIamPolicy grants starting_sa roles/owner; starting_sa reads flag"
+      description: >
+        The on-container `setIamPolicy` call adds the starting service account to
+        `roles/owner` at the project level. After IAM propagates, the starting service
+        account can read any Secret Manager secret in the project using its own
+        credentials. The flag read uses the starting service account's own bearer token —
+        no token exfiltration occurred.
+      hints:
+        - "Once the deployment reaches ACTIVE the Cloud Build apply has finished, so the on-container setIamPolicy has already fired. Verify with 'gcloud projects get-iam-policy PROJECT_ID' that your starting SA now appears in roles/owner before testing the flag read."
+        - "Read the flag using the starting SA's own impersonated credentials — no stolen token needed, since it is now roles/owner. IAM can take a minute to propagate, so retry the read if it is briefly denied."
+      commands:
+        - description: "Verify starting_sa has roles/owner after the deployment reaches ACTIVE"
+          command: "gcloud projects get-iam-policy {project_id} --format=json | jq '.bindings[] | select(.role == \"roles/owner\")'"
+        - description: "Read the CTF flag using starting_sa's own (newly elevated) credentials"
+          command: "gcloud secrets versions access latest --secret=pl-gcp-inframanager-001-flag --project={project_id} --impersonate-service-account=pl-prod-im001-start@{project_id}.iam.gserviceaccount.com"
