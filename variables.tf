@@ -234,6 +234,7 @@ variable "scenario_flag_defaults" {
     "sagemaker-003-to-admin"                          = "flag{sagemaker_003_admin_captured}"
     "sagemaker-004-to-admin"                          = "flag{sagemaker_004_admin_captured}"
     "sagemaker-005-to-admin"                          = "flag{sagemaker_005_admin_captured}"
+    "sagemaker-006-to-admin"                          = "flag{sagemaker_006_admin_captured}"
     "scheduler-001-to-admin"                          = "flag{eventbridge-scheduler-universal-target-passrole-privesc}"
     "ssm-001-to-admin"                                = "flag{ssm_001_admin_captured}"
     "ssm-001-to-bucket"                               = "flag{ssm_001_bucket_accessed}"
@@ -814,6 +815,12 @@ variable "enable_single_account_privesc_one_hop_to_admin_sagemaker_004_sagemaker
 
 variable "enable_single_account_privesc_one_hop_to_admin_sagemaker_005_sagemaker_updatenotebook_lifecycle_config" {
   description = "Enable: single-account → privesc-one-hop → to-admin → sagemaker-005-sagemaker-updatenotebook-lifecycle-config ($5/month)"
+  type        = bool
+  default     = false
+}
+
+variable "enable_single_account_privesc_one_hop_to_admin_sagemaker_006_sagemaker_updatenotebookinstancelifecycleconfig" {
+  description = "Enable: single-account → privesc-one-hop → to-admin → sagemaker-006-sagemaker-updatenotebookinstancelifecycleconfig ($37/month)"
   type        = bool
   default     = false
 }

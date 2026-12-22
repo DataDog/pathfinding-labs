@@ -138,6 +138,7 @@ flags:
   sagemaker-003-to-admin: "flag{sagemaker_003_admin_captured}"
   sagemaker-004-to-admin: "flag{sagemaker_004_admin_captured}"
   sagemaker-005-to-admin: "flag{sagemaker_005_admin_captured}"
+  sagemaker-006-to-admin: "flag{sagemaker_006_admin_captured}"
   scheduler-001-to-admin: "flag{eventbridge-scheduler-universal-target-passrole-privesc}"
   ssm-001-to-admin: "flag{ssm_001_admin_captured}"
   ssm-001-to-bucket: "flag{ssm_001_bucket_accessed}"
