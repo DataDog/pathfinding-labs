@@ -1419,6 +1419,19 @@ module "single_account_privesc_one_hop_to_admin_sagemaker_005_sagemaker_updateno
   flag_value                = lookup(local.effective_flags, "sagemaker-005-to-admin", "flag{MISSING}")
 }
 
+module "single_account_privesc_one_hop_to_admin_sagemaker_006_sagemaker_updatenotebookinstancelifecycleconfig" {
+  count  = var.enable_single_account_privesc_one_hop_to_admin_sagemaker_006_sagemaker_updatenotebookinstancelifecycleconfig ? 1 : 0
+  source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/sagemaker-006-sagemaker-updatenotebookinstancelifecycleconfig"
+  providers = {
+    aws.prod = aws.prod
+  }
+  recon_baseline_policy_arn = module.prod_environment[0].recon_baseline_policy_arn
+  account_id                = local.prod_account_id
+  environment               = "prod"
+  resource_suffix           = random_string.resource_suffix.result
+  flag_value                = lookup(local.effective_flags, "sagemaker-006-to-admin", "flag{MISSING}")
+}
+
 module "single_account_privesc_one_hop_to_admin_stepfunctions_001_iam_passrole_states_createstatemachine_states_startexecution" {
   count  = var.enable_single_account_privesc_one_hop_to_admin_stepfunctions_001_iam_passrole_states_createstatemachine_states_startexecution ? 1 : 0
   source = "./modules/scenarios/aws/single-account/privesc-one-hop/to-admin/stepfunctions-001-iam-passrole+states-createstatemachine+states-startexecution"

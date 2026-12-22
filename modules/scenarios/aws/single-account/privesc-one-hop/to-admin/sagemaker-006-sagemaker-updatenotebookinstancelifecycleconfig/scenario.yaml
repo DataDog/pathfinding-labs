@@ -1,0 +1,96 @@
+# =============================================================================
+# CORE METADATA
+# =============================================================================
+schema_version: "1.11.0"
+name: "sagemaker-006-sagemaker-updatenotebookinstancelifecycleconfig"
+title: "SageMaker UpdateNotebookInstanceLifecycleConfig to Admin"
+description: "User with sagemaker:UpdateNotebookInstanceLifecycleConfig can inject malicious OnStart script into existing lifecycle config to execute code with the notebook's admin role on next restart"
+cost_estimate: "$37/mo"
+cost_estimate_when_demo_executed: "$37/mo"
+pathfinding-cloud-id: "sagemaker-006"
+
+# The notebook must cycle through stop + start for the OnStart script to fire.
+# Provisioning takes 5-10 min; the full demo (update + stop + start + payload verification)
+# runs ~5.4 min in the best case. Override defaults so run_demos.py does not SIGKILL mid-cycle.
+demo_timeout_seconds: 1800
+cleanup_timeout_seconds: 180
+
+# =============================================================================
+# CLASSIFICATION
+# =============================================================================
+category: "Privilege Escalation"
+sub_category: "existing-passrole"
+path_type: "one-hop"
+target: "to-admin"
+points: 10
+environments:
+  - "prod"
+
+# =============================================================================
+# REQUIRED PRECONDITIONS
+# =============================================================================
+required_preconditions:
+  - type: "aws-resource"
+    resource: "SageMaker Notebook Instance"
+    description: "with an admin-equivalent IAM execution role already attached and a lifecycle configuration bound at creation time"
+  - type: "aws-resource"
+    resource: "SageMaker Notebook Instance Lifecycle Configuration"
+    description: "already attached to the notebook instance (the attacker updates it in-place, not creates a new one)"
+
+# =============================================================================
+# ATTACK PATH
+# =============================================================================
+attack_path:
+  principals:
+    - "arn:aws:iam::{account_id}:user/pl-prod-sagemaker-006-to-admin-starting-user"
+    - "arn:aws:sagemaker:{region}:{account_id}:notebook-instance/pl-prod-sagemaker-006-to-admin-notebook"
+    - "arn:aws:iam::{account_id}:role/pl-prod-sagemaker-006-to-admin-notebook-role"
+
+  summary: "starting_user -> (UpdateNotebookInstanceLifecycleConfig) -> injects malicious OnStart into existing lifecycle config -> notebook restarts (stop + start) -> OnStart executes as notebook's admin role -> admin access"
+
+# =============================================================================
+# PERMISSIONS
+# =============================================================================
+permissions:
+  required:
+    - principal: "pl-prod-sagemaker-006-to-admin-starting-user"
+      principal_type: "user"
+      permissions:
+        - permission: "sagemaker:UpdateNotebookInstanceLifecycleConfig"
+          resource: "*"
+
+  helpful:
+    - principal: "pl-prod-sagemaker-006-to-admin-starting-user"
+      principal_type: "user"
+      permissions:
+        - permission: "sagemaker:StopNotebookInstance"
+          purpose: "Self-trigger the restart cycle in the demo — not needed if waiting for a natural restart by an admin or automated process"
+        - permission: "sagemaker:StartNotebookInstance"
+          purpose: "Self-trigger the restart cycle in the demo — not needed if waiting for a natural restart by an admin or automated process"
+        - permission: "sagemaker:DescribeNotebookInstance"
+          purpose: "View notebook details, status, and attached execution role to discover the target"
+        - permission: "sagemaker:DescribeNotebookInstanceLifecycleConfig"
+          purpose: "View the current lifecycle config contents before modifying it"
+        - permission: "sagemaker:ListNotebookInstances"
+          purpose: "Discover available notebook instances to target"
+        - permission: "iam:GetRole"
+          purpose: "Verify the notebook's execution role has admin permissions"
+
+# =============================================================================
+# MITRE ATT&CK
+# =============================================================================
+mitre_attack:
+  tactics:
+    - "TA0004 - Privilege Escalation"
+    - "TA0002 - Execution"
+    - "TA0003 - Persistence"
+  techniques:
+    - "T1078.004 - Valid Accounts: Cloud Accounts"
+    - "T1525 - Implant Internal Image"
+
+# =============================================================================
+# TERRAFORM
+# =============================================================================
+terraform:
+  variable_name: "enable_single_account_privesc_one_hop_to_admin_sagemaker_006_sagemaker_updatenotebookinstancelifecycleconfig"
+  module_path: "modules/scenarios/aws/single-account/privesc-one-hop/to-admin/sagemaker-006-sagemaker-updatenotebookinstancelifecycleconfig"
